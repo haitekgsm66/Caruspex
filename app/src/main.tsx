@@ -23,6 +23,7 @@ import "./styles/theme.css";
 import "./styles/base.css";
 import "./styles/shell.css";
 import "./styles/widgets.css";
+import "./styles/brand.css";
 
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);

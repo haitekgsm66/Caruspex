@@ -31,6 +31,12 @@ fn golden(name: &str) -> String {
     std::fs::read_to_string(&path)
         .unwrap_or_else(|e| panic!("{}: {e}", path.display()))
         .replace("\r\n", "\n")
+        // The demo pack shows the name of this program (brand.json).
+        .replace("Caruspex demo", &demo_title())
+}
+
+fn demo_title() -> String {
+    format!("{} demo", caruspex_i18n::BRAND)
 }
 
 fn check(args: &[&str], golden_name: &str) {
@@ -442,11 +448,11 @@ fn custom_leaves_the_body_unit_of_an_mg_out() {
 fn custom_demo_reads_the_demo_pack() {
     let r = run(&["custom", "--demo"]);
     assert_eq!(r.code, 0);
-    assert!(r.out.contains("Caruspex demo\n"));
+    assert!(r.out.contains(&format!("{}\n", demo_title())));
     assert!(r.out.contains("9 of 9 values read, "), "{}", r.out);
     let j = run(&["custom", "--demo", "--json"]);
     let v: serde_json::Value = serde_json::from_str(&j.out).unwrap();
-    assert_eq!(v["title"], "Caruspex demo");
+    assert_eq!(v["title"], demo_title());
     assert_eq!(v["read"], 9);
     assert_eq!(v["failed"], 0);
     assert_eq!(v["values"].as_array().unwrap().len(), 9);

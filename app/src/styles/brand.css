@@ -1,0 +1,47 @@
+/* The colours of Cloud-Diag, taken from resources/brand/logo.png, over the
+   ones of theme.css. Loaded last (main.tsx), so theme.css stays as it comes
+   from the project this one is based on. */
+:root {
+  --brand-from: #0b52b4;
+  --brand-to: #0a77bd;
+  --bg: #0b0d12;
+  --accent: #3cc8f0;
+  --accent-hover: #74def8;
+  --accent-dim: #0b52b4;
+  --sky: #4a9bff;
+  --primary-hover-a: #0e60cf;
+  --primary-hover-b: #0b80ca;
+}
+
+:root[data-theme="light"] {
+  --bg: #f3f6fb;
+  --accent: #0b5cc2;
+  --accent-hover: #094ca3;
+  --accent-dim: #094ca3;
+  --sky: #0a77bd;
+}
+
+:root[data-contrast="high"] {
+  --bg: #000000;
+  --accent: #7fe3fb;
+  --accent-hover: #b5f0fd;
+  --accent-dim: #0b52b4;
+  --sky: #8fd0ff;
+}
+
+:root[data-contrast="high"][data-theme="light"] {
+  --bg: #ffffff;
+  --accent: #003f94;
+  --accent-hover: #002c6b;
+  --accent-dim: #002c6b;
+  --sky: #005a9e;
+}
+
+/* White on cyan cannot be read, so filled parts keep the dark blue of the logo. */
+.btn.primary:not(:disabled) { background: linear-gradient(90deg, var(--brand-from), var(--brand-to)); }
+.btn.primary:hover:not(:disabled) { background: linear-gradient(90deg, var(--primary-hover-a), var(--primary-hover-b)); }
+.check input:checked { background: linear-gradient(135deg, var(--brand-from), var(--brand-to)); }
+.setup-step.on .setup-step-dot { background: linear-gradient(135deg, var(--brand-from), var(--brand-to)); }
+
+.logo-mark { width: 30px; height: 30px; background: none; box-shadow: none; }
+.logo-mark img { width: 30px; height: 30px; display: block; }

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- App icon of Cloud-Diag, redrawn after resources/brand/logo.png (which is only 100 px high). -->
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#56ecf6"/><stop offset=".5" stop-color="#1f9fe6"/><stop offset="1" stop-color="#0a48b8"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a4a78"/><stop offset="1" stop-color="#00103a"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a9be0"/><stop offset=".55" stop-color="#0d5cb0"/><stop offset="1" stop-color="#062c6e"/>
+    </linearGradient>
+    <path id="cloud" d="M250 858 C126 858 48 772 48 664 C48 566 116 490 206 474 C204 372 288 300 384 314 C424 206 508 140 612 140 C748 140 846 238 850 372 C934 404 976 500 976 624 C976 764 898 858 774 858 Z"/>
+    <clipPath id="in"><use href="#cloud"/></clipPath>
+  </defs>
+  <use href="#cloud" fill="url(#sky)"/>
+  <g clip-path="url(#in)">
+    <g fill="none" stroke="#3cd8f0" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M150 640 H240"/><path d="M190 560 H226 L256 590"/><path d="M190 742 H222 L244 720"/>
+      <path d="M874 640 H784"/><path d="M834 560 H798 L768 590"/><path d="M834 742 H802 L780 720"/>
+    </g>
+    <g fill="#3cd8f0"><circle cx="150" cy="640" r="20"/><circle cx="190" cy="560" r="20"/><circle cx="190" cy="742" r="20"/><circle cx="874" cy="640" r="20"/><circle cx="834" cy="560" r="20"/><circle cx="834" cy="742" r="20"/></g>
+    <!-- Wi-Fi -->
+    <g fill="none" stroke="#56ecf6" stroke-width="24" stroke-linecap="round">
+      <path d="M494 268 Q592 186 690 268"/><path d="M534 318 Q592 270 650 318"/>
+    </g>
+    <circle cx="592" cy="360" r="18" fill="#56ecf6"/>
+    <!-- Car from the front -->
+    <g transform="translate(512 0) scale(1.16 1) translate(-512 0)">
+    <path d="M306 900 L306 664 C306 624 322 594 350 572 L396 446 C404 424 420 412 444 410 Q512 402 580 410 C604 412 620 424 628 446 L674 572 C702 594 718 624 718 664 L718 900 Z" fill="url(#body)" stroke="#56ecf6" stroke-width="18" stroke-linejoin="round"/>
+    <path d="M396 560 L434 462 Q438 452 450 450 Q512 444 574 450 Q586 452 590 462 L628 560 Q512 544 396 560 Z" fill="#021638"/>
+    <path d="M338 662 L432 690 L418 724 L352 712 Q338 706 338 690 Z M686 662 L592 690 L606 724 L672 712 Q686 706 686 690 Z" fill="#eafcff"/>
+    <g stroke="#b9f4fc" stroke-width="12" stroke-linecap="round"><path d="M492 596 V704 M532 596 V704 M458 630 H566 M458 670 H566"/></g>
+    <rect x="474" y="612" width="76" height="76" rx="12" fill="#56ecf6" stroke="#eafcff" stroke-width="8"/>
+    <path d="M380 790 H644 L612 836 H412 Z" fill="#021638"/>
+    </g>
+  </g>
+  <use href="#cloud" fill="none" stroke="url(#edge)" stroke-width="44" stroke-linejoin="round"/>
+</svg>

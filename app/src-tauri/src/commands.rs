@@ -1,6 +1,7 @@
 // The Tauri commands of app/src/api/contract.ts. Commands that talk to the
 // car put a job into the worker's channel and return at once; the answer
 // comes as events. Lookups answer directly.
+use caruspex_i18n::BRAND;
 use std::fs::OpenOptions;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -399,7 +400,7 @@ pub fn open_log_file(app: &AppHandle, values: &AppSettings) {
         match OpenOptions::new().create(true).append(true).open(&path) {
             Ok(mut file) => {
                 let header = format!(
-                    "\n=== Caruspex, {} ===\n",
+                    "\n=== {BRAND}, {} ===\n",
                     jiff::ZonedDateTime::now().strftime("%d.%m.%Y %H:%M")
                 );
                 let _ = file.write_all(header.as_bytes());

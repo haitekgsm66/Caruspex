@@ -3,6 +3,7 @@
 // the page is shown first, as a sheet of paper, with the same two ways out.
 import { useEffect, useRef, useState } from "react";
 import { call } from "../api";
+import { BRAND } from "../brand";
 import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Button, Spinner } from "../components/ui";
@@ -82,7 +83,7 @@ export function ReportPreview() {
         const vin = usedCarStore.get().result?.vin || session.get().vin;
         path = await call("save_pdf", {
           title: t(UC, "Gebrauchtwagen-Check speichern"),
-          suggestedName: `${vin || "Caruspex"}_Gebrauchtwagen_${today}.pdf`,
+          suggestedName: `${vin || BRAND.name}_Gebrauchtwagen_${today}.pdf`,
           html,
         });
         if (path) toast(t(MW, "Prüfbericht gespeichert: %1", path), "success");
@@ -97,7 +98,7 @@ export function ReportPreview() {
         const vin = session.get().vin;
         path = await call("save_pdf", {
           title: t(R, "Prüfbericht speichern"),
-          suggestedName: `${vin || "Caruspex"}_${today}.pdf`,
+          suggestedName: `${vin || BRAND.name}_${today}.pdf`,
           html,
         });
         if (path) toast(t(MW, "Prüfbericht gespeichert: %1", path), "success");

@@ -7,6 +7,7 @@ import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Button, Note, Spinner, TextInput } from "../components/ui";
 import { translator } from "../i18n";
+import { BRAND } from "../brand";
 import { useStore } from "../lib/store";
 import { shortDateTime } from "../pages/garage/shared";
 import { closeProblem, crashTitle, problemInput, problemStore, reportProblem, type Problem } from "../state/problem";
@@ -17,7 +18,7 @@ const tr = translator("caruspex::Problem");
 const tc = translator("caruspex::Crash");
 const ts = translator("caruspex::Share");
 
-const PRIVATE_PAGE = "https://github.com/SenseiIssei/Caruspex/security/advisories/new";
+const PRIVATE_PAGE = `${BRAND.repository}/security/advisories/new`;
 
 // GitHub takes about 8000 characters in the address of a new issue. The
 // start says what it is about, the end has the last exchanges.

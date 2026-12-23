@@ -14,6 +14,7 @@
 // the source itself. A text missing in a catalog shows in English, the way
 // the Rust core falls back.
 
+import { branded } from "../brand";
 import languageCodes from "./generated/languages.json";
 
 export interface LanguageInfo {
@@ -176,13 +177,13 @@ function pick(entry: Entry | undefined, de: string, n: number | null): string {
 
 // A text, with %1 ... %9 filled from args.
 export function t(context: string, de: string, ...args: unknown[]): string {
-  return applyArgs(pick(lookup(context, de), de, null), args);
+  return applyArgs(branded(pick(lookup(context, de), de, null)), args);
 }
 
 // A text with a count: %n becomes n (and picks the plural form), %1 ... %9
 // are filled from args.
 export function tn(context: string, de: string, n: number, ...args: unknown[]): string {
-  const form = pick(lookup(context, de), de, n);
+  const form = branded(pick(lookup(context, de), de, n));
   return applyArgs(form.replace(/%n/g, String(n)), args);
 }
 

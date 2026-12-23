@@ -12,6 +12,7 @@ import { Button, Card, Check, NumberInput, Page, PageHeader, Segmented, Select, 
 import { LANGUAGES, t, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
 import { isIos, isMobileApp } from "../lib/platform";
+import { BRAND } from "../brand";
 import { setAppearance, type Appearance } from "../lib/theme";
 import { deleteAllData, restart } from "../state/deleteData";
 import { useStore } from "../lib/store";
@@ -28,12 +29,12 @@ const td = translator("caruspex::DeleteData");
 const tp = translator("caruspex::Problem");
 
 // "Übersetzung verbessern": the guide for translators in the repository.
-const TRANSLATING_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md";
-// "Auf Ko-fi unterstützen": the only way to give something back, never shown anywhere else.
-const KOFI_URL = "https://ko-fi.com/senseiissei";
+const TRANSLATING_URL = `${BRAND.repository}/blob/main/translations/TRANSLATING.md`;
+// The project this one is based on. Its MIT licence asks that the notice stays.
+const UPSTREAM = "Based on Caruspex, Copyright (c) 2026 SenseiIssei, MIT License (github.com/SenseiIssei/Caruspex)";
 // "Frage oder Problem?": by mail or in public on GitHub. Nothing is filled in, so nothing private goes along unseen.
-const MAIL_URL = "mailto:dev@senseiissei.dev";
-const ISSUES_URL = "https://github.com/SenseiIssei/Caruspex/issues/new/choose";
+const MAIL_URL = `mailto:${BRAND.mail}`;
+const ISSUES_URL = `${BRAND.repository}/issues/new/choose`;
 
 function Group({ title, children, glow }: { title: string; children: ReactNode; glow?: boolean }) {
   return (
@@ -552,20 +553,6 @@ export default function SettingsPage() {
         </Full>
       </Group>
 
-      <Group title={tr("Caruspex unterstützen")}>
-        <Hint>
-          {tr(
-            "Caruspex ist kostenlos und bleibt es. Ich entwickle es in meiner Freizeit. Wenn es dir einen Gang in die Werkstatt erspart hat, kannst du mir auf Ko-fi einen Kaffee spendieren.",
-          )}
-        </Hint>
-        <Full>
-          <Button icon="coffee" onClick={() => void call("open_url", { url: KOFI_URL })}>
-            {tr("Auf Ko-fi unterstützen")}
-          </Button>
-        </Full>
-        <Hint>{tr("Öffnet ko-fi.com/senseiissei im Browser.")}</Hint>
-      </Group>
-
       <Group title={tr("Frage oder Problem?")}>
         <Hint>
           {tr(
@@ -585,7 +572,7 @@ export default function SettingsPage() {
       </Group>
 
       <Group title={tr("Lizenzen und Datenquellen")}>
-        <Hint>{tr("Caruspex ist freie Software unter der MIT-Lizenz.")}</Hint>
+        <Hint>{UPSTREAM}</Hint>
         <Hint>
           {tr(
             "Die Herstellerwerte für viele Modelle stammen aus OBDb (github.com/OBDb) und stehen unter der Lizenz CC BY-SA 4.0 (Namensnennung, Weitergabe unter gleichen Bedingungen). Die umgewandelten Daten liegen mit Lizenz und Liste der Quellen im Ordner data/obdb des Quellcodes.",

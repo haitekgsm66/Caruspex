@@ -2,6 +2,7 @@
 // codes, score and date, readable as plain text by any phone camera. No
 // account, no server: everything is in the code itself.
 import type { GarageCar } from "../api";
+import { BRAND } from "../brand";
 import { localeDate, t } from "../i18n";
 import { allFaults } from "../state/allFaults";
 import { session } from "../state/session";
@@ -23,7 +24,7 @@ export interface ShareFacts {
 const MAX_CODES = 12;
 
 export function shareText(f: ShareFacts): string {
-  const lines = ["Caruspex"];
+  const lines = [BRAND.name];
   if (f.car) lines.push(t(US, "Fahrzeug: %1", f.car));
   if (f.vin) lines.push(`VIN: ${f.vin}`);
   if (f.codes === null) lines.push(t(US, "Fehler: nicht gelesen"));

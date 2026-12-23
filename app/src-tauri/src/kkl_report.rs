@@ -4,6 +4,7 @@
 // app's config folder, nothing is sent anywhere. The VIN and the immobiliser
 // id that some instrument clusters put into their identification are masked
 // unless the user ticked to include them.
+use caruspex_i18n::BRAND;
 use std::path::{Path, PathBuf};
 
 use caruspex_record::mask_private;
@@ -100,14 +101,15 @@ fn wake_text(w: &KklWakeRow, out: &mut Vec<String>) {
 pub fn render_text(report: &KklTestReport, context: &[String]) -> String {
     let mut out: Vec<String> = Vec::new();
     let title = if report.kind == "cable" {
-        "Caruspex KKL cable test (cable on USB only)"
+        format!("{BRAND} KKL cable test (cable on USB only)")
     } else {
-        "Caruspex KKL first test on the car (read only)"
+        format!("{BRAND} KKL first test on the car (read only)")
     };
-    out.push(title.into());
-    out.push("=".repeat(title.len()));
+    let line = "=".repeat(title.len());
+    out.push(title);
+    out.push(line);
     out.push(format!(
-        "Caruspex {} on {}, {}",
+        "{BRAND} {} on {}, {}",
         report.version, report.platform, report.date
     ));
     let c = &report.cable;

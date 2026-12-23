@@ -34,7 +34,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKAGING = os.path.join(ROOT, "packaging")
-DOWNLOAD = "https://github.com/SenseiIssei/Caruspex/releases/download/v{version}/{name}"
+DOWNLOAD = "https://github.com/haitekgsm66/Caruspex/releases/download/v{version}/{name}"
 
 # Placeholder -> release file whose SHA-256 it gets.
 FILES = {

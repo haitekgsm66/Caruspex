@@ -58,6 +58,16 @@ fn main() {
     println!("cargo:rerun-if-changed={}", root.display());
     let out_dir = PathBuf::from(std::env::var("OUT_DIR").unwrap());
 
+    // The name every text shows instead of "Caruspex" (`branded` in lib.rs).
+    let brand = root.join("../brand.json");
+    println!("cargo:rerun-if-changed={}", brand.display());
+    let brand: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&brand).unwrap()).unwrap();
+    println!(
+        "cargo:rustc-env=BRAND_NAME={}",
+        brand["name"].as_str().expect("brand.json has a name")
+    );
+
     let mut en_by_id: BTreeMap<String, String> = BTreeMap::new();
     for file in json_files(&root.join("source"), "core_") {
         let items: serde_json::Value =
@@ -92,6 +102,15 @@ fn main() {
                     && !text.is_empty()
                 {
                     map.insert(en.as_str(), text.to_string());
+                }
+            }
+        }
+        // "Caruspex'in" takes other vowels after another name.
+        if code == "tr" {
+            for text in map.values_mut() {
+                for end in ["in", "i", "te"] {
+                    let own = brand["turkishEndings"][end].as_str().unwrap();
+                    *text = text.replace(&format!("Caruspex'{end} "), &format!("Caruspex'{own} "));
                 }
             }
         }

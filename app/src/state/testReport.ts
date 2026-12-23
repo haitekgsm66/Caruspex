@@ -3,14 +3,15 @@
 // unplugging the adapter does not take it away. The backend cleans it like
 // any report (problem_draft); the user sends it, nothing goes out by itself.
 import { call, type ConnectRoute, type FaultRow, type ProblemInput, type UdsEcuRow } from "../api";
+import { BRAND } from "../brand";
 import { createStore } from "../lib/store";
 import { isActive, unitName } from "../lib/unitFaults";
 import { problemInput } from "./problem";
 import { readAllStore, type ReadAllState, STEPS } from "./readAll";
 import { session, type SessionState } from "./session";
 
-const FORM = "https://github.com/SenseiIssei/Caruspex/issues/new";
-const MAIL = "mailto:dev@senseiissei.dev";
+const FORM = `${BRAND.repository}/issues/new`;
+const MAIL = `mailto:${BRAND.mail}`;
 
 // GitHub takes about 8000 characters in an address, the mail programs of
 // Windows about 2000.
@@ -134,7 +135,7 @@ export function testRun(s: SessionState, read: ReadAllState): TestRun {
 export function reportText(r: Cleaned): string {
   const car = [r.model || r.brand || "not recognised", r.year].filter(Boolean).join(", ");
   return [
-    `Test report from Caruspex ${r.app} on ${r.system}`,
+    `Test report from ${BRAND.name} ${r.app} on ${r.system}`,
     `Car: ${car}`,
     `Adapter: ${r.adapter || "?"}`,
     `Protocol: ${r.protocol || "?"}`,
