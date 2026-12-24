@@ -5,7 +5,7 @@ import { call, type LiveRow } from "../api";
 import { emit, link } from "../api/mock/runtime";
 import { navStore } from "../shell/nav";
 import { session, startSession } from "../state/session";
-import { forHistory, MODEL, withoutVin } from "./ai";
+import { forHistory, MODEL, withoutVin } from "./claude";
 import { writeToAssistant } from "./start";
 import { choose, endTalk, talkStore } from "./talk";
 

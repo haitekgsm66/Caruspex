@@ -87,7 +87,7 @@ export function askAssistant(code: string): void {
 export function writeToAssistant(text: string): void {
   if (type(text)) return;
   void (async () => {
-    const [{ aiTalk }, { carSource }] = await Promise.all([import("./ai"), import("./carSource")]);
+    const [{ aiTalk }, { carSource }] = await Promise.all([import("./claude"), import("./carSource")]);
     const { messages, example } = talkStore.get();
     // Made up values would mislead the chat about the real car.
     const before = example ? [] : messages;

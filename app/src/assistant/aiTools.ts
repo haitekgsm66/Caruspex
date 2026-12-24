@@ -169,7 +169,7 @@ async function readValues(talk: Talk, input: Record<string, unknown>): Promise<u
         }
         return holds;
       },
-      shown: () => [...latest.values()].slice(0, 4).map((r) => `${r.name}: ${r.text || localeNumber(r.value, 1)} ${r.unit}`.trim()).join("  ·  "),
+      shown: () => [...latest.values()].slice(0, 4).map((r) => `${r.name}: ${r.text || localeNumber(r.value, 1)} ${r.unit}`.trim()).join("\n"),
     });
     if (how === "lost") return { error: "the connection to the car was lost" };
     if (how === "skipped" && seen.size === 0) return { error: "the user cancelled the measurement" };

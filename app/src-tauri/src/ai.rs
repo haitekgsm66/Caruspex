@@ -1,4 +1,4 @@
-//! The chat of the assistant with Claude (app/src/assistant/ai.ts). The
+//! The chat of the assistant with Claude (app/src/assistant/claude.ts). The
 //! interface makes the request, this side adds the key and sends it: the key
 //! never goes back to the interface, and nothing but this one address is
 //! asked. Without a key nothing is ever sent.
