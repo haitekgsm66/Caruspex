@@ -2007,8 +2007,9 @@ export class XrayScene {
   // glass as the generated body, its glass parts darker. The drivetrain, the
   // control units and the lines stay as the layout put them. The model's own
   // wheels replace the generated ones when it has any. files: the buffers
-  // and pictures a .gltf names next to itself, by name.
-  async loadShell(data: ArrayBuffer, options: { turned: boolean; files?: Map<string, Blob> }): Promise<ShellFit> {
+  // and pictures a .gltf names next to itself, by name. without: meshes of
+  // the model that stay out, by name.
+  async loadShell(data: ArrayBuffer, options: { turned: boolean; files?: Map<string, Blob>; without?: RegExp }): Promise<ShellFit> {
     const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
     const manager = new THREE.LoadingManager();
     const urls = new Map<string, string>();
@@ -2021,6 +2022,12 @@ export class XrayScene {
       const gltf = await new GLTFLoader(manager).parseAsync(data, "");
       this.clearShell();
       const inner = gltf.scene;
+      const out: THREE.Object3D[] = [];
+      inner.traverse((o) => void (options.without?.test(o.name) && out.push(o)));
+      for (const o of out) {
+        o.parent?.remove(o);
+        disposeTree(o);
+      }
       const outer = new THREE.Group();
       outer.name = "shell";
       outer.add(inner);

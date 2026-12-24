@@ -32,6 +32,8 @@ const tp = translator("caruspex::Problem");
 const TRANSLATING_URL = `${BRAND.repository}/blob/main/translations/TRANSLATING.md`;
 // The project this one is based on. Its MIT licence asks that the notice stays.
 const UPSTREAM = "Based on Caruspex, Copyright (c) 2026 SenseiIssei, MIT License (github.com/SenseiIssei/Caruspex)";
+// The 3D car: CC BY 4.0 asks for the names and that it was changed.
+const CAR_MODEL = "3D car: \"Car Concept\" by Eric Chadwick, Darmstadt Graphics Group GmbH, CC BY 4.0, modified; based on \"FREE Concept Car 004\" by Unity Fan (CC0)";
 // "Frage oder Problem?": by mail or in public on GitHub. Nothing is filled in, so nothing private goes along unseen.
 const MAIL_URL = `mailto:${BRAND.mail}`;
 const ISSUES_URL = `${BRAND.repository}/issues/new/choose`;
@@ -573,6 +575,7 @@ export default function SettingsPage() {
 
       <Group title={tr("Lizenzen und Datenquellen")}>
         <Hint>{UPSTREAM}</Hint>
+        <Hint>{CAR_MODEL}</Hint>
         <Hint>
           {tr(
             "Die Herstellerwerte für viele Modelle stammen aus OBDb (github.com/OBDb) und stehen unter der Lizenz CC BY-SA 4.0 (Namensnennung, Weitergabe unter gleichen Bedingungen). Die umgewandelten Daten liegen mit Lizenz und Liste der Quellen im Ordner data/obdb des Quellcodes.",

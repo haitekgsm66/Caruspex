@@ -83,7 +83,7 @@ export default function XrayPage() {
   });
 
   // --- The owner's own 3D model --------------------------------------------------------
-  const { garageCar, setSessionModel, ownModel, modelState, keepModel, pickModel } = useOwnModel({ vin, shown, sceneRef, mode, layout });
+  const { garageCar, setSessionModel, ownModel, modelState, keepModel, pickModel } = useOwnModel({ vin, shown, sceneRef, mode, layout, body: drawn });
 
   // Packets for everything the OBD side reads.
   const engineKey = useMemo(() => ecuInputs.find((e) => e.kind === EcuKind.Engine)?.key ?? "obd-engine", [ecuInputs]);
