@@ -1525,6 +1525,31 @@ pub fn kkl_ecus() -> Value {
 
 // --- Knowledge --------------------------------------------------------------------------------
 
+/// Whether there is a key for the chat of the assistant. The key itself
+/// never goes to the interface.
+#[tauri::command]
+pub fn ai_ready(state: State<'_, AppState>) -> bool {
+    cfg!(not(target_os = "ios")) && crate::ai::key(&state.config_dir).is_some()
+}
+
+#[tauri::command]
+pub fn ai_set_key(state: State<'_, AppState>, key: String) -> Result<bool> {
+    crate::ai::set_key(&state.config_dir, &key)
+}
+
+#[tauri::command]
+pub async fn ai_request(
+    state: State<'_, AppState>,
+    version: String,
+    beta: String,
+    body: String,
+) -> Result<crate::ai::Answer> {
+    let key = crate::ai::key(&state.config_dir).ok_or("no key")?;
+    tauri::async_runtime::spawn_blocking(move || crate::ai::ask(&key, &version, &beta, &body))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 pub fn lookup_dtc(code: String, brand: String) -> Value {
     knowledge::lookup_dtc(&code, &brand)
