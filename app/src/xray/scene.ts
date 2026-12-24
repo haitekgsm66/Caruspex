@@ -25,6 +25,7 @@ import type { PackedPart } from "./parts";
 import { partsInput, wheelKey } from "./parts/input";
 import { requestDetails } from "./parts/request";
 import { finishTable, partMaterial, type FinishTable } from "./parts/look";
+import { hologramColour, hologramLines, hologramMaterial } from "./hologram";
 import { contactAxles, fitShell, looksLikeGlass, looksLikeWheel, orientation, type Bounds, type ShellFit } from "./shell";
 
 export interface XrayPalette {
@@ -389,9 +390,15 @@ export class XrayScene {
   private resize: ResizeObserver;
   private disposed = false;
   private home = { position: new THREE.Vector3(), target: new THREE.Vector3() };
-  private shell: { outer: THREE.Group; inner: THREE.Object3D; turned: boolean; fit: ShellFit | null; dressed?: XrayPalette } | null = null;
+  private shell: { outer: THREE.Group; inner: THREE.Object3D; turned: boolean; fit: ShellFit | null; dressed?: XrayPalette; glass?: THREE.ShaderMaterial[] } | null = null;
   // The bodywork of a motorcycle in glass (not picked, not highlighted).
   private shells: THREE.Mesh[] = [];
+  // The car is the hologram of the brand: of the drawn car only what is asked
+  // for shows, or what has a fault. Set before the model has arrived, so the
+  // drawn body does not flash up first.
+  private hologram = false;
+  // The wheels of the hologram, which turn red on a fault.
+  private holoWheels: THREE.ShaderMaterial | null = null;
   // The body mesh of the current car, and the one being computed.
   private skin: BodySkin | null = null;
   private bodyKey = "";
@@ -555,12 +562,12 @@ export class XrayScene {
     this.explodeMeshes = [];
 
     // A motorcycle has no closed body: its bodywork comes as glass parts.
-    if (layout.vehicle === "car") this.requestSkin(layout);
+    if (layout.vehicle === "car" && !this.hologram) this.requestSkin(layout);
     else {
       this.bodyRequest?.cancel();
       this.bodyRequest = null;
     }
-    this.wheelGroup.visible = true;
+    this.wheelGroup.visible = !this.hologram;
     this.buildFloor(layout);
     this.requestParts(layout);
     this.setNetwork(layout);
@@ -655,7 +662,7 @@ export class XrayScene {
       if (this.disposed || this.bodyRequest !== request) return;
       this.bodyRequest = null;
       this.skin = { key, ...skinGeometry(body), heavy: body.heavy ? heavyGeometry(body.heavy) : null };
-      if (this.shell) return;
+      if (this.shell || this.hologram) return;
       this.showSkin(this.skin);
       this.applyHighlight();
       this.applyClipping();
@@ -713,7 +720,10 @@ export class XrayScene {
     // the layout step back, once the parts are drawn as well.
     if (heavy) {
       void Promise.resolve().then(() => this.detailsReady).then(() => {
-        for (const o of body.children) if (o.name === "cargo-box" || o.name.startsWith("mudguard-")) o.visible = false;
+        for (const o of body.children) if (o.name === "cargo-box" || o.name.startsWith("mudguard-")) {
+          o.userData.away = true;
+          o.visible = false;
+        }
         this.invalidate();
       });
     }
@@ -1253,8 +1263,33 @@ export class XrayScene {
   }
 
   private applyLayers(): void {
-    for (const layer of LAYERS) this.layerGroups.get(layer)!.visible = this.visible[layer];
+    for (const layer of LAYERS) this.layerGroups.get(layer)!.visible = this.visible[layer] || this.hologram;
+    this.applyParts();
     this.invalidate();
+  }
+
+  // Within the hologram every part decides for itself: its layer is on, or it
+  // has a fault, or it is what the view is about. The drawn cabin and the
+  // drawn bodywork stay away, the hologram has its own.
+  private applyParts(): void {
+    for (const layer of LAYERS) {
+      for (const child of this.layerGroups.get(layer)!.children) {
+        if (child === this.shell?.outer) child.visible = this.visible.body;
+        else if (child === this.networkGroup || child === this.packetGroup) child.visible = this.visible.network;
+        else if (this.hologram) child.visible = (layer !== "body" && this.visible[layer]) || !!child.userData.affected || !!child.userData.focused;
+        else child.visible = child.userData.away !== true;
+      }
+    }
+    // One engine is enough.
+    const engine = this.hologram ? this.shell?.inner.getObjectByName("Engine") : undefined;
+    if (engine) engine.visible = ![...this.partMeshes].some(([id, mesh]) => mesh.visible && id === "engine");
+  }
+
+  // Before the model of the brand is loaded; false when that fails.
+  expectHologram(on: boolean): void {
+    if (this.hologram === on) return;
+    this.hologram = on;
+    if (this.layout && !this.shell) this.setCar(this.layout, true);
   }
 
   setHighlight(h: Highlight): void {
@@ -1273,6 +1308,7 @@ export class XrayScene {
       const affected = info.zones.some((z) => hit.has(z));
       const focused = focus !== null && info.zones.includes(focus);
       mesh.userData.affected = affected;
+      mesh.userData.focused = focused;
       mat.opacity = anyFocus && !focused ? Math.min(info.baseOpacity, 0.28) : info.baseOpacity;
       mat.depthWrite = mat.opacity >= 1;
       if (!affected) {
@@ -1281,6 +1317,8 @@ export class XrayScene {
       }
     }
     for (const g of this.wheelGroup.children) g.userData.affected = hit.has(CarZone.Wheels);
+    this.holoWheels?.uniforms.uColor!.value.copy(hit.has(CarZone.Wheels) ? new THREE.Color(this.palette.bad) : hologramColour(this.palette.light));
+    this.applyParts();
     // Faults found anew pulse for a while.
     this.pulseUntil = performance.now() + PULSE_MS;
     for (const m of this.glass) m.uniforms.uFade!.value = anyFocus ? 0.55 : 1;
@@ -2008,8 +2046,9 @@ export class XrayScene {
   // control units and the lines stay as the layout put them. The model's own
   // wheels replace the generated ones when it has any. files: the buffers
   // and pictures a .gltf names next to itself, by name. without: meshes of
-  // the model that stay out, by name.
-  async loadShell(data: ArrayBuffer, options: { turned: boolean; files?: Map<string, Blob>; without?: RegExp }): Promise<ShellFit> {
+  // the model that stay out, by name. hologram: in the look of hologram.ts,
+  // alone in the view.
+  async loadShell(data: ArrayBuffer, options: { turned: boolean; files?: Map<string, Blob>; without?: RegExp; hologram?: boolean }): Promise<ShellFit> {
     const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
     const manager = new THREE.LoadingManager();
     const urls = new Map<string, string>();
@@ -2021,6 +2060,7 @@ export class XrayScene {
     try {
       const gltf = await new GLTFLoader(manager).parseAsync(data, "");
       this.clearShell();
+      this.expectHologram(!!options.hologram);
       const inner = gltf.scene;
       const out: THREE.Object3D[] = [];
       inner.traverse((o) => void (options.without?.test(o.name) && out.push(o)));
@@ -2053,10 +2093,15 @@ export class XrayScene {
 
   // Back to the generated body.
   clearShell(): void {
-    if (!this.shell) return;
+    if (!this.shell) {
+      this.expectHologram(false);
+      return;
+    }
     this.shell.outer.parent?.remove(this.shell.outer);
     disposeTree(this.shell.outer);
     this.shell = null;
+    this.hologram = false;
+    this.holoWheels = null;
     if (this.layout) this.setCar(this.layout, true);
   }
 
@@ -2072,11 +2117,13 @@ export class XrayScene {
     outer.position.set(0, 0, 0);
     outer.scale.set(1, 1, 1);
     outer.updateMatrixWorld(true);
-    const raw = new THREE.Box3().setFromObject(inner);
+    // Point by point: the box round a turned wheel reaches below the road, and
+    // then no tyre touches it.
+    const raw = new THREE.Box3().setFromObject(inner, true);
     const size = raw.getSize(new THREE.Vector3());
     inner.rotation.y = orientation([size.x, size.y, size.z], shell.turned);
     outer.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(inner);
+    const box = new THREE.Box3().setFromObject(inner, true);
     const bounds: Bounds = { min: [box.min.x, box.min.y, box.min.z], max: [box.max.x, box.max.y, box.max.z] };
     const points: Vec3[] = [];
     const v = new THREE.Vector3();
@@ -2119,15 +2166,24 @@ export class XrayScene {
       }
     }
     if (!shell.outer.parent) body.add(shell.outer);
-    this.wheelGroup.visible = !ownWheels;
+    this.wheelGroup.visible = !ownWheels && !this.hologram;
     this.invalidate();
     // Already dressed (turned around): the materials stay.
-    if (shell.dressed === this.palette) return;
+    if (shell.dressed === this.palette) {
+      this.glass.push(...(shell.glass ?? []));
+      return;
+    }
     shell.dressed = this.palette;
     // The hull's materials went with the hull; the model gets its own.
     this.glass = [];
+    if (this.hologram) {
+      this.dressHologram(shell.inner);
+      shell.glass = [...this.glass];
+      return;
+    }
     const plain = this.glassMaterial(false);
     const windows = this.glassMaterial(true);
+    shell.glass = [plain, windows];
     for (const m of [plain, windows]) m.uniforms.uOpacity!.value = this.palette.light ? 0.06 : 0.045;
     const tyre = new THREE.MeshStandardMaterial({ color: this.palette.light ? 0x2a2d34 : 0x15171c, roughness: 0.85, metalness: 0.05 });
     shell.inner.traverse((o) => {
@@ -2147,6 +2203,39 @@ export class XrayScene {
       mesh.material = wheel ? tyre : glass ? windows : plain;
       mesh.renderOrder = wheel ? 0 : glass ? 11 : 10;
     });
+    this.applyHighlight();
+  }
+
+  private dressHologram(inner: THREE.Object3D): void {
+    const light = this.palette.light;
+    const skin = hologramMaterial(light);
+    const wheels = hologramMaterial(light);
+    const lines = hologramLines(light);
+    this.holoWheels = wheels;
+    this.glass.push(skin, wheels);
+    const meshes: THREE.Mesh[] = [];
+    const dressed: THREE.LineSegments[] = [];
+    inner.traverse((o) => {
+      if ((o as THREE.LineSegments).isLineSegments) dressed.push(o as THREE.LineSegments);
+      else if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
+    });
+    for (const mesh of meshes) {
+      (mesh.material as THREE.Material).dispose();
+      let wheel = false;
+      for (let o: THREE.Object3D | null = mesh; o && o !== inner; o = o.parent) wheel ||= /^Wheel/.test(o.name);
+      mesh.material = wheel ? wheels : skin;
+      mesh.renderOrder = 10;
+      // The first time; another theme only changes the ink.
+      if (dressed.length > 0) continue;
+      mesh.geometry.computeVertexNormals();
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 35), lines);
+      edges.renderOrder = 11;
+      mesh.add(edges);
+    }
+    for (const edges of dressed) {
+      (edges.material as THREE.Material).dispose();
+      edges.material = lines;
+    }
     this.applyHighlight();
   }
 

@@ -14,9 +14,6 @@ const tr = translator("caruspex::XrayPage");
 // The car of the brand (resources/brand/holo-car.glb), the shell of every
 // passenger car without a model of its own.
 const BRAND_MODEL = "/holo-car.glb";
-// Its own engine block would stand in the drawn engine, and its headlights
-// float where the bonnet was taken off to show the engine.
-const LEFT_OUT = /^(Engine|BodyHeadlights)$/;
 // It is a low coupe: these keep the drawn shell, which has their shape.
 const DRAWN = new Set([BodyType.Van, BodyType.Pickup, BodyType.Motorcycle, BodyType.Truck]);
 
@@ -60,17 +57,21 @@ export function useOwnModel({
       if (loadedPath.current === BRAND_MODEL) return;
       loadedPath.current = BRAND_MODEL;
       setModelState(null);
+      scene.expectHologram(true);
       void readBrandModel()
         .then((data) => {
           // Another model was picked meanwhile.
           if (loadedPath.current !== BRAND_MODEL) return;
-          return scene.loadShell(data, { turned: false, without: LEFT_OUT }).then(() => {
+          return scene.loadShell(data, { turned: false, hologram: true }).then(() => {
             // A van was chosen while it loaded: that one keeps its drawn shell.
             if (loadedPath.current === "") scene.clearShell();
           });
         })
         // Then the drawn shell stays.
-        .catch((e: unknown) => console.warn(e));
+        .catch((e: unknown) => {
+          console.warn(e);
+          if (loadedPath.current === BRAND_MODEL) scene.expectHologram(false);
+        });
       return;
     }
     if (!ownModel) {
@@ -109,5 +110,5 @@ export function useOwnModel({
     if (path) keepModel({ path, turned: false });
   };
 
-  return { garageCar, setSessionModel, ownModel, modelState, keepModel, pickModel };
+  return { brandModel, garageCar, setSessionModel, ownModel, modelState, keepModel, pickModel };
 }
