@@ -6,34 +6,20 @@ import { call, type ProblemReports } from "../api";
 import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Button, Note, Spinner, TextInput } from "../components/ui";
-import { translator } from "../i18n";
+import { t, translator } from "../i18n";
 import { BRAND } from "../brand";
 import { useStore } from "../lib/store";
 import { shortDateTime } from "../pages/garage/shared";
 import { closeProblem, crashTitle, problemInput, problemStore, reportProblem, type Problem } from "../state/problem";
 import { applySettings, settingsStore, useSettings } from "../state/session";
-import { ISSUE_PAGE } from "./ShareRecording";
 
 const tr = translator("caruspex::Problem");
 const tc = translator("caruspex::Crash");
 const ts = translator("caruspex::Share");
 
-const PRIVATE_PAGE = `${BRAND.repository}/security/advisories/new`;
-
-// GitHub takes about 8000 characters in the address of a new issue. The
-// start says what it is about, the end has the last exchanges.
-const START = 2000;
-const END = 3000;
-
-// The title comes from the cleaned report too: the error on screen may name a
-// port or an address.
-export function problemIssueUrl(text: string): string {
-  const { kind, error = "" } = JSON.parse(text) as { kind?: string; error?: string };
-  const report = text.length > START + END ? `${text.slice(0, START)}\n...\n${text.slice(-END)}` : text;
-  const first = error.split("\n")[0]!.slice(0, 80);
-  const title = `${kind === "crash" ? "Crash" : "Problem"}: ${first}`.replace(/: $/, "");
-  const body = ["What I was doing:", "", "", "Report (without vehicle data):", "", "```json", report, "```"].join("\n");
-  return `${ISSUE_PAGE}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+// The own words go along; the report is pasted, so it is seen before it goes.
+export function problemMailUrl(words: string, subject: string): string {
+  return `mailto:${BRAND.mail}?subject=${encodeURIComponent(`${BRAND.name}: ${subject}`)}&body=${encodeURIComponent(`${words.trim().slice(0, 600)}\n\n`)}`;
 }
 
 // The small button at an error message.
@@ -115,8 +101,10 @@ function ProblemDialog({ problem }: { problem: Problem }) {
     });
     if (where) toast(ts("Gespeichert: %1", where), "success");
   };
-  const github = () => {
-    if (text !== null) void call("open_url", { url: problemIssueUrl(text) });
+  // A mail link holds too little for the report, so it waits in the clipboard.
+  const write = async () => {
+    await copy();
+    void call("open_url", { url: problemMailUrl(words, problem.crash ? "Crash" : "Problem") });
   };
 
   if (sent && sent.state !== "refused") return <Thanks sent={sent} />;
@@ -134,8 +122,8 @@ function ProblemDialog({ problem }: { problem: Problem }) {
           <Button variant="ghost" icon="download" disabled={!ready} onClick={() => void save()}>
             {ts("Datei speichern")}
           </Button>
-          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={github}>
-            {tc("Auf GitHub melden")}
+          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} icon="mail" onClick={() => void write()}>
+            {t("caruspex::SettingsPage", "Mail schreiben")}
           </Button>
           {receiver ? (
             <Button variant="primary" disabled={!ready} onClick={() => void send()}>
@@ -165,9 +153,7 @@ function ProblemDialog({ problem }: { problem: Problem }) {
         </p>
         {receiver ? (
           <p className="muted small">{tr("Beim Senden sieht der Server deine IP-Adresse, wie jede Website. In die Meldung kommt sie nicht.")}</p>
-        ) : (
-          <p className="muted small">{tr("Auf GitHub ist die Meldung öffentlich und braucht ein Konto.")}</p>
-        )}
+        ) : null}
         <details className="problem-more">
           <summary>{tr("Was wird gesendet?")}</summary>
           <pre className="share-sample mono selectable ltr" aria-busy={text === null}>
@@ -184,9 +170,6 @@ function ProblemDialog({ problem }: { problem: Problem }) {
             <p className="muted small">{tr("Die Adresse steht dann im Bericht. Er ist damit nicht mehr anonym.")}</p>
           </details>
         ) : null}
-        <button type="button" className="problem-link" onClick={() => void call("open_url", { url: PRIVATE_PAGE })}>
-          {tr("Sicherheitslücke gefunden? Bitte hier privat melden.")}
-        </button>
       </div>
     </Modal>
   );

@@ -8,6 +8,15 @@ import brand from "../../brand.json";
 
 export const BRAND: Readonly<typeof brand> = brand;
 
+// The ways to the publisher, as open_url takes them.
+export const WEBSITE = { url: BRAND.website, label: new URL(BRAND.website).host };
+export const WHATSAPP = { url: `https://wa.me/${BRAND.whatsapp.replace(/\D/g, "")}`, label: BRAND.whatsapp };
+
+// The short interface of this brand: no introduction under the page titles, no
+// line of glossary words, no explaining cards, and the pages marked "aside"
+// only in the page search. false brings all of it back.
+export const PLAIN = true;
+
 // "Caruspex'in" takes other vowels after another name: "Cloud-Diag'ın". Only
 // Turkish joins these endings with an apostrophe.
 const TURKISH = /Caruspex(['’])(in|i|te)(?!\p{L})/gu;

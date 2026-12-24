@@ -1,47 +1,119 @@
-/* The colours of Cloud-Diag, taken from resources/brand/logo.png, over the
-   ones of theme.css. Loaded last (main.tsx), so theme.css stays as it comes
-   from the project this one is based on. */
+/* The colours of cloud-diag.de (css/style.css and css/theme-glas.css there),
+   over the ones of theme.css. Loaded last (main.tsx), so theme.css stays as it
+   comes from the project this one is based on.
+
+   As on the site: near-black ground with blue light, blue for lines, links and
+   what is chosen, and orange with dark writing for the one main button. */
 :root {
-  --brand-from: #0b52b4;
-  --brand-to: #0a77bd;
-  --bg: #0b0d12;
-  --accent: #3cc8f0;
-  --accent-hover: #74def8;
-  --accent-dim: #0b52b4;
-  --sky: #4a9bff;
-  --primary-hover-a: #0e60cf;
-  --primary-hover-b: #0b80ca;
+  --brand-from: #1c3fa6;
+  --brand-to: #2c50c4;
+  --cta: #ff8a3d;
+  --cta-hover: #ffa05e;
+  --cta-ink: #0b0d12;
+  --glow-a: rgba(28, 63, 166, 0.34);
+  --glow-b: rgba(58, 95, 208, 0.2);
+
+  --bg: #05070f;
+  --surface: #0b0f1c;
+  --surface-high: #151b2e;
+  --surface-hover: #1c2545;
+  --border: #1f2a44;
+  --border-bright: #2e3b5e;
+  --sidebar: #060913;
+  --input: #0b0f1c;
+  --card-top: #11172a;
+  --track: #1a2340;
+  --row-line: #161e34;
+  --alternate: #0e1324;
+  --hover-line: #4a6bd6;
+  --scroll: #243360;
+  --scroll-hover: #3a5fd0;
+  --pressed: #11172a;
+  --disabled: #0e1220;
+  --text: #f4f6fc;
+  --text-muted: #aab4c8;
+  --text-faint: #8592ab;
+  --accent: #8aa5ff;
+  --accent-hover: #9fb4ff;
+  --accent-dim: #1c3fa6;
+  --sky: #38bdf8;
+  --good: #4ade80;
+  --warn: #facc15;
+  --bad: #f87171;
+  --info: #6f93ff;
 }
 
 :root[data-theme="light"] {
-  --bg: #f3f6fb;
-  --accent: #0b5cc2;
-  --accent-hover: #094ca3;
-  --accent-dim: #094ca3;
-  --sky: #0a77bd;
+  --glow-a: rgba(28, 63, 166, 0.1);
+  --glow-b: rgba(44, 80, 196, 0.06);
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-high: #e8ecf3;
+  --surface-hover: #dde4f3;
+  --border: #e1e6ee;
+  --border-bright: #c9d2e2;
+  --sidebar: #ffffff;
+  --input: #ffffff;
+  --card-top: #ffffff;
+  --track: #e1e6ee;
+  --row-line: #e8ecf3;
+  --alternate: #f7f9fc;
+  --hover-line: #9fb4ff;
+  --scroll: #c9d2e2;
+  --scroll-hover: #a9b6cf;
+  --pressed: #e1e6ee;
+  --disabled: #f0f2f6;
+  --text: #0f1420;
+  --text-muted: #3d4556;
+  --text-faint: #616b7d;
+  --accent: #1c3fa6;
+  --accent-hover: #142c70;
+  --accent-dim: #142c70;
+  --sky: #2c50c4;
+  --good: #12875a;
+  --warn: #b97a06;
+  --bad: #c93636;
+  --info: #2447b8;
 }
 
 :root[data-contrast="high"] {
-  --bg: #000000;
-  --accent: #7fe3fb;
-  --accent-hover: #b5f0fd;
-  --accent-dim: #0b52b4;
+  --glow-a: transparent;
+  --glow-b: transparent;
+  --accent: #b7c6ff;
+  --accent-hover: #d5deff;
+  --accent-dim: #1c3fa6;
   --sky: #8fd0ff;
 }
 
 :root[data-contrast="high"][data-theme="light"] {
-  --bg: #ffffff;
-  --accent: #003f94;
-  --accent-hover: #002c6b;
-  --accent-dim: #002c6b;
-  --sky: #005a9e;
+  --accent: #142c70;
+  --accent-hover: #0c1c4a;
+  --accent-dim: #0c1c4a;
+  --sky: #1c3fa6;
 }
 
-/* White on cyan cannot be read, so filled parts keep the dark blue of the logo. */
-.btn.primary:not(:disabled) { background: linear-gradient(90deg, var(--brand-from), var(--brand-to)); }
-.btn.primary:hover:not(:disabled) { background: linear-gradient(90deg, var(--primary-hover-a), var(--primary-hover-b)); }
-.check input:checked { background: linear-gradient(135deg, var(--brand-from), var(--brand-to)); }
+/* The blue light behind the pages. */
+.window {
+  background:
+    radial-gradient(60vmax 46vmax at 2% 0%, var(--glow-a), transparent 70%),
+    radial-gradient(52vmax 40vmax at 100% 4%, var(--glow-b), transparent 70%),
+    radial-gradient(56vmax 40vmax at 72% 108%, var(--glow-a), transparent 70%),
+    var(--bg);
+}
+
+/* The frame lets the light through, but not the menu that lies over a page. */
+.titlebar,
+.sidebar:not(.menu-open) { background: color-mix(in srgb, var(--sidebar) 58%, transparent); }
+
+.btn.primary:not(:disabled) { background: var(--cta); color: var(--cta-ink); box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--cta) 80%, transparent); }
+.btn.primary:hover:not(:disabled) { background: var(--cta-hover); box-shadow: 0 12px 28px -10px var(--cta); }
+/* White marks need the dark blue under them. */
+.check input:checked,
+.live-list-item input:checked,
 .setup-step.on .setup-step-dot { background: linear-gradient(135deg, var(--brand-from), var(--brand-to)); }
 
 .logo-mark { width: 30px; height: 30px; background: none; box-shadow: none; }
 .logo-mark img { width: 30px; height: 30px; display: block; }
+
+/* The cards of the connection page are as tall as what is in them. */
+.connect-columns { align-items: flex-start; }

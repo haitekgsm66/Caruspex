@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { BRAND, branded } from "./brand";
+import { BRAND, branded, WEBSITE, WHATSAPP } from "./brand";
 import { LANGUAGES, setLanguage, t } from "./i18n";
 
 const MAIL_TEXT =
@@ -31,4 +31,9 @@ describe("brand", () => {
   it("leaves what the user or the car supplied alone", () => {
     expect(t("caruspex::Test", "%1", "Caruspex")).toBe("Caruspex");
   });
+});
+
+it("the ways to the publisher are links open_url takes", () => {
+  expect(WHATSAPP).toEqual({ url: "https://wa.me/491712235656", label: "+49 171 2235656" });
+  expect(WEBSITE).toEqual({ url: "https://cloud-diag.de/", label: "cloud-diag.de" });
 });

@@ -198,7 +198,7 @@ export default function XrayPage() {
     <Page className="xray-page" wide>
       <PageHeader
         title={tr("Röntgenansicht")}
-        subtitle={subtitle}
+        state={subtitle}
         actions={
           <>
             <Button icon="cpu" disabled={!connected || !!scanning} onClick={() => void startScan()}>
