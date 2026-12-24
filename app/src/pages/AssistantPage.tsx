@@ -1,14 +1,17 @@
 // The assistant: a conversation that says what to do next, takes the readings
 // itself and explains the result in plain words. The rules are in
-// src/assistant; everything stays on this device.
-import { useEffect, useRef } from "react";
+// src/assistant; everything stays on this device, until somebody connects the
+// AI and writes to it.
+import { useEffect, useRef, useState } from "react";
 import { call } from "../api";
-import { askAssistant, askForService, askForTeaching, showExample } from "../assistant/start";
+import { askAssistant, askForService, askForTeaching, showExample, writeToAssistant } from "../assistant/start";
+import { aiStore, askAiReady, setAiKey } from "../assistant/aiKey";
 import { isFilterCode } from "../assistant/dpf";
 import { choose, endTalk, talkStore, type Measuring, type Message } from "../assistant/talk";
 import { Icon } from "../components/Icon";
+import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
-import { Button, Card, Page, PageHeader, Progress, cx } from "../components/ui";
+import { Button, Card, Page, PageHeader, Progress, Spinner, TextInput, cx } from "../components/ui";
 import { translator } from "../i18n";
 import { usePageActive } from "../lib/hooks";
 import { useStore } from "../lib/store";
@@ -119,8 +122,94 @@ function Start() {
   );
 }
 
+function KeyDialog({ onClose }: { onClose: () => void }) {
+  const ready = useStore(aiStore, (s) => s.ready);
+  const [key, setKey] = useState("");
+  const save = async (value: string) => {
+    try {
+      if (await setAiKey(value)) onClose();
+      else toast(tr("Das ist kein Schlüssel von Anthropic. Er beginnt mit sk-ant-."), "error");
+    } catch {
+      toast(tr("Der Schlüssel ließ sich nicht speichern."), "error");
+    }
+  };
+  return (
+    <Modal
+      title={tr("KI verbinden")}
+      icon="key"
+      small
+      onClose={onClose}
+      footer={
+        <>
+          {ready ? <Button onClick={() => void save("")}>{tr("Schlüssel löschen")}</Button> : null}
+          <Button variant="primary" disabled={key.trim() === ""} onClick={() => void save(key)}>
+            {tr("Speichern")}
+          </Button>
+        </>
+      }
+    >
+      <p>{tr("Mit einem API-Schlüssel von Anthropic kannst du dem Assistenten frei schreiben. Der Schlüssel wird unverschlüsselt auf diesem Computer gespeichert.")}</p>
+      <p>{tr("Beim Schreiben gehen deine Nachrichten, das Automodell, Fehlercodes und Messwerte an Anthropic. Die Fahrgestellnummer nicht.")}</p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (key.trim() !== "") void save(key);
+        }}
+      >
+        <TextInput type="password" autoComplete="off" autoFocus className="ltr" aria-label={tr("API-Schlüssel")} placeholder="sk-ant-..." value={key} onChange={setKey} />
+      </form>
+    </Modal>
+  );
+}
+
+// Where one writes to the AI, or connects it.
+function Write() {
+  const ready = useStore(aiStore, (s) => s.ready);
+  const free = useStore(talkStore, (s) => !s.running || s.hears);
+  const [text, setText] = useState("");
+  const [setup, setSetup] = useState(false);
+  useEffect(() => void askAiReady(), []);
+  const send = () => {
+    const message = text.trim();
+    if (!free || message === "") return;
+    setText("");
+    writeToAssistant(message);
+  };
+  return (
+    <div className="talk-write">
+      {ready ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            send();
+          }}
+        >
+          <TextInput
+            dir="auto"
+            maxLength={2000}
+            aria-label={tr("Nachricht an den Assistenten")}
+            placeholder={free ? tr("Schreib, was dein Auto macht ...") : tr("Gleich kannst du wieder schreiben ...")}
+            value={text}
+            onChange={setText}
+          />
+          <Button type="submit" variant="primary" disabled={!free || text.trim() === ""}>
+            {tr("Senden")}
+          </Button>
+          <Button variant="ghost" icon="key" title={tr("KI verbinden")} aria-label={tr("KI verbinden")} onClick={() => setSetup(true)} />
+        </form>
+      ) : (
+        <Button icon="key" onClick={() => setSetup(true)}>
+          {tr("KI verbinden und frei schreiben")}
+        </Button>
+      )}
+      {setup ? <KeyDialog onClose={() => setSetup(false)} /> : null}
+    </div>
+  );
+}
+
 export default function AssistantPage() {
-  const { messages, choices, measuring, running, example } = useStore(talkStore, (s) => s);
+  const ready = useStore(aiStore, (s) => s.ready);
+  const { messages, choices, measuring, running, example, busy } = useStore(talkStore, (s) => s);
   const active = usePageActive();
   const end = useRef<HTMLDivElement>(null);
   const measures = measuring !== null;
@@ -128,14 +217,18 @@ export default function AssistantPage() {
   // The newest line in view, like in any chat.
   useEffect(() => {
     if (active && messages.length > 0) end.current?.scrollIntoView({ block: "end" });
-  }, [active, messages, choices, measures]);
+  }, [active, messages, choices, measures, busy]);
 
   return (
     <Page className="talk-page">
       <PageHeader
         eyebrow={tw("DIAGNOSE")}
         title={tr("Assistent")}
-        subtitle={tr("Sagt dir Schritt für Schritt, was zu tun ist, und liest die Werte selbst. Alles bleibt auf diesem Gerät.")}
+        subtitle={
+          ready
+            ? tr("Sagt dir Schritt für Schritt, was zu tun ist, und liest die Werte selbst.")
+            : tr("Sagt dir Schritt für Schritt, was zu tun ist, und liest die Werte selbst. Alles bleibt auf diesem Gerät.")
+        }
         actions={
           messages.length > 0 ? (
             <Button icon="refresh" onClick={endTalk}>
@@ -154,6 +247,11 @@ export default function AssistantPage() {
         <div className="talk-list" role="log">
           {messages.length === 0 ? <Start /> : messages.map((m, i) => <Bubble key={i} message={m} />)}
           {measuring ? <Measurement measuring={measuring} /> : null}
+          {busy && !measuring ? (
+            <div className="talk-busy" role="status">
+              <Spinner /> {busy}
+            </div>
+          ) : null}
           {choices.length > 0 ? (
             <div className="talk-choices">
               {choices.map((c) => (
@@ -165,6 +263,7 @@ export default function AssistantPage() {
           ) : null}
           <div ref={end} />
         </div>
+        <Write />
       </Card>
     </Page>
   );

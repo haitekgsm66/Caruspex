@@ -40,11 +40,15 @@ export interface TalkState {
   choices: readonly Choice[];
   measuring: Measuring | null;
   running: boolean;
+  // What it is busy with while nothing is measured; empty when it is not.
+  busy: string;
+  // Somebody listens to what is typed.
+  hears: boolean;
   // Made up values: said on the page all the time.
   example: boolean;
 }
 
-const EMPTY: TalkState = { messages: [], choices: [], measuring: null, running: false, example: false };
+const EMPTY: TalkState = { messages: [], choices: [], measuring: null, running: false, busy: "", hears: false, example: false };
 
 export const talkStore = createStore<TalkState>(EMPTY);
 
@@ -68,12 +72,26 @@ export interface MeasureStep extends StepSpec {
   stop?: (latest: (key: number) => number | undefined) => boolean;
 }
 
+export interface Watch {
+  seconds: number;
+  // How long it may take until the readings count, in seconds.
+  wait: number;
+  title: string;
+  waiting: string;
+  working: string;
+  skip: Choice;
+  // Takes the readings; says whether they count.
+  rows: (rows: readonly LiveRow[]) => boolean;
+  shown: () => string;
+}
+
 export type Measured = { kind: "value"; value: number } | { kind: "skipped" } | { kind: "stopped" } | { kind: "lost" };
 
 export class Talk {
   private over = false;
   private readonly onEnd = new Set<() => void>();
   private answer: ((id: string) => void) | null = null;
+  private typed: ((text: string) => void) | null = null;
 
   constructor(readonly source: Source | null) {}
 
@@ -84,7 +102,7 @@ export class Talk {
 
   async ask(choices: readonly Choice[]): Promise<string> {
     this.check();
-    talkStore.set({ choices });
+    talkStore.set({ choices, busy: "" });
     return new Promise<string>((resolve, reject) => {
       const end = () => reject(new Ended());
       this.onEnd.add(end);
@@ -95,13 +113,46 @@ export class Talk {
     });
   }
 
+  busy(what: string): void {
+    this.check();
+    talkStore.set({ busy: what });
+  }
+
+  // Waits for something typed or for one of the answers; gives its text.
+  async hear(answers: readonly string[] = []): Promise<string> {
+    this.check();
+    talkStore.set({ choices: answers.map((label) => ({ id: label, label })), hears: true, busy: "" });
+    return new Promise<string>((resolve, reject) => {
+      const done = (text: string) => {
+        this.onEnd.delete(end);
+        this.answer = null;
+        this.typed = null;
+        talkStore.set({ choices: [], hears: false });
+        resolve(text);
+      };
+      const end = () => reject(new Ended());
+      this.onEnd.add(end);
+      this.answer = done;
+      this.typed = done;
+    });
+  }
+
+  // The user typed something; false when nobody listens.
+  type(text: string): boolean {
+    const typed = this.typed;
+    if (this.over || !typed) return false;
+    this.add({ from: "user", text });
+    typed(text);
+    return true;
+  }
+
   async measure(step: MeasureStep): Promise<Measured> {
     this.check();
     const source = this.source;
     if (!source) return { kind: "lost" };
     const sampler = new Sampler(step);
     const latest = (key: number) => sampler.reading(key);
-    talkStore.set({ choices: [step.skip] });
+    talkStore.set({ choices: [step.skip], busy: "" });
     return new Promise<Measured>((resolve, reject) => {
       let stopListening: () => void = () => undefined;
       const finish = (result: Measured | null) => {
@@ -138,6 +189,54 @@ export class Talk {
     });
   }
 
+  // Listens to the car while `rows` says that it counts, for some seconds.
+  async watch(w: Watch): Promise<"done" | "skipped" | "timeout" | "lost"> {
+    this.check();
+    const source = this.source;
+    if (!source) return "lost";
+    talkStore.set({ choices: [w.skip], busy: "" });
+    return new Promise((resolve, reject) => {
+      let stopListening: () => void = () => undefined;
+      const begun = Date.now();
+      let counted = 0;
+      let holds = false;
+      let before = begun;
+      const finish = (result: "done" | "skipped" | "timeout" | "lost" | null) => {
+        clearInterval(timer);
+        stopListening();
+        this.onEnd.delete(end);
+        this.answer = null;
+        if (result) {
+          talkStore.set({ measuring: null, choices: [] });
+          resolve(result);
+        } else reject(new Ended());
+      };
+      const end = () => finish(null);
+      const look = () => {
+        const now = Date.now();
+        if (holds) counted += now - before;
+        before = now;
+        if (counted >= w.seconds * 1000) return finish("done");
+        if (now - begun >= (w.wait + w.seconds) * 1000) return finish("timeout");
+        talkStore.set({ measuring: { title: w.title, status: holds ? w.working : w.waiting, progress: counted / (w.seconds * 1000), holds, shown: w.shown() } });
+      };
+      const timer = setInterval(look, 250);
+      this.onEnd.add(end);
+      this.answer = () => finish("skipped");
+      look();
+      stopListening = source.listen(
+        (rows) => {
+          holds = w.rows(rows);
+        },
+        () => finish("lost"),
+      );
+    });
+  }
+
+  lastFromUser(): string {
+    return talkStore.get().messages.filter((m) => m.from === "user").at(-1)?.text ?? "";
+  }
+
   // The user tapped an answer.
   choose(choice: Choice): void {
     const answer = this.answer;
@@ -169,24 +268,29 @@ export function choose(choice: Choice): void {
   current?.choose(choice);
 }
 
+export function type(text: string): boolean {
+  return current?.type(text) ?? false;
+}
+
 export function endTalk(): void {
   current?.end();
   current = null;
   talkStore.set(EMPTY);
 }
 
-// Starts a conversation and tidies up after it, however it ends.
-export async function startTalk(run: (talk: Talk) => Promise<void>, source: Source | null = null, example = false, tidy?: () => void): Promise<void> {
+// Starts a conversation and tidies up after it, however it ends. `before`: it
+// goes on under these messages.
+export async function startTalk(run: (talk: Talk) => Promise<void>, source: Source | null = null, example = false, tidy?: () => void, before: readonly Message[] = []): Promise<void> {
   endTalk();
   const talk = new Talk(source);
   current = talk;
-  talkStore.set({ running: true, example });
+  talkStore.set({ running: true, example, messages: before });
   try {
     await run(talk);
   } catch (e) {
     if (!(e instanceof Ended)) throw e;
   } finally {
     tidy?.();
-    if (current === talk) talkStore.set({ running: false, measuring: null, choices: [] });
+    if (current === talk) talkStore.set({ running: false, measuring: null, choices: [], busy: "", hears: false });
   }
 }

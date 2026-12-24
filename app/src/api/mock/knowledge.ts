@@ -7,6 +7,14 @@ import { L } from "./core";
 import type { PartialHandlers } from "./runtime";
 
 export const knowledgeHandlers: PartialHandlers = {
+  // The preview has no key and no internet of its own: ?ai shows the chat, its
+  // answers come from whoever serves the preview.
+  ai_ready: () => new URLSearchParams(location.search).has("ai"),
+  ai_set_key: ({ key }) => key === "" || key.startsWith("sk-ant-"),
+  ai_request: async ({ body }) => {
+    const answer = await fetch("/ai-preview", { method: "POST", body });
+    return { status: answer.status, body: await answer.text() };
+  },
   lookup_dtc: ({ code }) => lookupDtc(code),
   locate_dtc: ({ code }) => locateDtc(code),
   what_to_do: ({ input }) => whatToDo(input),

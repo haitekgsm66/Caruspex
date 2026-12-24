@@ -35,3 +35,8 @@
 .talk-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 
 .faults-advice .btn { margin-top: 10px; }
+.talk-bubble > .selectable { white-space: pre-wrap; }
+.talk-busy { display: flex; align-items: center; gap: 10px; color: var(--text-muted); }
+.talk-write { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.talk-write form { display: flex; gap: 8px; }
+.talk-write .input { flex: 1; min-width: 0; }

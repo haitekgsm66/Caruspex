@@ -830,5 +830,269 @@
   "tr": {
    "tr": "Asistana sor"
   }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "mindestens %1 U/min",
+  "en": "at least %1 rpm",
+  "tr": {
+   "tr": "en az %1 d/dk"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "%1 bis %2 U/min",
+  "en": "%1 to %2 rpm",
+  "tr": {
+   "tr": "%1 ila %2 d/dk"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich lese Werte aus dem Auto",
+  "en": "I am reading values from the car",
+  "tr": {
+   "tr": "Araçtan değer okuyorum"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Bring den Motor auf %1 und halte ihn dort.",
+  "en": "Bring the engine to %1 and hold it there.",
+  "tr": {
+   "tr": "Motoru %1 aralığına getir ve orada tut."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich warte auf die ersten Werte ...",
+  "en": "Waiting for the first values ...",
+  "tr": {
+   "tr": "İlk değerleri bekliyorum ..."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Einen Moment, ich messe ...",
+  "en": "One moment, I am measuring ...",
+  "tr": {
+   "tr": "Bir saniye, ölçüyorum ..."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Abbrechen",
+  "en": "Cancel",
+  "tr": {
+   "tr": "İptal"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich komme gerade nicht ins Internet. Hängt der Computer am WLAN des Adapters, hat er oft keine andere Verbindung.",
+  "en": "I cannot reach the internet right now. A computer on the adapter's Wi-Fi often has no other connection.",
+  "tr": {
+   "tr": "Şu an internete ulaşamıyorum. Bilgisayar adaptörün Wi-Fi ağına bağlıysa çoğu zaman başka bağlantısı olmaz."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Das hat nicht geklappt.",
+  "en": "That did not work.",
+  "tr": {
+   "tr": "Bu olmadı."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Der Schlüssel für die KI wird nicht angenommen. Bitte prüfe ihn.",
+  "en": "The key for the AI is not accepted. Please check it.",
+  "tr": {
+   "tr": "Yapay zeka anahtarı kabul edilmedi. Lütfen kontrol et."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Die KI ist gerade überlastet. Versuch es in einer Minute noch einmal.",
+  "en": "The AI is overloaded right now. Try again in a minute.",
+  "tr": {
+   "tr": "Yapay zeka şu an yoğun. Bir dakika sonra tekrar dene."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Die KI hat die Anfrage abgelehnt.",
+  "en": "The AI rejected the request.",
+  "tr": {
+   "tr": "Yapay zeka isteği reddetti."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich denke nach ...",
+  "en": "Thinking ...",
+  "tr": {
+   "tr": "Düşünüyorum ..."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich sehe nach ...",
+  "en": "Having a look ...",
+  "tr": {
+   "tr": "Bakıyorum ..."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Dabei kann ich nicht helfen. Frag mich gern etwas anderes zu deinem Auto.",
+  "en": "I cannot help with that. Feel free to ask me something else about your car.",
+  "tr": {
+   "tr": "Bu konuda yardımcı olamam. Aracınla ilgili başka bir şey sorabilirsin."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Die Antwort ist abgerissen. Versuch es bitte noch einmal.",
+  "en": "The answer broke off. Please try again.",
+  "tr": {
+   "tr": "Cevap yarıda kesildi. Lütfen tekrar dene."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich komme so nicht weiter. Beschreib mir bitte noch einmal, was das Auto macht.",
+  "en": "I am not getting further this way. Please describe once more what the car does.",
+  "tr": {
+   "tr": "Böyle ilerleyemiyorum. Aracın ne yaptığını bir kez daha anlatır mısın?"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Noch einmal versuchen",
+  "en": "Try again",
+  "tr": {
+   "tr": "Tekrar dene"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Hilf mir bei dem Fehler %1.",
+  "en": "Help me with the fault %1.",
+  "tr": {
+   "tr": "%1 arızasında bana yardım et."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "KI verbinden",
+  "en": "Connect the AI",
+  "tr": {
+   "tr": "Yapay zekayı bağla"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Das ist kein Schlüssel von Anthropic. Er beginnt mit sk-ant-.",
+  "en": "This is not a key from Anthropic. It starts with sk-ant-.",
+  "tr": {
+   "tr": "Bu bir Anthropic anahtarı değil. sk-ant- ile başlar."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Der Schlüssel ließ sich nicht speichern.",
+  "en": "The key could not be saved.",
+  "tr": {
+   "tr": "Anahtar kaydedilemedi."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Schlüssel löschen",
+  "en": "Delete the key",
+  "tr": {
+   "tr": "Anahtarı sil"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Speichern",
+  "en": "Save",
+  "tr": {
+   "tr": "Kaydet"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Mit einem API-Schlüssel von Anthropic kannst du dem Assistenten frei schreiben. Der Schlüssel wird unverschlüsselt auf diesem Computer gespeichert.",
+  "en": "With an API key from Anthropic you can write freely to the assistant. The key is stored on this computer without encryption.",
+  "tr": {
+   "tr": "Anthropic API anahtarıyla asistana serbestçe yazabilirsin. Anahtar bu bilgisayarda şifresiz saklanır."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Beim Schreiben gehen deine Nachrichten, das Automodell, Fehlercodes und Messwerte an Anthropic. Die Fahrgestellnummer nicht.",
+  "en": "When you write, your messages, the car model, fault codes and readings go to Anthropic. The VIN does not.",
+  "tr": {
+   "tr": "Yazdığında mesajların, araç modeli, arıza kodları ve ölçüm değerleri Anthropic'e gider. Şasi numarası gitmez."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "API-Schlüssel",
+  "en": "API key",
+  "tr": {
+   "tr": "API anahtarı"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Nachricht an den Assistenten",
+  "en": "Message to the assistant",
+  "tr": {
+   "tr": "Asistana mesaj"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Schreib, was dein Auto macht ...",
+  "en": "Write what your car does ...",
+  "tr": {
+   "tr": "Aracının ne yaptığını yaz ..."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Gleich kannst du wieder schreiben ...",
+  "en": "You can write again in a moment ...",
+  "tr": {
+   "tr": "Birazdan yine yazabilirsin ..."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Senden",
+  "en": "Send",
+  "tr": {
+   "tr": "Gönder"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "KI verbinden und frei schreiben",
+  "en": "Connect the AI and write freely",
+  "tr": {
+   "tr": "Yapay zekayı bağla ve serbestçe yaz"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Sagt dir Schritt für Schritt, was zu tun ist, und liest die Werte selbst.",
+  "en": "Tells you step by step what to do and reads the values itself.",
+  "tr": {
+   "tr": "Ne yapacağını adım adım söyler, değerleri kendisi okur."
+  }
  }
 ]

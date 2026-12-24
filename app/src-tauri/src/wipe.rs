@@ -6,7 +6,7 @@
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
-use crate::{garage, kkl_report, problem::queue, settings};
+use crate::{ai, garage, kkl_report, problem::queue, settings};
 
 /// Where Caruspex keeps its data.
 pub struct Places<'a> {
@@ -33,6 +33,8 @@ pub fn delete_all(places: &Places) -> Vec<PathBuf> {
         settings.with_extension("tmp"),
         settings,
         places.config_dir.join("window.json"),
+        ai::key_path(places.config_dir),
+        ai::key_path(places.config_dir).with_extension("tmp"),
     ]
     .into_iter()
     .filter(|path| !gone(std::fs::remove_file(path)))
@@ -117,7 +119,12 @@ mod tests {
         }
         write(&crashes.join("crash-20261223-120000.txt"));
         write(&crashes.join("crash-20261222-120000.seen.txt"));
-        for name in ["settings.json", "settings.tmp", "window.json"] {
+        for name in [
+            "settings.json",
+            "settings.tmp",
+            "window.json",
+            "assistant-key.txt",
+        ] {
             write(&config.join(name));
         }
         write(&config.join("test-reports/kkl-car-2026-12-23-1.json"));

@@ -7,6 +7,7 @@
 #![deny(unsafe_code)]
 
 mod advice;
+mod ai;
 #[cfg(target_os = "android")]
 mod android;
 mod cli;
@@ -528,6 +529,9 @@ pub fn run() {
             commands::kkl_test_save_report,
             commands::kkl_test_reveal,
             commands::lookup_dtc,
+            commands::ai_ready,
+            commands::ai_set_key,
+            commands::ai_request,
             commands::locate_dtc,
             commands::what_to_do,
             commands::dtc_lexicon,
