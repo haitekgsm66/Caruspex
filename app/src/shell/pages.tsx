@@ -9,6 +9,7 @@ import DashboardPage from "../pages/DashboardPage";
 import ConnectPage from "../pages/ConnectPage";
 import HealthPage from "../pages/HealthPage";
 import WhatToDoPage from "../pages/WhatToDoPage";
+import AssistantPage from "../pages/AssistantPage";
 import UsedCarPage from "../pages/UsedCarPage";
 import FaultsPage from "../pages/FaultsPage";
 import XrayPage from "../pages/XrayPage";
@@ -45,6 +46,7 @@ export type PageId =
   | "start"
   | "connect"
   | "todo"
+  | "assistant"
   | "health"
   | "used-car"
   | "faults"
@@ -103,6 +105,7 @@ const ALL_PAGES: PageEntry[] = [
   { id: "start", icon: "home", label: () => t(MW, "Start"), component: DashboardPage },
   { id: "connect", icon: "plug", label: () => t(MW, "Verbinden"), component: ConnectPage },
   { id: "todo", icon: "lightbulb", label: () => t(MW, "Was tun?"), section: () => t(MW, "Diagnose"), component: WhatToDoPage, onDemand: true },
+  { id: "assistant", icon: "message", label: () => t("caruspex::Assistant", "Assistent"), component: AssistantPage, onDemand: true },
   { id: "health", icon: "heart", label: () => t(MW, "Gesundheitscheck"), component: HealthPage, onDemand: true },
   { id: "used-car", icon: "tag", label: () => t("caruspex::UsedCarPage", "Gebrauchtwagen"), component: UsedCarPage, onDemand: true },
   { id: "faults", icon: "alert", label: () => t(MW, "Fehlerspeicher"), component: FaultsPage },

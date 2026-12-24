@@ -1,0 +1,42 @@
+/* The assistant as a chat: its lines on the left, the answers on the right. */
+
+.talk-card { padding: 18px 20px; }
+.talk-example {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 14px; padding: 8px 12px;
+  border-radius: var(--radius-control); font-size: var(--text-note); font-weight: 600;
+  color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent);
+}
+.talk-list { display: flex; flex-direction: column; gap: 10px; max-width: 760px; }
+
+.talk-list .talk-bubble {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  max-width: min(600px, 88%); padding: 11px 15px; line-height: 1.5; overflow-wrap: anywhere;
+  color: var(--text); /* .good, .warn and .bad would colour the words too */
+  border-radius: var(--radius-card); background: var(--surface-high);
+}
+.talk-list .talk-bubble.assistant { align-self: flex-start; border-end-start-radius: 4px; }
+.talk-list .talk-bubble.user {
+  align-self: flex-end; border-end-end-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-high));
+}
+.talk-list .talk-bubble.good { background: color-mix(in srgb, var(--good) 13%, var(--surface-high)); }
+.talk-list .talk-bubble.warn { background: color-mix(in srgb, var(--warn) 13%, var(--surface-high)); }
+.talk-list .talk-bubble.bad { background: color-mix(in srgb, var(--bad) 13%, var(--surface-high)); }
+
+.talk-lines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.talk-note { font-size: var(--text-note); }
+
+.talk-list .talk-measure { align-self: stretch; max-width: 600px; }
+.talk-list .talk-measure.holds { background: color-mix(in srgb, var(--accent) 14%, var(--surface-high)); }
+.talk-measure .progress { width: 100%; }
+/* Keeps its line while no value is there, so nothing jumps. */
+.talk-shown { min-height: 1.5em; font-size: var(--text-lead); font-weight: 700; white-space: pre-line; }
+
+.talk-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.faults-advice .btn { margin-top: 10px; }
+.talk-bubble > .selectable { white-space: pre-wrap; }
+.talk-busy { display: flex; align-items: center; gap: 10px; color: var(--text-muted); }
+.talk-write { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.talk-write form { display: flex; gap: 8px; }
+.talk-write .input { flex: 1; min-width: 0; }
