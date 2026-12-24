@@ -1,16 +1,16 @@
-//! The chat of the assistant with Claude (app/src/assistant/claude.ts). The
-//! interface makes the request, this side adds the key and sends it: the key
-//! never goes back to the interface, and nothing but this one address is
-//! asked. Without a key nothing is ever sent.
+//! The way of the assistant's chat (app/src/assistant/claude.ts) to the
+//! server of the publisher, which asks Claude (server/asistan). The program
+//! knows no key, and nothing but this one address is asked.
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 
-use crate::settings::write_atomically;
+const BRAND: &str = include_str!("../../../brand.json");
 
-const ADDRESS: &str = "https://api.anthropic.com/v1/messages?beta=true";
+/// For tests only: a server on this very computer.
+const TEST_URL_ENV: &str = "CARUSPEX_ASSISTANT_URL";
 
-/// A whole conversation with its readings stays far below.
+/// A whole answer stays far below.
 #[cfg(not(target_os = "ios"))]
 const ANSWER_BYTES: u64 = 4 * 1024 * 1024;
 
@@ -20,81 +20,57 @@ pub struct Answer {
     pub body: String,
 }
 
-/// The key lies in a file of its own: the settings go to the interface and
-/// into problem reports.
-pub fn key_path(config_dir: &Path) -> PathBuf {
+/// A trial version kept the user's own key here. Nobody reads it any more, so
+/// it must not lie around.
+pub fn old_key_path(config_dir: &Path) -> PathBuf {
     config_dir.join("assistant-key.txt")
 }
 
-/// What was pasted, if it can be a key. It becomes a header, so nothing but
-/// visible characters gets through.
-fn clean(key: &str) -> Option<&str> {
-    let key = key.trim();
-    let fine =
-        key.starts_with("sk-ant-") && key.len() <= 300 && key.bytes().all(|b| b.is_ascii_graphic());
-    fine.then_some(key)
+fn on_this_computer(url: &str) -> bool {
+    url.starts_with("http://127.0.0.1:")
 }
 
-pub fn key(config_dir: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(key_path(config_dir)).ok()?;
-    clean(&text).map(str::to_string)
-}
-
-/// Keeps the key, or forgets it when `key` is empty. False: this is no key.
-pub fn set_key(config_dir: &Path, key: &str) -> Result<bool, String> {
-    let path = key_path(config_dir);
-    if key.trim().is_empty() {
-        return match std::fs::remove_file(&path) {
-            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
-            _ => Ok(true),
-        };
-    }
-    let Some(key) = clean(key) else {
-        return Ok(false);
-    };
-    std::fs::create_dir_all(config_dir).map_err(|e| e.to_string())?;
-    write_atomically(&path, key.as_bytes())?;
-    #[cfg(unix)]
+fn address() -> Result<String, String> {
+    if let Some(url) = std::env::var(TEST_URL_ENV)
+        .ok()
+        .filter(|url| on_this_computer(url))
     {
-        use std::os::unix::fs::PermissionsExt;
-        let only_me = std::fs::Permissions::from_mode(0o600);
-        std::fs::set_permissions(&path, only_me).map_err(|e| e.to_string())?;
+        return Ok(url);
     }
-    Ok(true)
+    let brand: serde_json::Value = serde_json::from_str(BRAND).map_err(|e| e.to_string())?;
+    let url = brand["assistant"].as_str().unwrap_or_default();
+    if url.starts_with("https://") {
+        Ok(url.to_string())
+    } else {
+        Err("no server".into())
+    }
 }
 
-/// Sends one request. Blocks until the answer is there, for up to three
-/// minutes. An error is a missing connection; what the service answers,
-/// a refusal too, comes back as an answer.
-#[cfg(not(target_os = "ios"))]
-pub fn ask(key: &str, version: &str, beta: &str, body: &str) -> Result<Answer, String> {
-    post(ADDRESS, key, version, beta, body)
+/// Sends one request. Blocks until the answer is there, for up to two and a
+/// half minutes. An error is a missing connection; what the server answers, a
+/// refusal too, comes back as an answer.
+pub fn ask(body: &str) -> Result<Answer, String> {
+    post(&address()?, body)
 }
 
 #[cfg(target_os = "ios")]
-pub fn ask(_key: &str, _version: &str, _beta: &str, _body: &str) -> Result<Answer, String> {
+fn post(_url: &str, _body: &str) -> Result<Answer, String> {
     Err("not available on iOS".into())
 }
 
 #[cfg(not(target_os = "ios"))]
-fn post(url: &str, key: &str, version: &str, beta: &str, body: &str) -> Result<Answer, String> {
+fn post(url: &str, body: &str) -> Result<Answer, String> {
     use std::time::Duration;
 
-    let mut request = crate::https::agent()
+    let mut response = crate::https::agent()
         .post(url)
         .header("Content-Type", "application/json")
-        .header("x-api-key", key)
-        .header("anthropic-version", version);
-    if !beta.is_empty() {
-        request = request.header("anthropic-beta", beta);
-    }
-    let mut response = request
         .config()
-        .https_only(!cfg!(test))
+        .https_only(!on_this_computer(url))
         .http_status_as_error(false)
         .max_redirects(0)
         .timeout_connect(Some(Duration::from_secs(15)))
-        .timeout_global(Some(Duration::from_secs(180)))
+        .timeout_global(Some(Duration::from_secs(150)))
         .build()
         .send(body)
         .map_err(|e| e.to_string())?;
@@ -116,25 +92,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_key_is_kept_and_forgotten() {
-        let dir = std::env::temp_dir().join(format!("caruspex-ai-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        assert_eq!(key(&dir), None);
-        assert_eq!(set_key(&dir, "  sk-ant-abc\n"), Ok(true));
-        assert_eq!(key(&dir).as_deref(), Some("sk-ant-abc"));
-        // Not a key: the one there stays.
-        for wrong in ["hello", "sk-ant-a b", "sk-ant-a\r\nx: y", "sk-ant-ü"] {
-            assert_eq!(set_key(&dir, wrong), Ok(false), "{wrong}");
-        }
-        assert!(key(&dir).is_some());
-        assert_eq!(set_key(&dir, ""), Ok(true));
-        assert_eq!(set_key(&dir, ""), Ok(true));
-        assert_eq!(key(&dir), None);
-        let _ = std::fs::remove_dir_all(&dir);
+    fn the_brand_names_a_server() {
+        assert!(address().unwrap().starts_with("https://"));
     }
 
     #[test]
-    fn the_key_goes_along_and_a_refusal_is_an_answer() {
+    fn a_refusal_is_an_answer() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let url = format!("http://{}/", listener.local_addr().unwrap());
         let server = std::thread::spawn(move || {
@@ -147,14 +110,11 @@ mod tests {
                 got.push_str(&String::from_utf8_lossy(&buffer[..n]));
             }
             stream
-                .write_all(b"HTTP/1.1 401 No\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}")
+                .write_all(b"HTTP/1.1 403 No\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}")
                 .unwrap();
-            got.to_lowercase()
         });
-        let answer = post(&url, "sk-ant-abc", "2023-06-01", "some-beta", "{\"a\":1}").unwrap();
-        assert_eq!((answer.status, answer.body.as_str()), (401, "{}"));
-        let got = server.join().unwrap();
-        assert!(got.contains("x-api-key: sk-ant-abc"), "{got}");
-        assert!(got.contains("anthropic-beta: some-beta"), "{got}");
+        let answer = post(&url, "{\"a\":1}").unwrap();
+        assert_eq!((answer.status, answer.body.as_str()), (403, "{}"));
+        server.join().unwrap();
     }
 }

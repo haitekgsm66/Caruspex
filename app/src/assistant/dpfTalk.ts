@@ -21,7 +21,8 @@ import {
   type Readings,
   type Verdict,
 } from "./dpf";
-import type { Choice, Measured, MeasureStep, Talk } from "./talk";
+import { whatsApp } from "./contact";
+import { talkStore, type Choice, type Measured, type MeasureStep, type Talk } from "./talk";
 
 const tr = translator("caruspex::Assistant");
 
@@ -254,5 +255,7 @@ function note(talk: Talk, c: DpfCase, r: Readings, verdict: Verdict | null, more
   if (more.soot !== undefined) lines.push(tr("Rußmasse laut Steuergerät: %1 g", localeNumber(more.soot, 1)));
   if (more.km !== undefined) lines.push(tr("Seit der letzten Regeneration: %1 km", localeNumber(more.km)));
   if (verdict) lines.push(causeText(verdict, c));
-  talk.say(tr("Zettel für die Werkstatt:"), { lines, note: true });
+  // The specialists get the readings along; those of the example are made up.
+  const link = talkStore.get().example ? undefined : whatsApp(lines.slice(2).join("\n"));
+  talk.say(tr("Zettel für die Werkstatt:"), { lines, note: true, link });
 }

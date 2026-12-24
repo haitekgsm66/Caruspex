@@ -33,8 +33,8 @@ pub fn delete_all(places: &Places) -> Vec<PathBuf> {
         settings.with_extension("tmp"),
         settings,
         places.config_dir.join("window.json"),
-        ai::key_path(places.config_dir),
-        ai::key_path(places.config_dir).with_extension("tmp"),
+        ai::old_key_path(places.config_dir),
+        ai::old_key_path(places.config_dir).with_extension("tmp"),
     ]
     .into_iter()
     .filter(|path| !gone(std::fs::remove_file(path)))

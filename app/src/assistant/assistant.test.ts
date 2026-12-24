@@ -161,7 +161,7 @@ describe("conversations", () => {
 
   it("tells what the lexicon knows about any other code", async () => {
     askAssistant("P0420");
-    await vi.waitFor(() => expect(said()).toContain("nur für den Partikelfilter"), 3000);
+    await vi.waitFor(() => expect(said()).toContain("mit der KI weitersuchen"), 3000);
     expect(said()).toContain("P0420");
   });
 

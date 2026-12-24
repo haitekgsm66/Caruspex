@@ -1,15 +1,13 @@
 // The assistant: a conversation that says what to do next, takes the readings
 // itself and explains the result in plain words. The rules are in
-// src/assistant; everything stays on this device, until somebody connects the
-// AI and writes to it.
+// src/assistant; everything stays on this device, until somebody
+// writes to the AI.
 import { useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import { askAssistant, askForService, askForTeaching, showExample, writeToAssistant } from "../assistant/start";
-import { aiStore, askAiReady, setAiKey } from "../assistant/aiKey";
 import { isFilterCode } from "../assistant/dpf";
 import { choose, endTalk, talkStore, type Measuring, type Message } from "../assistant/talk";
 import { Icon } from "../components/Icon";
-import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Button, Card, Page, PageHeader, Progress, Spinner, TextInput, cx } from "../components/ui";
 import { translator } from "../i18n";
@@ -122,93 +120,41 @@ function Start() {
   );
 }
 
-function KeyDialog({ onClose }: { onClose: () => void }) {
-  const ready = useStore(aiStore, (s) => s.ready);
-  const [key, setKey] = useState("");
-  const save = async (value: string) => {
-    try {
-      if (await setAiKey(value)) onClose();
-      else toast(tr("Das ist kein Schlüssel von Anthropic. Er beginnt mit sk-ant-."), "error");
-    } catch {
-      toast(tr("Der Schlüssel ließ sich nicht speichern."), "error");
-    }
-  };
-  return (
-    <Modal
-      title={tr("KI verbinden")}
-      icon="key"
-      small
-      onClose={onClose}
-      footer={
-        <>
-          {ready ? <Button onClick={() => void save("")}>{tr("Schlüssel löschen")}</Button> : null}
-          <Button variant="primary" disabled={key.trim() === ""} onClick={() => void save(key)}>
-            {tr("Speichern")}
-          </Button>
-        </>
-      }
-    >
-      <p>{tr("Mit einem API-Schlüssel von Anthropic kannst du dem Assistenten frei schreiben. Der Schlüssel wird unverschlüsselt auf diesem Computer gespeichert.")}</p>
-      <p>{tr("Beim Schreiben gehen deine Nachrichten, das Automodell, Fehlercodes und Messwerte an Anthropic. Die Fahrgestellnummer nicht.")}</p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (key.trim() !== "") void save(key);
-        }}
-      >
-        <TextInput type="password" autoComplete="off" autoFocus className="ltr" aria-label={tr("API-Schlüssel")} placeholder="sk-ant-..." value={key} onChange={setKey} />
-      </form>
-    </Modal>
-  );
-}
-
-// Where one writes to the AI, or connects it.
+// Where one writes to the AI.
 function Write() {
-  const ready = useStore(aiStore, (s) => s.ready);
   const free = useStore(talkStore, (s) => !s.running || s.hears);
   const [text, setText] = useState("");
-  const [setup, setSetup] = useState(false);
-  useEffect(() => void askAiReady(), []);
-  const send = () => {
+  const send = async () => {
     const message = text.trim();
     if (!free || message === "") return;
     setText("");
-    writeToAssistant(message);
+    // Not sent after all: what was typed comes back.
+    if (!(await writeToAssistant(message))) setText(message);
   };
   return (
-    <div className="talk-write">
-      {ready ? (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            send();
-          }}
-        >
-          <TextInput
-            dir="auto"
-            maxLength={2000}
-            aria-label={tr("Nachricht an den Assistenten")}
-            placeholder={free ? tr("Schreib, was dein Auto macht ...") : tr("Gleich kannst du wieder schreiben ...")}
-            value={text}
-            onChange={setText}
-          />
-          <Button type="submit" variant="primary" disabled={!free || text.trim() === ""}>
-            {tr("Senden")}
-          </Button>
-          <Button variant="ghost" icon="key" title={tr("KI verbinden")} aria-label={tr("KI verbinden")} onClick={() => setSetup(true)} />
-        </form>
-      ) : (
-        <Button icon="key" onClick={() => setSetup(true)}>
-          {tr("KI verbinden und frei schreiben")}
-        </Button>
-      )}
-      {setup ? <KeyDialog onClose={() => setSetup(false)} /> : null}
-    </div>
+    <form
+      className="talk-write"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void send();
+      }}
+    >
+      <TextInput
+        dir="auto"
+        maxLength={2000}
+        aria-label={tr("Nachricht an den Assistenten")}
+        placeholder={free ? tr("Schreib, was dein Auto macht ...") : tr("Gleich kannst du wieder schreiben ...")}
+        value={text}
+        onChange={setText}
+      />
+      <Button type="submit" variant="primary" disabled={!free || text.trim() === ""}>
+        {tr("Senden")}
+      </Button>
+    </form>
   );
 }
 
 export default function AssistantPage() {
-  const ready = useStore(aiStore, (s) => s.ready);
   const { messages, choices, measuring, running, example, busy } = useStore(talkStore, (s) => s);
   const active = usePageActive();
   const end = useRef<HTMLDivElement>(null);
@@ -224,11 +170,7 @@ export default function AssistantPage() {
       <PageHeader
         eyebrow={tw("DIAGNOSE")}
         title={tr("Assistent")}
-        subtitle={
-          ready
-            ? tr("Sagt dir Schritt für Schritt, was zu tun ist, und liest die Werte selbst.")
-            : tr("Sagt dir Schritt für Schritt, was zu tun ist, und liest die Werte selbst. Alles bleibt auf diesem Gerät.")
-        }
+        subtitle={tr("Sagt dir Schritt für Schritt, was zu tun ist, und liest die Werte selbst.")}
         actions={
           messages.length > 0 ? (
             <Button icon="refresh" onClick={endTalk}>

@@ -649,14 +649,6 @@
  },
  {
   "context": "caruspex::Assistant",
-  "de": "Den Code %1 kenne ich nicht genau. Zeig ihn der Werkstatt.",
-  "en": "I do not know the code %1 exactly. Show it to the workshop.",
-  "tr": {
-   "tr": "%1 kodunu tam olarak bilmiyorum. Servise göster."
-  }
- },
- {
-  "context": "caruspex::Assistant",
   "de": "Darfst du weiterfahren?",
   "en": "May you keep driving?",
   "tr": {
@@ -677,14 +669,6 @@
   "en": "You can check this yourself:",
   "tr": {
    "tr": "Bunlara kendin bakabilirsin:"
-  }
- },
- {
-  "context": "caruspex::Assistant",
-  "de": "Eine geführte Messung habe ich bisher nur für den Partikelfilter. Für diesen Code hilft dir die Werkstatt weiter.",
-  "en": "So far I only have a guided measurement for the particulate filter. For this code the workshop can help you further.",
-  "tr": {
-   "tr": "Şimdilik yalnızca partikül filtresi için yönlendirmeli ölçümüm var. Bu kodda servis sana yardımcı olur."
   }
  },
  {
@@ -793,14 +777,6 @@
  },
  {
   "context": "caruspex::Assistant",
-  "de": "Sagt dir Schritt für Schritt, was zu tun ist, und liest die Werte selbst. Alles bleibt auf diesem Gerät.",
-  "en": "Tells you step by step what to do and reads the values itself. Everything stays on this device.",
-  "tr": {
-   "tr": "Ne yapman gerektiğini adım adım söyler, değerleri kendisi okur. Her şey bu cihazda kalır."
-  }
- },
- {
-  "context": "caruspex::Assistant",
   "de": "Beenden",
   "en": "Stop",
   "tr": {
@@ -897,34 +873,10 @@
  },
  {
   "context": "caruspex::Assistant",
-  "de": "Das hat nicht geklappt.",
-  "en": "That did not work.",
-  "tr": {
-   "tr": "Bu olmadı."
-  }
- },
- {
-  "context": "caruspex::Assistant",
-  "de": "Der Schlüssel für die KI wird nicht angenommen. Bitte prüfe ihn.",
-  "en": "The key for the AI is not accepted. Please check it.",
-  "tr": {
-   "tr": "Yapay zeka anahtarı kabul edilmedi. Lütfen kontrol et."
-  }
- },
- {
-  "context": "caruspex::Assistant",
   "de": "Die KI ist gerade überlastet. Versuch es in einer Minute noch einmal.",
   "en": "The AI is overloaded right now. Try again in a minute.",
   "tr": {
    "tr": "Yapay zeka şu an yoğun. Bir dakika sonra tekrar dene."
-  }
- },
- {
-  "context": "caruspex::Assistant",
-  "de": "Die KI hat die Anfrage abgelehnt.",
-  "en": "The AI rejected the request.",
-  "tr": {
-   "tr": "Yapay zeka isteği reddetti."
   }
  },
  {
@@ -961,14 +913,6 @@
  },
  {
   "context": "caruspex::Assistant",
-  "de": "Ich komme so nicht weiter. Beschreib mir bitte noch einmal, was das Auto macht.",
-  "en": "I am not getting further this way. Please describe once more what the car does.",
-  "tr": {
-   "tr": "Böyle ilerleyemiyorum. Aracın ne yaptığını bir kez daha anlatır mısın?"
-  }
- },
- {
-  "context": "caruspex::Assistant",
   "de": "Noch einmal versuchen",
   "en": "Try again",
   "tr": {
@@ -985,66 +929,10 @@
  },
  {
   "context": "caruspex::Assistant",
-  "de": "KI verbinden",
-  "en": "Connect the AI",
-  "tr": {
-   "tr": "Yapay zekayı bağla"
-  }
- },
- {
-  "context": "caruspex::Assistant",
-  "de": "Das ist kein Schlüssel von Anthropic. Er beginnt mit sk-ant-.",
-  "en": "This is not a key from Anthropic. It starts with sk-ant-.",
-  "tr": {
-   "tr": "Bu bir Anthropic anahtarı değil. sk-ant- ile başlar."
-  }
- },
- {
-  "context": "caruspex::Assistant",
-  "de": "Der Schlüssel ließ sich nicht speichern.",
-  "en": "The key could not be saved.",
-  "tr": {
-   "tr": "Anahtar kaydedilemedi."
-  }
- },
- {
-  "context": "caruspex::Assistant",
-  "de": "Schlüssel löschen",
-  "en": "Delete the key",
-  "tr": {
-   "tr": "Anahtarı sil"
-  }
- },
- {
-  "context": "caruspex::Assistant",
   "de": "Speichern",
   "en": "Save",
   "tr": {
    "tr": "Kaydet"
-  }
- },
- {
-  "context": "caruspex::Assistant",
-  "de": "Mit einem API-Schlüssel von Anthropic kannst du dem Assistenten frei schreiben. Der Schlüssel wird unverschlüsselt auf diesem Computer gespeichert.",
-  "en": "With an API key from Anthropic you can write freely to the assistant. The key is stored on this computer without encryption.",
-  "tr": {
-   "tr": "Anthropic API anahtarıyla asistana serbestçe yazabilirsin. Anahtar bu bilgisayarda şifresiz saklanır."
-  }
- },
- {
-  "context": "caruspex::Assistant",
-  "de": "Beim Schreiben gehen deine Nachrichten, das Automodell, Fehlercodes und Messwerte an Anthropic. Die Fahrgestellnummer nicht.",
-  "en": "When you write, your messages, the car model, fault codes and readings go to Anthropic. The VIN does not.",
-  "tr": {
-   "tr": "Yazdığında mesajların, araç modeli, arıza kodları ve ölçüm değerleri Anthropic'e gider. Şasi numarası gitmez."
-  }
- },
- {
-  "context": "caruspex::Assistant",
-  "de": "API-Schlüssel",
-  "en": "API key",
-  "tr": {
-   "tr": "API anahtarı"
   }
  },
  {
@@ -1081,18 +969,130 @@
  },
  {
   "context": "caruspex::Assistant",
-  "de": "KI verbinden und frei schreiben",
-  "en": "Connect the AI and write freely",
-  "tr": {
-   "tr": "Yapay zekayı bağla ve serbestçe yaz"
-  }
- },
- {
-  "context": "caruspex::Assistant",
   "de": "Sagt dir Schritt für Schritt, was zu tun ist, und liest die Werte selbst.",
   "en": "Tells you step by step what to do and reads the values itself.",
   "tr": {
    "tr": "Ne yapacağını adım adım söyler, değerleri kendisi okur."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Hallo, ich brauche Hilfe bei meinem Auto.",
+  "en": "Hello, I need help with my car.",
+  "tr": {
+   "tr": "Merhaba, aracım için yardıma ihtiyacım var."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Per WhatsApp schreiben",
+  "en": "Write on WhatsApp",
+  "tr": {
+   "tr": "WhatsApp'tan yaz"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Deine freien Gespräche mit der KI sind für diesen Monat aufgebraucht. Schreib uns einfach direkt.",
+  "en": "Your free conversations with the AI are used up for this month. Just write to us directly.",
+  "tr": {
+   "tr": "Bu ayki ücretsiz yapay zeka sohbetlerin bitti. Bize doğrudan yazabilirsin."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Dieses Gespräch ist zu lang geworden. Fang ein neues an oder schreib uns direkt.",
+  "en": "This conversation has become too long. Start a new one or write to us directly.",
+  "tr": {
+   "tr": "Bu sohbet çok uzadı. Yeni bir sohbet başlat veya bize doğrudan yaz."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Die KI macht gerade Pause, weil sie sehr viel gefragt wurde. Schreib uns einfach direkt.",
+  "en": "The AI is taking a break because it was asked a great deal. Just write to us directly.",
+  "tr": {
+   "tr": "Yapay zeka çok yoğun kullanıldığı için şu an ara verdi. Bize doğrudan yazabilirsin."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Diese Version des Programms ist zu alt für die KI. Lade bitte die neue von unserer Webseite.",
+  "en": "This version of the program is too old for the AI. Please download the new one from our website.",
+  "tr": {
+   "tr": "Programın bu sürümü yapay zeka için eski. Lütfen yenisini web sitemizden indir."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Die KI ist im Moment nicht erreichbar. Schreib uns einfach direkt.",
+  "en": "The AI cannot be reached at the moment. Just write to us directly.",
+  "tr": {
+   "tr": "Yapay zekaya şu an ulaşılamıyor. Bize doğrudan yazabilirsin."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich komme so nicht weiter. Unsere Fachleute sehen sich das gern an.",
+  "en": "I am not getting further this way. Our specialists will gladly have a look.",
+  "tr": {
+   "tr": "Böyle ilerleyemiyorum. Uzmanlarımız buna seve seve bakar."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Mit der KI schreiben",
+  "en": "Write with the AI",
+  "tr": {
+   "tr": "Yapay zekayla yazış"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Deine Nachrichten, das Automodell, Fehlercodes und Messwerte gehen über unseren Server an Anthropic in den USA, den Anbieter der KI. Die Fahrgestellnummer nicht. Schreib bitte keine Namen oder Adressen. Die KI kann sich irren: Lass wichtige Ergebnisse prüfen.",
+  "en": "Your messages, the car model, fault codes and readings go through our server to Anthropic in the USA, the provider of the AI. The VIN does not. Please do not write names or addresses. The AI can be wrong: have important results checked.",
+  "tr": {
+   "tr": "Mesajların, araç modeli, arıza kodları ve ölçüm değerleri sunucumuz üzerinden yapay zeka sağlayıcısı Anthropic'e (ABD) gider. Şasi numarası gitmez. Lütfen isim veya adres yazma. Yapay zeka yanılabilir, önemli sonuçları kontrol ettir."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Einverstanden",
+  "en": "Agree",
+  "tr": {
+   "tr": "Kabul ediyorum"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Es geht um das Anlernen oder Codieren eines Teils oder Schlüssels.",
+  "en": "It is about teaching in or coding a part or a key.",
+  "tr": {
+   "tr": "Bir parçanın veya anahtarın tanıtılması ya da kodlanması hakkında."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Den Code %1 kenne ich nicht genau.",
+  "en": "I do not know the code %1 exactly.",
+  "tr": {
+   "tr": "%1 kodunu tam olarak tanımıyorum."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Soll ich mit der KI weitersuchen und dafür Werte messen? Oder schreib uns direkt.",
+  "en": "Shall I go on searching with the AI and measure values for it? Or write to us directly.",
+  "tr": {
+   "tr": "Yapay zekayla aramaya devam edip değer ölçeyim mi? Ya da bize doğrudan yaz."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Mit der KI weitersuchen",
+  "en": "Go on with the AI",
+  "tr": {
+   "tr": "Yapay zekayla devam et"
   }
  }
 ]

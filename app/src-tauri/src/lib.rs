@@ -332,6 +332,7 @@ pub fn run() {
             // From here on a panic leaves a report on this computer (and
             // nothing else); the interface offers it.
             crash::install(crash::reports_dir(&data_dir), handle.clone());
+            let _ = std::fs::remove_file(ai::old_key_path(&config_dir));
             let values = settings::load_settings(&config_dir);
 
             // The language of the command line and of the settings, for the
@@ -529,8 +530,6 @@ pub fn run() {
             commands::kkl_test_save_report,
             commands::kkl_test_reveal,
             commands::lookup_dtc,
-            commands::ai_ready,
-            commands::ai_set_key,
             commands::ai_request,
             commands::locate_dtc,
             commands::what_to_do,

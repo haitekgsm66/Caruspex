@@ -1,7 +1,6 @@
 // What Claude can do in the chat: look at what the program knows about the
 // car, read values and show buttons. Everything here only reads; there is no
 // tool that writes to the car, and the VIN never goes into an answer.
-import type Anthropic from "@anthropic-ai/sdk";
 import type { LiveRow, PidInfo } from "../api";
 import { call } from "../api";
 import { localeNumber, translator } from "../i18n";
@@ -11,7 +10,8 @@ import { session } from "../state/session";
 import { startReading, stopReading } from "./carSource";
 import { isFilterCode, RPM } from "./dpf";
 import { median } from "./sampler";
-import { filterCheck, WHATSAPP_LINK } from "./start";
+import { whatsApp } from "./contact";
+import { filterCheck } from "./start";
 import { talkStore, type Talk } from "./talk";
 
 const tr = translator("caruspex::Assistant");
@@ -21,69 +21,9 @@ const MOST_SECONDS = 20;
 // How long it waits for the engine speed asked for.
 const WAIT_SECONDS = 60;
 
-const text = (description: string) => ({ type: "string", description }) as const;
-
-// In a fixed order, and the same in every request of a conversation.
-export const TOOLS: Anthropic.Beta.Messages.BetaTool[] = [
-  {
-    name: "get_car",
-    description:
-      "What the program knows about the connected car right now: whether it is connected, make, model and year, every stored fault code with its text and control unit, freeze frames, readiness, and the live values this car offers with their ids. Call it before you give advice about the car, and again after the user connected or cleared something.",
-    input_schema: { type: "object", properties: {}, additionalProperties: false },
-  },
-  {
-    name: "look_up_code",
-    description: "The entry of the built-in lexicon for a fault code: meaning, whether one may drive on, common causes and what to check.",
-    input_schema: { type: "object", properties: { code: text("The code, for example P0171") }, required: ["code"], additionalProperties: false },
-  },
-  {
-    name: "read_live_values",
-    description:
-      "Reads live values from the car for some seconds and returns minimum, median and maximum of each. Read them yourself instead of asking the user for numbers. If the engine has to run, be warm or be held at a speed, first tell the user in ask_user and wait for the answer. With rpm_min or rpm_max it waits up to a minute until the engine speed is in that range and counts only what was read inside it.",
-    input_schema: {
-      type: "object",
-      properties: {
-        ids: { type: "array", items: { type: "string" }, description: `Ids from get_car, such as "0C". At most ${MOST_VALUES}, fewer read faster.` },
-        seconds: { type: "integer", description: `How long, 3 to ${MOST_SECONDS}` },
-        rpm_min: { type: "integer" },
-        rpm_max: { type: "integer" },
-      },
-      required: ["ids", "seconds"],
-      additionalProperties: false,
-    },
-  },
-  {
-    name: "check_particulate_filter",
-    description:
-      "Runs the guided measurement of the diesel particulate filter: it leads the user through engine off, warm idle and 3000 rpm, shows the result itself and returns it. Use it for particulate filter codes instead of measuring by hand.",
-    input_schema: { type: "object", properties: { code: text("The particulate filter code stored in the car") }, required: ["code"], additionalProperties: false },
-  },
-  {
-    name: "ask_user",
-    description: "Asks the user one question with two to four short answers to tap. The user can also type something else. Use it for every question and before every step the user has to do at the car.",
-    input_schema: {
-      type: "object",
-      properties: { question: text("One question or instruction, in the language of the user"), answers: { type: "array", items: { type: "string" }, description: "Short answers, in the same language" } },
-      required: ["question", "answers"],
-      additionalProperties: false,
-    },
-  },
-  {
-    name: "show_page",
-    description: "Shows a button that opens a page of this program, for something the user does there: connect the car, clear codes, look at the service instructions.",
-    input_schema: {
-      type: "object",
-      properties: { page: { type: "string", enum: ["connect", "faults", "health", "service", "battery", "xray"] }, sentence: text("One sentence that says what to do there") },
-      required: ["page", "sentence"],
-      additionalProperties: false,
-    },
-  },
-  {
-    name: "show_contact",
-    description: "Shows a button that opens WhatsApp to the publisher of this program, a specialist for control units who does teach-in, coding and repair, often remotely. Use it when the fault needs that, not for every fault.",
-    input_schema: { type: "object", properties: { sentence: text("One sentence that says what to write to them") }, required: ["sentence"], additionalProperties: false },
-  },
-];
+// What Claude may call. Descriptions and inputs are on the server
+// (server/asistan/asistan-1.json); claude.test.ts holds the two together.
+export const TOOL_NAMES = ["get_car", "look_up_code", "read_live_values", "check_particulate_filter", "ask_user", "show_page", "show_contact"] as const;
 
 const hex = (pid: number) => pid.toString(16).toUpperCase().padStart(2, "0");
 
@@ -237,7 +177,7 @@ async function answer(talk: Talk, name: string, input: Record<string, unknown>):
     }
     case "show_contact":
       if (!isText(input.sentence)) return { error: "sentence is missing" };
-      talk.say(input.sentence, { link: WHATSAPP_LINK });
+      talk.say(input.sentence, { link: whatsApp(isText(input.summary) ? input.summary : "") });
       return { shown: true };
     default:
       return { error: "there is no such tool" };

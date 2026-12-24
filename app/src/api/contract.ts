@@ -295,12 +295,9 @@ export interface Commands {
   clear_bmw_unit: Cmd<{ device: string; address: number; protocol: string }, void>;
 
   // --- Knowledge (core data, answered directly) --------------------------------
-  // The chat of the assistant with Claude. The key stays in the backend, which
-  // adds it to the request; ai_set_key says false for something that is no key
-  // and forgets the key when it gets an empty text.
-  ai_ready: Cmd<None, boolean>;
-  ai_set_key: Cmd<{ key: string }, boolean>;
-  ai_request: Cmd<{ version: string; beta: string; body: string }, { status: number; body: string }>;
+  // One request of the assistant's chat to the server of the publisher.
+  // Rejects without a connection; a refusal of the server is an answer.
+  ai_request: Cmd<{ body: string }, { status: number; body: string }>;
   lookup_dtc: Cmd<{ code: string; brand: string }, DtcInfo>;
   locate_dtc: Cmd<{ code: string; brand: string }, ZoneInfo>;
   // "Was soll ich jetzt tun?" (crate caruspex-advice): everything the

@@ -1,19 +1,16 @@
 // Opens the assistant with a question. The conversations themselves are
 // loaded when the first one starts.
 import { call } from "../api";
-import { WHATSAPP } from "../brand";
 import { translator } from "../i18n";
 import { navigate } from "../shell/nav";
 import { allFaults } from "../state/allFaults";
 import { session } from "../state/session";
 import { DPF_PIDS, isFilterCode, limitsFor, makerKeys } from "./dpf";
-import { aiStore, askAiReady } from "./aiKey";
-import { endTalk, startTalk, talkStore, type, type Talk } from "./talk";
+import { mayWrite } from "./consent";
+import { whatsApp } from "./contact";
+import { startTalk, talkStore, type, type Talk } from "./talk";
 
 const tr = translator("caruspex::Assistant");
-
-// To the publisher, who does what this program cannot.
-export const WHATSAPP_LINK = { url: WHATSAPP.url, label: `WhatsApp ${WHATSAPP.label}` };
 
 async function meaningOf(code: string, brand: string) {
   return call("lookup_dtc", { code, brand }).catch(() => null);
@@ -23,14 +20,25 @@ async function meaningOf(code: string, brand: string) {
 async function lexiconTalk(talk: Talk, code: string, brand: string): Promise<void> {
   const info = await meaningOf(code, brand);
   if (!info?.known) {
-    talk.say(tr("Den Code %1 kenne ich nicht genau. Zeig ihn der Werkstatt.", code));
+    talk.say(tr("Den Code %1 kenne ich nicht genau.", code));
+    await goOn(talk, code);
     return;
   }
   talk.say(tr("In deinem Auto steht der Code %1: %2.", code, info.text));
   talk.say(`${tr("Darfst du weiterfahren?")} ${info.advice}`);
   if (info.causes.length > 0) talk.say(tr("Häufige Ursachen:"), { lines: info.causes });
   if (info.checks.length > 0) talk.say(tr("Das kannst du selbst nachsehen:"), { lines: info.checks });
-  talk.say(tr("Eine geführte Messung habe ich bisher nur für den Partikelfilter. Für diesen Code hilft dir die Werkstatt weiter."));
+  await goOn(talk, code);
+}
+
+// The lexicon costs nothing and comes first; the AI and a person come after it.
+async function goOn(talk: Talk, code: string): Promise<void> {
+  talk.say(tr("Soll ich mit der KI weitersuchen und dafür Werte messen? Oder schreib uns direkt."), { link: whatsApp() });
+  const search = tr("Mit der KI weitersuchen");
+  const text = await talk.hear([search]);
+  const question = text === search ? tr("Hilf mir bei dem Fehler %1.", code) : text;
+  // Only once this conversation is over: the next one takes its messages.
+  setTimeout(() => void startAi(question, true), 0);
 }
 
 // The guided measurement of the particulate filter, on its own or inside the
@@ -77,26 +85,26 @@ export function askAssistant(code: string): void {
       await startTalk((talk) => filterCheck(talk, code), carSource());
     })();
   } else {
-    endTalk();
-    void (async () => {
-      await askAiReady();
-      if (aiStore.get().ready) writeToAssistant(tr("Hilf mir bei dem Fehler %1.", code));
-      else await startTalk((talk) => lexiconTalk(talk, code, session.get().identity?.codeBrand ?? ""));
-    })();
+    void startTalk((talk) => lexiconTalk(talk, code, session.get().identity?.codeBrand ?? ""));
   }
 }
 
-// What somebody typed: goes to the chat that runs, or starts one that knows
-// what was said and measured before.
-export function writeToAssistant(text: string): void {
-  if (type(text)) return;
-  void (async () => {
-    const [{ aiTalk }, { carSource }] = await Promise.all([import("./claude"), import("./carSource")]);
-    const { messages, example } = talkStore.get();
-    // Made up values would mislead the chat about the real car.
-    const before = example ? [] : messages;
-    await startTalk((talk) => aiTalk(talk, before), carSource(), false, undefined, [...before, { from: "user", text }]);
-  })();
+// What somebody typed: goes to the chat that runs, or starts one. False when
+// the user does not want that after all.
+export async function writeToAssistant(text: string): Promise<boolean> {
+  return type(text) || startAi(text, false);
+}
+
+// Starts the chat, which knows what was said and measured before. `said`: the
+// question is on the page already.
+async function startAi(text: string, said: boolean): Promise<boolean> {
+  if (!(await mayWrite())) return false;
+  const [{ aiTalk }, { carSource }] = await Promise.all([import("./claude"), import("./carSource")]);
+  const { messages, example } = talkStore.get();
+  // Made up values would mislead the chat about the real car.
+  const before = example ? [] : said && messages.at(-1)?.from === "user" ? messages.slice(0, -1) : messages;
+  void startTalk((talk) => aiTalk(talk, before), carSource(), false, undefined, [...before, { from: "user", text }]);
+  return true;
 }
 
 export function askForService(): void {
@@ -121,6 +129,6 @@ export function showExample(): void {
 export function askForTeaching(): void {
   void startTalk(async (talk) => {
     talk.say(tr("Teile anlernen, codieren und Schlüssel anmelden kann dieses Programm nicht. Das macht ein Fachbetrieb, oft auch aus der Ferne."));
-    talk.say(tr("Notiere dafür Marke, Modell, Baujahr, das getauschte Teil und seine Teilenummer, dann geht es schneller."), { link: WHATSAPP_LINK });
+    talk.say(tr("Notiere dafür Marke, Modell, Baujahr, das getauschte Teil und seine Teilenummer, dann geht es schneller."), { link: whatsApp(tr("Es geht um das Anlernen oder Codieren eines Teils oder Schlüssels.")) });
   });
 }

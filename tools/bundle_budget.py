@@ -42,10 +42,8 @@ LANGUAGE = ("a language catalog", 250 * KB, 70 * KB)
 # Every file of the build together, fonts and the language catalogs included;
 # the app carries all of it inside its program file. 5082 KB (fonts 1166 KB,
 # licences 502 KB); it was 19041 KB while the demo backend was part of it.
-# With the brand car of the X-ray view (holo-car.glb, 1736 KB) 8758 KB, and
-# 9317 KB with the SDK of Anthropic, a chunk of 479 KB that is only loaded when
-# somebody writes to the assistant.
-TOTAL = ("the whole build", 9728 * KB, None)
+# With the brand car of the X-ray view (holo-car.glb, 1736 KB) 8758 KB.
+TOTAL = ("the whole build", 9 * 1024 * KB, None)
 # The demo build for a plain browser (build:demo) with the demo backend and a
 # core catalog per language: 17747 KB.
 TOTAL_DEMO = ("the whole demo build", 20 * 1024 * KB, None)
