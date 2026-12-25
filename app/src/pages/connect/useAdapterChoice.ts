@@ -5,8 +5,10 @@ import { call, type SerialPortInfo } from "../../api";
 import { translator } from "../../i18n";
 import { isAndroid, isIos } from "../../lib/platform";
 import { initialMode, type CanChoice, type ConnectLatest, type Mode } from "./shared";
+import { driverFor, j2534Label, listJ2534, storeBrand, storedBrand, storeOwnDll, vciDrivers, type VciDriver } from "./vci";
 
 const tr = translator("caruspex::ConnectPage");
+const tv = translator("caruspex::Vci");
 
 export function useAdapterChoice(latest: RefObject<ConnectLatest>) {
   const [mode, setModeState] = useState<Mode>(() => initialMode(isIos ? "ios" : isAndroid ? "android" : "desktop"));
@@ -26,6 +28,10 @@ export function useAdapterChoice(latest: RefObject<ConnectLatest>) {
   const [canDevices, setCanDevices] = useState<CanChoice[]>([]);
   const [canIndex, setCanIndex] = useState(0);
   const [canRate, setCanRate] = useState(500000);
+  // The VCI menu: the maker, and its J2534 driver
+  const [vciBrand, setVciBrandState] = useState(storedBrand);
+  const [vciList, setVciList] = useState<VciDriver[]>([]);
+  const [vciSpec, setVciSpec] = useState("");
   // CAN FD, off by default; only SocketCAN and J2534 devices offer it.
   const [canFd, setCanFd] = useState(false);
   // A truck or bus over SAE J1939, with the bit rate (0: 250, then 500).
@@ -51,18 +57,16 @@ export function useAdapterChoice(latest: RefObject<ConnectLatest>) {
   // every serial port as a possible SLCAN stick.
   const refreshCanDevices = useCallback(async () => {
     const [j2534, vendors, socketCan, serial] = await Promise.all([
-      call("list_j2534_devices").catch(() => []),
+      listJ2534(),
       call("list_can_vendor_channels").catch(() => []),
       call("list_socketcan_interfaces").catch(() => [] as string[]),
       call("list_serial_ports").catch(() => [] as SerialPortInfo[]),
     ]);
     const items: CanChoice[] = [];
-    for (const d of j2534 ?? []) {
-      let label = `J2534 · ${d.name}`;
-      if (!d.usable) label += ` · ${tr("nur 32-Bit-Treiber")}`;
-      else if (d.bridged) label += ` · ${tr("32-Bit-Treiber über Hilfsprogramm")}`;
-      items.push({ label, spec: d.usable ? `j2534:${d.library}` : "" });
-    }
+    for (const d of j2534) items.push({ label: `J2534 · ${j2534Label(d)}`, spec: d.usable ? `j2534:${d.library}` : "" });
+    const drivers = vciDrivers(j2534);
+    setVciList(drivers);
+    setVciSpec((now) => (now && drivers.some((d) => d.spec === now) ? now : driverFor(drivers, storedBrand())));
     for (const v of vendors ?? []) items.push({ label: v.label, spec: v.spec });
     for (const name of socketCan ?? []) items.push({ label: `SocketCAN · ${name}`, spec: `socketcan:${name}` });
     for (const p of serial ?? []) items.push({ label: `SLCAN · ${p.device}`, spec: `slcan:${p.device}` });
@@ -86,6 +90,23 @@ export function useAdapterChoice(latest: RefObject<ConnectLatest>) {
   }, [refreshPorts, refreshCanDevices]);
 
   const setMode = (m: Mode) => setModeState(m);
+
+  const setVciBrand = (id: string) => {
+    storeBrand(id);
+    setVciBrandState(id);
+    setVciSpec(driverFor(vciList, id));
+  };
+
+  const pickVciDll = async () => {
+    const path = await call("pick_open_path", {
+      title: tv("Treiber-DLL wählen"),
+      filters: [{ name: tv("J2534-Treiber (*.dll)"), extensions: ["dll"] }],
+    }).catch(() => null);
+    if (!path) return;
+    storeOwnDll(path);
+    await refreshCanDevices();
+    setVciSpec(`j2534:${path}`);
+  };
 
   const pickReplay = async () => {
     const [recording, all] = tr("Caruspex-Aufnahme (*.jsonl);;Alle Dateien (*)").split(";;");
@@ -119,6 +140,12 @@ export function useAdapterChoice(latest: RefObject<ConnectLatest>) {
     setCanIndex,
     canRate,
     setCanRate,
+    vciBrand,
+    setVciBrand,
+    vciList,
+    vciSpec,
+    setVciSpec,
+    pickVciDll,
     canFd,
     setCanFd,
     truck,

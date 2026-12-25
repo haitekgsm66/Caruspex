@@ -1,4 +1,4 @@
-//! SAE J2534-1 (version 04.04) PassThru devices through their driver DLL.
+//! SAE J2534-1 (version 04.04 or 05.00) PassThru devices through their driver DLL.
 //! Used in CAN mode (protocol 5): raw frames, the ISO-TP framing is done by
 //! CanElm like for every other CAN interface. And on the K-line (protocols 3,
 //! ISO 9141, and 4, ISO 14230) as a [`ByteStream`] for KWP1281 and KWP2000,
@@ -22,7 +22,7 @@ use caruspex_j2534::constants::{
     PROTOCOL_CAN, PROTOCOL_FD_CAN, PROTOCOL_ISO9141, PROTOCOL_ISO14230, START_OF_MESSAGE,
     TX_MSG_TYPE,
 };
-use caruspex_j2534::{Bridge, Dll, Ioctl, IoctlOut, LoadError, Message, PassThru};
+use caruspex_j2534::{Bridge, Ioctl, IoctlOut, LoadError, Message, PassThru, load_driver};
 use caruspex_link::timing::now_ms;
 use caruspex_link::{ByteStream, LineParity};
 use winreg::RegKey;
@@ -77,11 +77,10 @@ fn incomplete() -> String {
 /// The driver for a DLL: in the program, or in the bridge for a 32-bit one.
 fn load(library: &str) -> Result<Box<dyn PassThru>, String> {
     if !caruspex_j2534::is_32bit_dll(library) {
-        return match Dll::load(library) {
-            Ok(dll) => Ok(Box::new(dll)),
-            Err(LoadError::NotLoadable) => Err(not_loadable(library)),
-            Err(LoadError::Incomplete) => Err(incomplete()),
-        };
+        return load_driver(library).map_err(|e| match e {
+            LoadError::NotLoadable => not_loadable(library),
+            LoadError::Incomplete => incomplete(),
+        });
     }
     let Some(exe) = bridge() else {
         return Err(format!(
@@ -544,32 +543,67 @@ fn reg_string(key: &RegKey, value: &str) -> String {
     String::from_utf16_lossy(&wide[..end])
 }
 
-fn read_devices(view: u32, bridged: bool, usable: bool, out: &mut Vec<J2534Device>) {
-    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
-    let Ok(root) = hklm.open_subkey_with_flags("SOFTWARE\\PassThruSupport.04.04", KEY_READ | view)
-    else {
-        return;
+/// Where the drivers register themselves. 04.04 first: a device registered
+/// for both is offered with the version nearly every program uses.
+const REGISTRY: [(&str, &str); 2] = [
+    ("SOFTWARE\\PassThruSupport.04.04", ""),
+    ("SOFTWARE\\PassThruSupport.05.00", " (05.00)"),
+];
+
+/// A 32-bit installer that says System32 means SysWOW64: Windows sends
+/// 32-bit programs there, but not this one. A bare file name is looked for
+/// there as well.
+fn library_of_32bit(library: String, windows: &str) -> String {
+    let system32 = format!("{windows}\\System32\\");
+    let file = match library.get(..system32.len()) {
+        Some(start) if start.eq_ignore_ascii_case(&system32) => &library[system32.len()..],
+        _ if !library.contains(['\\', '/']) => &library,
+        _ => return library,
     };
-    for sub in root.enum_keys().map_while(Result::ok) {
-        let Ok(key) = root.open_subkey_with_flags(&sub, KEY_READ | view) else {
+    let moved = format!("{windows}\\SysWOW64\\{file}");
+    if std::path::Path::new(&moved).is_file() {
+        moved
+    } else {
+        library
+    }
+}
+
+fn read_devices(view: u32, bridged: bool, usable: bool, out: &mut Vec<J2534Device>) {
+    let windows = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".into());
+    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
+    for (path, version) in REGISTRY {
+        let Ok(root) = hklm.open_subkey_with_flags(path, KEY_READ | view) else {
             continue;
         };
-        let mut name = reg_string(&key, "Name");
-        if name.is_empty() {
-            name = sub.clone();
-        }
-        let device = J2534Device {
-            name,
-            vendor: reg_string(&key, "Vendor"),
-            library: reg_string(&key, "FunctionLibrary"),
-            usable,
-            bridged,
-        };
-        if device.library.is_empty() {
-            continue;
-        }
-        if !out.iter().any(|o| o.library == device.library) {
-            out.push(device);
+        for sub in root.enum_keys().map_while(Result::ok) {
+            let Ok(key) = root.open_subkey_with_flags(&sub, KEY_READ | view) else {
+                continue;
+            };
+            let mut name = reg_string(&key, "Name");
+            if name.is_empty() {
+                name = sub.clone();
+            }
+            let mut library = reg_string(&key, "FunctionLibrary");
+            if library.is_empty() {
+                continue;
+            }
+            if bridged {
+                library = library_of_32bit(library, &windows);
+            }
+            let known = |o: &J2534Device| {
+                o.library.eq_ignore_ascii_case(&library)
+                    || (!version.is_empty() && o.bridged == bridged && o.name == name)
+            };
+            if out.iter().any(known) {
+                continue;
+            }
+            out.push(J2534Device {
+                name: format!("{name}{version}"),
+                vendor: reg_string(&key, "Vendor"),
+                library,
+                usable,
+                bridged,
+            });
         }
     }
 }

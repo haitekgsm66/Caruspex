@@ -33,6 +33,12 @@ fn cargo_build(manifest: &Path, target_dir: &Path, extra: &[&str]) {
     );
 }
 
+/// Files built beforehand, for a run where the test cannot call cargo (a
+/// cross build under Wine): the folder in CARUSPEX_J2534_PREBUILT.
+fn prebuilt(name: &str) -> Option<PathBuf> {
+    Some(PathBuf::from(std::env::var_os("CARUSPEX_J2534_PREBUILT")?).join(name))
+}
+
 fn fake_manifest() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("fake-j2534")
@@ -41,14 +47,31 @@ fn fake_manifest() -> PathBuf {
 
 /// Builds the fake PassThru driver and returns the path of its DLL.
 pub fn fake_driver() -> PathBuf {
+    if let Some(path) = prebuilt("fake_j2534.dll") {
+        return path;
+    }
     let target = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("fake-j2534");
     cargo_build(&fake_manifest(), &target, &[]);
     target.join("debug").join("fake_j2534.dll")
 }
 
+/// The fake driver of J2534-1 05.00 (fake-j2534-05/).
+pub fn fake_driver_05() -> PathBuf {
+    if let Some(path) = prebuilt("fake_j2534_05.dll") {
+        return path;
+    }
+    let target = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("fake-j2534-05");
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fake-j2534-05/Cargo.toml");
+    cargo_build(&manifest, &target, &[]);
+    target.join("debug").join("fake_j2534_05.dll")
+}
+
 /// Whether the standard library for 32-bit Windows is installed
 /// (`rustup target add i686-pc-windows-msvc`).
 pub fn target_32_installed() -> bool {
+    if prebuilt("").is_some() {
+        return true;
+    }
     let rustc = Path::new(env!("CARGO")).with_file_name("rustc");
     let Ok(out) = Command::new(&rustc).args(["--print", "sysroot"]).output() else {
         return false;
@@ -64,6 +87,9 @@ pub fn target_32_installed() -> bool {
 
 /// The fake driver built as a 32-bit DLL.
 pub fn fake_driver_32() -> PathBuf {
+    if let Some(path) = prebuilt("fake_j2534_32.dll") {
+        return path;
+    }
     let target = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("fake-j2534-32");
     cargo_build(&fake_manifest(), &target, &["--target", TARGET_32]);
     target.join(TARGET_32).join("debug").join("fake_j2534.dll")
@@ -71,6 +97,9 @@ pub fn fake_driver_32() -> PathBuf {
 
 /// The 32-bit helper program caruspex-j2534-bridge.
 pub fn bridge_32() -> PathBuf {
+    if let Some(path) = prebuilt("caruspex-j2534-bridge.exe") {
+        return path;
+    }
     let workspace = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let target = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("bridge-32");
     cargo_build(

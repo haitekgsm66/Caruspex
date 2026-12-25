@@ -39,8 +39,9 @@ export function protocolOrderFor(
   return setting === "can" ? ORDER_CAN_FIRST : ORDER_KLINE_FIRST;
 }
 
+// "vci": a professional interface through the J2534 driver of its maker.
 // "bmw": BMW's E series on the K-line, which goes to its own page.
-export type Mode = "cable" | "wifi" | "demo" | "replay" | "ble" | "enet" | "can" | "bmw";
+export type Mode = "cable" | "wifi" | "demo" | "replay" | "ble" | "enet" | "can" | "vci" | "bmw";
 
 export interface BleChoice {
   id: string;
@@ -85,7 +86,7 @@ export function writeStored(key: string, value: string): void {
 
 // The ways that lead to a real car. The one that worked last is chosen at
 // the next start; the demo car and a recording are not.
-const REAL_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can"];
+const REAL_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can", "vci"];
 const ANDROID_MODES: readonly Mode[] = ["cable", "ble", "wifi"];
 // iOS gives apps no USB.
 const IOS_MODES: readonly Mode[] = ["ble", "wifi"];
@@ -196,6 +197,8 @@ export interface ConnectLatest {
   canDevices: CanChoice[];
   canIndex: number;
   canRate: number;
+  // The driver of the VCI menu as "j2534:<dll>", empty without one.
+  vciSpec: string;
   canFd: boolean;
   truck: boolean;
   truckRate: number;

@@ -8,6 +8,7 @@ import { Button, Select, type Option } from "../components/ui";
 import { t, translator, type Translator } from "../i18n";
 import { ReportButton } from "../shell/ProblemDialog";
 import { useSession } from "../state/session";
+import { listJ2534 } from "./connect/vci";
 import "./Workshop.css";
 
 const ways = translator("caruspex::KklWays");
@@ -43,7 +44,7 @@ export function usePorts(tr: Translator, label: (device: string, description: st
       // No ports is the same as no answer.
     }
     try {
-      const devices = await call("list_j2534_devices");
+      const devices = await listJ2534();
       for (const d of devices.filter((x) => x.usable)) {
         list.push({ value: J2534_DEVICE_PREFIX + d.library, label: ways("K-Line über J2534: %1", d.name) });
       }

@@ -90,8 +90,10 @@ export function useConnection(latest: RefObject<ConnectLatest>) {
         markConnecting(s.truck ? tk("Starte den Demo-Lkw ...") : t(MW, "Starte das Demo-Auto ..."));
         void call("open_demo", { protocolOrder: order, truck: truckRateArg });
         break;
+      case "vci":
       case "can": {
-        const device = s.canDevices[s.canIndex]?.spec ?? "";
+        const vci = (override?.mode ?? s.mode) === "vci";
+        const device = vci ? s.vciSpec : (s.canDevices[s.canIndex]?.spec ?? "");
         if (!device) {
           showError(tr("Kein CAN-Interface gefunden. Treiber installiert und Gerät eingesteckt?"));
           return;

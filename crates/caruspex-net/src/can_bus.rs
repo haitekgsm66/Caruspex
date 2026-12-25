@@ -1171,7 +1171,8 @@ pub fn set_j2534_bridge(path: Option<std::path::PathBuf>) {
     let _ = path;
 }
 
-/// The registered PassThru drivers (HKLM\SOFTWARE\PassThruSupport.04.04).
+/// The registered PassThru drivers (HKLM\SOFTWARE\PassThruSupport.04.04 and
+/// 05.00).
 pub fn j2534_devices() -> Vec<J2534Device> {
     #[cfg(windows)]
     {
