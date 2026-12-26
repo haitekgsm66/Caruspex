@@ -6,12 +6,21 @@
 // are never carried inside Cloud-Diag, so every project keeps its own licence.
 //
 // To add a project Alp finds later, extend PROJECTS in carplay/catalog.ts.
-import { useState } from "react";
-import { Button, Card, Note, Page, PageHeader, Pill, Segmented } from "../components/ui";
+import { useEffect, useRef, useState } from "react";
+import { Button, Card, Note, Page, PageHeader, Pill, Segmented, Spinner, TextInput } from "../components/ui";
 import { Icon } from "../components/Icon";
-import { call } from "../api";
+import { confirm } from "../components/Modal";
+import { call, on } from "../api";
 import { language, translator } from "../i18n";
-import { type Brand, type CarPlayProject, gh, type Localized, projectsFor } from "./carplay/catalog";
+import {
+  type Brand,
+  type CarPlayProject,
+  type CarPlayTool,
+  type CarPlayToolAction,
+  gh,
+  type Localized,
+  projectsFor,
+} from "./carplay/catalog";
 import "./CarPlayPage.css";
 
 const tr = translator("caruspex::CarPlayPage");
@@ -43,6 +52,148 @@ function Feature({ on, label }: { on: boolean; label: string }) {
     <span className="carplay-feature">
       <Icon name="check" size={14} /> {label}
     </span>
+  );
+}
+
+type Line = { line: string; err: boolean };
+
+// Runs a project's command-line tool from inside the page. Cloud-Diag never
+// writes to the unit itself; it launches the third-party tool the user chose
+// and shows its output here. Read-only actions run at once; actions that
+// change the unit ask for a confirmation and a backup first.
+function ToolRunner({ tool }: { tool: CarPlayTool }) {
+  const [path, setPath] = useState("");
+  const [present, setPresent] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [host, setHost] = useState("");
+  const [lines, setLines] = useState<Line[]>([]);
+  const logRef = useRef<HTMLDivElement>(null);
+
+  const refresh = () =>
+    void call("carplay_tool_status").then((s) => {
+      setPath(s.path);
+      setPresent(s.present);
+      setRunning(s.running);
+    });
+
+  useEffect(() => {
+    refresh();
+    const offLine = on("carplay_line", (p) => setLines((prev) => [...prev, p].slice(-500)));
+    const offDone = on("carplay_done", (p) => {
+      setRunning(false);
+      setLines((prev) => [
+        ...prev,
+        { line: p.code === 0 ? tr("Fertig.") : p.code == null ? tr("Abgebrochen.") : tr("Beendet (Code %1)", String(p.code)), err: p.code !== 0 },
+      ]);
+    });
+    return () => {
+      offLine();
+      offDone();
+    };
+  }, []);
+
+  useEffect(() => {
+    logRef.current?.scrollTo(0, logRef.current.scrollHeight);
+  }, [lines]);
+
+  const pick = () => void call("carplay_tool_pick").then(() => refresh());
+
+  const run = async (a: CarPlayToolAction) => {
+    if (a.write) {
+      const ok = await confirm({
+        title: tr("Vor dem Schreiben: Steuergerät sichern"),
+        text: tr(
+          "\"%1\" verändert das Gerät. Sichere vorher die Codierung und die Daten des Geräts; das Werkzeug sichert beim Installieren zwar die ersetzten Dateien, aber nicht alles. Fortfahren?",
+          loc(a.label),
+        ),
+        confirm: loc(a.label),
+        cancel: tr("Abbrechen"),
+        danger: true,
+        icon: "alert",
+      });
+      if (!ok) return;
+    }
+    setLines([]);
+    setRunning(true);
+    try {
+      await call("carplay_tool_run", { action: a.action, host: tool.host ? host : null });
+    } catch (e) {
+      setRunning(false);
+      setLines([{ line: String(e), err: true }]);
+    }
+  };
+
+  const stop = () => void call("carplay_tool_stop");
+
+  return (
+    <div className="carplay-runner">
+      <div className="carplay-runner-head">
+        <Icon name="play" size={15} />
+        <strong className="grow">{tr("Von hier installieren")}</strong>
+      </div>
+      <div className="subtle">
+        {tr("Cloud-Diag startet das Werkzeug \"%1\" und zeigt seine Ausgabe hier; es öffnet sich kein zweites Fenster.", tool.name)}
+      </div>
+
+      <div className="carplay-runner-tool">
+        {present ? (
+          <span className="carplay-feature">
+            <Icon name="check" size={14} /> {path}
+          </span>
+        ) : (
+          <span className="hint">{tr("Kein Werkzeug gewählt.")}</span>
+        )}
+        <div className="carplay-runner-pick">
+          <Button variant="ghost" small icon="file" onClick={pick}>
+            {present ? tr("Werkzeug ändern") : tr("Werkzeug wählen")}
+          </Button>
+          <Button variant="ghost" small icon="globe" onClick={() => open(gh(tool.repo))}>
+            {tr("Seite des Werkzeugs")}
+          </Button>
+        </div>
+      </div>
+
+      {tool.host ? (
+        <label className="carplay-runner-host">
+          {tr("Adresse (ENET)")}
+          <TextInput value={host} onChange={setHost} placeholder="169.254.199.99" spellCheck={false} />
+        </label>
+      ) : null}
+
+      <div className="carplay-actions">
+        {tool.actions.map((a) => (
+          <Button
+            key={a.action}
+            variant={a.write ? "primary" : "ghost"}
+            icon={a.write ? "download" : "search"}
+            disabled={!present || running}
+            onClick={() => void run(a)}
+          >
+            {loc(a.label)}
+          </Button>
+        ))}
+        {running ? (
+          <Button variant="ghost" icon="x" onClick={stop}>
+            {tr("Abbrechen")}
+          </Button>
+        ) : null}
+      </div>
+
+      {running || lines.length ? (
+        <div className="carplay-log" ref={logRef}>
+          {running && !lines.length ? (
+            <div className="carplay-log-line">
+              <Spinner size={14} /> {tr("Läuft …")}
+            </div>
+          ) : null}
+          {lines.map((l, i) => (
+            <div key={i} className={l.err ? "carplay-log-line err" : "carplay-log-line"}>
+              {l.line}
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -104,6 +255,8 @@ function ProjectCard({ project }: { project: CarPlayProject }) {
       </ol>
 
       {project.note ? <div className="subtle carplay-note">{loc(project.note)}</div> : null}
+
+      {project.tool ? <ToolRunner tool={project.tool} /> : null}
 
       <div className="carplay-actions">
         <Button variant="primary" icon="download" onClick={() => open(project.release)}>

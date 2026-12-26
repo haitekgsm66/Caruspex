@@ -10,6 +10,7 @@ mod advice;
 mod ai;
 #[cfg(target_os = "android")]
 mod android;
+mod carplay;
 mod cli;
 mod commands;
 mod compare;
@@ -84,6 +85,8 @@ pub struct AppState {
     pub installing: AtomicBool,
     /// The last exchanges and the problem reports (problem.rs).
     pub problems: Arc<problem::Problems>,
+    /// A CarPlay/Android-Auto retrofit tool running right now (carplay.rs).
+    pub carplay_child: Mutex<Option<std::process::Child>>,
 }
 
 /// The worker's events into the window, the live values into the trip
@@ -365,6 +368,7 @@ pub fn run() {
                 update: Mutex::new(None),
                 installing: AtomicBool::new(false),
                 problems,
+                carplay_child: Mutex::new(None),
             });
             commands::open_log_file(&handle, &values);
 
@@ -555,6 +559,10 @@ pub fn run() {
             commands::vehicle_anatomy,
             commands::decode_vin,
             commands::match_vin,
+            carplay::carplay_tool_pick,
+            carplay::carplay_tool_status,
+            carplay::carplay_tool_run,
+            carplay::carplay_tool_stop,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Caruspex")

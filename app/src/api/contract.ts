@@ -22,6 +22,7 @@ import type {
   BmwUnitRow,
   BluetoothAccess,
   BrandFamily,
+  CarPlayToolStatus,
   CatalogMatch,
   CustomRow,
   DtcInfo,
@@ -96,6 +97,14 @@ export interface Commands {
   // installs it; progress comes as update_progress. Rejects with a message.
   install_update: Cmd<None, UpdateOutcome>;
   open_url: Cmd<{ url: string }, void>;
+  // --- Retrofit (carplay.rs) ------------------------------------------------
+  // Picks the downloaded retrofit tool and remembers its path; null if cancelled.
+  carplay_tool_pick: Cmd<None, string | null>;
+  carplay_tool_status: Cmd<None, CarPlayToolStatus>;
+  // Launches the tool with an action; writes ("install" etc.) are confirmed
+  // in the interface first. Output comes as carplay_line, the end as carplay_done.
+  carplay_tool_run: Cmd<{ action: string; host?: string | null }, void>;
+  carplay_tool_stop: Cmd<None, void>;
   // The page of the system settings where an adapter is paired or its Wi-Fi
   // is joined. Windows and macOS only (hasSettingsPages in lib/platform.ts).
   open_system_settings: Cmd<{ page: "bluetooth" | "wifi" }, void>;
@@ -353,6 +362,10 @@ export interface Events {
   log_lines: { lines: string[] };
   // Download of an update; total is 0 when the size is unknown.
   update_progress: { received: number; total: number };
+  // A line from the retrofit tool; err marks a line from its error stream.
+  carplay_line: { line: string; err: boolean };
+  // The retrofit tool ended; code is its exit code, null if unknown.
+  carplay_done: { code: number | null };
   // rawCan: the connection runs over a raw CAN interface (J2534, SLCAN,
   // SocketCAN), so the KKL pages can use VAG TP 2.0 on it.
   // stnBuses: the extra CAN buses an OBDLink can switch to ("ms", "sw").

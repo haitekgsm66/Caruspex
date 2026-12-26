@@ -97,6 +97,12 @@ pub struct AppSettings {
     pub high_contrast: bool,
     /// Size of everything on screen in percent, 100 is normal.
     pub font_scale: i32,
+
+    // --- Retrofit (carplay.rs) -------------------------------------------------
+    /// Path to the CarPlay/Android-Auto retrofit tool the user downloaded,
+    /// which the CarPlay page launches. Empty until one is chosen.
+    #[serde(default)]
+    pub carplay_tool_path: String,
 }
 
 fn pro_mode_for_older_files() -> bool {
@@ -140,6 +146,7 @@ impl Default for AppSettings {
             setup_done: false,
             high_contrast: false,
             font_scale: 100,
+            carplay_tool_path: String::new(),
         }
     }
 }

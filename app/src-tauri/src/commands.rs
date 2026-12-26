@@ -426,8 +426,8 @@ pub fn open_log_file(app: &AppHandle, values: &AppSettings) {
 
 #[derive(Deserialize)]
 pub struct FileFilter {
-    name: String,
-    extensions: Vec<String>,
+    pub name: String,
+    pub extensions: Vec<String>,
 }
 
 fn file_dialog(

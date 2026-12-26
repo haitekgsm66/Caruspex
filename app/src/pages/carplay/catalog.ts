@@ -30,6 +30,26 @@ export interface Localized {
   tr?: string;
 }
 
+// One action its tool offers. write: true changes the unit, so the interface
+// asks for a confirmation and a backup first; read-only actions run freely.
+export interface CarPlayToolAction {
+  action: string;
+  write: boolean;
+  label: Localized;
+}
+
+// A command-line tool Cloud-Diag can run from inside the page, streaming its
+// output here. It may be a different project than the card's own repo.
+export interface CarPlayTool {
+  // The tool's name, shown to the person.
+  name: string;
+  // github owner/repo of the tool, to open its page and download it.
+  repo: string;
+  actions: CarPlayToolAction[];
+  // Show a field for the unit's address (ENET IP), passed as --host.
+  host?: boolean;
+}
+
 export interface CarPlayProject {
   id: string;
   brand: Brand;
@@ -55,6 +75,9 @@ export interface CarPlayProject {
   release: string;
   steps: Localized[];
   note?: Localized;
+  // When set, Cloud-Diag can launch this tool from the card and show its
+  // output here, instead of only opening a page.
+  tool?: CarPlayTool;
 }
 
 // github.com/<repo>
@@ -212,6 +235,23 @@ export const PROJECTS: CarPlayProject[] = [
       de: "CarPlay nutzt den Apple-Chip des Geräts, es sind keine eigenen Dateien nötig. Die CarPlay-App selbst (valinet/nbt-aacp) ist PolyForm NC: nur nicht-kommerziell ohne Erlaubnis des Autors.",
       en: "CarPlay uses the unit's own Apple chip, no extra files are needed. The CarPlay app itself (valinet/nbt-aacp) is PolyForm NC: non-commercial only without the author's permission.",
       tr: "CarPlay ünitenin kendi Apple çipini kullanır, ayrı dosya gerekmez. CarPlay uygulamasının kendisi (valinet/nbt-aacp) PolyForm NC: yazarın izni olmadan yalnızca ticari olmayan kullanım.",
+    },
+    tool: {
+      name: "BMW Headunit CarPlay (esysmax, CLI)",
+      repo: "kdrcoding/bmw-headunit-carplay",
+      host: true,
+      actions: [
+        {
+          action: "check",
+          write: false,
+          label: { de: "Status prüfen", en: "Check status", tr: "Durumu kontrol et" },
+        },
+        {
+          action: "install",
+          write: true,
+          label: { de: "CarPlay installieren", en: "Install CarPlay", tr: "CarPlay'i kur" },
+        },
+      ],
     },
   },
   {
