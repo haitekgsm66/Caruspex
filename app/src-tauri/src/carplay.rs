@@ -114,6 +114,9 @@ pub fn carplay_tool_run(
         cmd.current_dir(dir);
     }
     cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+    // No stdin: the tool runs non-interactive with --yes (every prompt it has
+    // is gated behind that flag), so any stray read must see EOF, never block.
+    cmd.stdin(Stdio::null());
     // No console window pops up next to ours on Windows.
     #[cfg(windows)]
     {
