@@ -1,0 +1,8 @@
+{
+ "c-dcan-1": "Neodesláno: požadavek je pro kabel K+DCAN příliš dlouhý.",
+ "c-dcan-2": "Z kabelu se nic nevrací. Je zapojený v zásuvce OBD (napájí ho auto) a je to správný port?",
+ "c-dcan-3": "Přepínač na kabelu",
+ "c-dcan-4": "Kabel K+DCAN už není dostupný.",
+ "c-dcan-5": "Kabel funguje, ale přes D-CAN neodpovídá žádná řídicí jednotka. Je přepínač na D-CAN a zapnuté zapalování? BMW zhruba do 03/2007 používají K-Line, na stránce BMW přes K-Line.",
+ "c-dcan-6": "Přepínač musí být na D-CAN, u většiny kabelů je to pravá poloha. Kabely bez přepínače fungují, jen pokud umí D-CAN."
+}

@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct ConnectRoute {
-    /// "serial", "tcp", "ble", "can", "enet"; "demo" and "replay" are only
+    /// "serial", "tcp", "ble", "can", "enet", "dcan"; "demo" and "replay" are only
     /// reported, never remembered.
     #[serde(default)]
     pub kind: String,

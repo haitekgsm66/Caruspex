@@ -73,6 +73,8 @@ export function adapterKind(route: ConnectRoute | null, adapter: string, brand: 
       return "ELM327 over Wi-Fi";
     case "enet":
       return brand === "BMW" || brand === "MINI" ? "BMW ENET cable" : "DoIP cable";
+    case "dcan":
+      return "K+DCAN cable (D-CAN)";
     case "can": {
       const kinds: Record<string, string> = {
         j2534: "J2534 PassThru",

@@ -22,6 +22,8 @@ pub enum LinkKind {
     Wifi,
     /// BMW ENET or DoIP over a network cable.
     Network,
+    /// A BMW K+DCAN cable with its switch on D-CAN.
+    DcanCable,
     /// A raw CAN interface (J2534, SLCAN, SocketCAN).
     Can,
     /// A recording: nothing to check at the car.
@@ -304,7 +306,8 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
     let answered = f.adapter_answered == Some(true);
     match f.kind {
         LinkKind::Replay => return ConnectHelp::default(),
-        LinkKind::Usb => {
+        LinkKind::Usb | LinkKind::DcanCable => {
+            let cable = f.kind == LinkKind::DcanCable;
             let no_port = f.ports_found == Some(0);
             items.push(check(
                 "driver",
@@ -345,7 +348,28 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                     },
                 ));
             }
-            if opened {
+            if cable {
+                if opened {
+                    items.push(check(
+                        "switch",
+                        CheckState::Problem,
+                        l("Schalter am Kabel", "Switch on the cable"),
+                        l(
+                            "Der Schalter muss auf D-CAN stehen, bei den meisten Kabeln die rechte Stellung. Kabel ohne Schalter gehen nur, wenn sie D-CAN können.",
+                            "The switch must be on D-CAN, the right position on most cables. Cables without a switch only work if they support D-CAN.",
+                        ),
+                    ));
+                }
+                items.push(check(
+                    "ignition",
+                    CheckState::Check,
+                    l("Zündung an", "Ignition on"),
+                    l(
+                        "Ohne Zündung antwortet kein Steuergerät. Zündung einschalten, der Motor darf aus sein.",
+                        "Without the ignition no control unit answers. Switch the ignition on, the engine may stay off.",
+                    ),
+                ));
+            } else if opened {
                 let bauds: Vec<String> = f.bauds_tried.iter().map(u32::to_string).collect();
                 items.push(check(
                     "baud",
@@ -364,7 +388,7 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                     ),
                 ));
             }
-            if opened || f.port_opened.is_none() {
+            if !cable && (opened || f.port_opened.is_none()) {
                 adapter_and_car(f, &mut items);
             }
         }

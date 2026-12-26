@@ -13,6 +13,7 @@
 
 pub mod can_bus;
 pub mod can_signals;
+pub mod dcan_cable;
 pub mod elm_can;
 mod elm_front;
 pub mod enet;
@@ -36,6 +37,7 @@ pub use can_signals::{
     CanCondition, CanSignal, decode_can_signal, parse_can_signal, parse_can_signals,
     parse_monitor_request,
 };
+pub use dcan_cable::open_dcan_cable;
 pub use elm_can::ElmCanLink;
 pub use enet::{
     DiagAnswer, DiagLink, DoipSession, EnetElm, Flavor, HsfzSession, NetStream, NetworkCar,

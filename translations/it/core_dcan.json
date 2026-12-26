@@ -1,0 +1,8 @@
+{
+ "c-dcan-1": "Non inviato: la richiesta è troppo lunga per il cavo K+DCAN.",
+ "c-dcan-2": "Dal cavo non torna nulla. È inserito nella presa OBD (lo alimenta l'auto) ed è questa la porta giusta?",
+ "c-dcan-3": "Interruttore sul cavo",
+ "c-dcan-4": "Il cavo K+DCAN non è più raggiungibile.",
+ "c-dcan-5": "Il cavo funziona, ma nessuna centralina risponde su D-CAN. L'interruttore è su D-CAN e il quadro è acceso? Le BMW fino a circa 03/2007 usano la K-Line, nella pagina BMW su K-Line.",
+ "c-dcan-6": "L'interruttore deve essere su D-CAN, la posizione destra sulla maggior parte dei cavi. I cavi senza interruttore vanno solo se supportano D-CAN."
+}

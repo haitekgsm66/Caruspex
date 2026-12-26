@@ -462,6 +462,7 @@ pub fn run() {
             commands::open_tcp,
             commands::open_demo,
             commands::open_enet,
+            commands::open_dcan,
             commands::open_can,
             commands::scan_ble,
             commands::bluetooth_access,

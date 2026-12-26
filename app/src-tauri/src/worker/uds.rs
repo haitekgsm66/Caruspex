@@ -11,7 +11,7 @@ use caruspex_data::ecu_addresses::{
 };
 use caruspex_link::StnBus;
 use caruspex_protocols::{
-    Uds, UdsEcu, bmw_survey, find_present_ecus, scan_ecus, scan_ecus_after_survey,
+    Uds, UdsEcu, bmw_survey, dcan_units, find_present_ecus, scan_ecus, scan_ecus_after_survey,
 };
 use caruspex_vehicles::catalog::{code_brand, match_vin, vin_never_over_can};
 use caruspex_vehicles::vin::decode_vin;
@@ -184,6 +184,8 @@ impl Worker {
             ford_ms_can_ecus()
         } else if bus == StnBus::SingleWire {
             gm_single_wire_ecus()
+        } else if family == "BMW" && self.route.kind == "dcan" {
+            dcan_units()
         } else {
             ecu_scan_list(family)
         };

@@ -99,6 +99,11 @@ pub enum Job {
     OpenEnet {
         host: String,
     },
+    /// A BMW K+DCAN cable with its switch on D-CAN; an empty device looks
+    /// at every USB serial port.
+    OpenDcan {
+        device: String,
+    },
     OpenCan {
         spec: String,
     },
@@ -580,6 +585,7 @@ impl Worker {
             LinkKind::Bluetooth => "ble",
             LinkKind::Wifi => "tcp",
             LinkKind::Network => "enet",
+            LinkKind::DcanCable => "dcan",
             LinkKind::Can => "can",
             LinkKind::Replay => "replay",
         };
@@ -873,6 +879,7 @@ impl Worker {
             } => self.open_tcp(&host, port, &protocol_order),
             Job::OpenDemo => self.open_demo(),
             Job::OpenEnet { host } => self.open_enet(&host),
+            Job::OpenDcan { device } => self.open_dcan(&device),
             Job::OpenCan { spec } => self.open_can(&spec),
             Job::RefuseCan => self.refuse_can(),
             Job::ScanBle { milliseconds } => self.scan_ble(milliseconds),

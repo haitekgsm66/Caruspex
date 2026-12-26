@@ -609,7 +609,7 @@ export interface GarageCar {
 }
 
 // How a connection went (rows.rs ConnectRoute). kind: "serial", "tcp",
-// "ble", "can", "enet"; "demo", "replay" and "transport" are only reported.
+// "ble", "can", "enet", "dcan"; "demo", "replay" and "transport" are only reported.
 // device: port, "host:port", Bluetooth id, CAN spec with "@bitrate" or ENET
 // host. protocol: the protocol number the adapter answered on ("6").
 export interface ConnectRoute {

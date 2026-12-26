@@ -2920,3 +2920,25 @@ fn the_expert_mode_keeps_a_session_and_ends_it() {
     worker.poll_tick();
     assert!(!Collect::named(&sink.take(), "live_values").is_empty());
 }
+
+#[test]
+fn a_dcan_cable_on_a_port_that_is_not_there_says_so() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.handle(Job::OpenDcan {
+        device: "COM_NO_SUCH_PORT".into(),
+    });
+    let events = sink.take();
+    let failed = &Collect::named(&events, "failed")[0];
+    assert_eq!(failed["link"], "dcan");
+    assert!(
+        failed["error"]
+            .as_str()
+            .unwrap()
+            .contains("COM_NO_SUCH_PORT")
+    );
+    assert_eq!(
+        Collect::named(&events, "busy").last().unwrap()["active"],
+        false
+    );
+}

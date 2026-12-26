@@ -1,0 +1,8 @@
+{
+ "c-dcan-1": "Non envoyé : la requête est trop longue pour le câble K+DCAN.",
+ "c-dcan-2": "Rien ne revient du câble. Est-il branché dans la prise OBD (la voiture l'alimente), et est-ce le bon port ?",
+ "c-dcan-3": "Interrupteur du câble",
+ "c-dcan-4": "Le câble K+DCAN n'est plus joignable.",
+ "c-dcan-5": "Le câble fonctionne, mais aucun calculateur ne répond en D-CAN. L'interrupteur est-il sur D-CAN et le contact mis ? Les BMW jusqu'à environ 03/2007 passent par la K-Line, sur la page BMW par K-Line.",
+ "c-dcan-6": "L'interrupteur doit être sur D-CAN, la position de droite sur la plupart des câbles. Les câbles sans interrupteur ne marchent que s'ils gèrent le D-CAN."
+}

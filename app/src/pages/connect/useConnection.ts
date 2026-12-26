@@ -12,6 +12,7 @@ import { autoBle, canFdPossible, protocolOrderFor, rememberMode, type ConnectLat
 const tr = translator("caruspex::ConnectPage");
 // Texts of the truck option (SAE J1939).
 const tk = translator("caruspex::Truck");
+const tbmw = translator("caruspex::BmwPage");
 const MW = "caruspex::MainWindow";
 
 export function useConnection(latest: RefObject<ConnectLatest>) {
@@ -114,6 +115,13 @@ export function useConnection(latest: RefObject<ConnectLatest>) {
         markConnecting(host ? t(MW, "Verbinde über ENET mit %1 ...", host) : t(MW, "Suche den BMW über ENET ..."));
         const route = remembered("enet", (r) => !host || r.device === host);
         void call("open_enet", { host, protocolOrder: order, remembered: route });
+        break;
+      }
+      case "dcan": {
+        const device = s.port;
+        markConnecting(tbmw("Verbinde über das K+DCAN-Kabel ..."));
+        const route = remembered("dcan", (r) => !device || r.device === device);
+        void call("open_dcan", { device, protocolOrder: order, remembered: route });
         break;
       }
       case "ble": {

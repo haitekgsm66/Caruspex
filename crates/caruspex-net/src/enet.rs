@@ -347,20 +347,20 @@ pub trait DiagLink: Send {
 }
 
 /// After every 7F xx 78.
-const PENDING_EXTRA_MS: u64 = 5000;
+pub(crate) const PENDING_EXTRA_MS: u64 = 5000;
 /// Overall, for very slow units.
-const PENDING_LIMIT_MS: u64 = 30000;
+pub(crate) const PENDING_LIMIT_MS: u64 = 30000;
 /// More answers after the first one.
 const FUNCTIONAL_QUIET_MS: u64 = 250;
 /// Reads of what waits from earlier requests, at most, before the next one.
-const DRAIN_READS: usize = 16;
+pub(crate) const DRAIN_READS: usize = 16;
 
 /// Whether `answer` belongs to `request`: the service plus 0x40, or the
 /// service refused (7F). A read by identifier must also name the same
 /// identifier. A unit that answers after the wait ran out answers anyway,
 /// and without this check that late answer would be taken for the next
 /// request and every later answer of the unit would be one behind.
-fn answers_request(request: &[u8], answer: &[u8]) -> bool {
+pub(crate) fn answers_request(request: &[u8], answer: &[u8]) -> bool {
     let (Some(&service), Some(&first)) = (request.first(), answer.first()) else {
         return true;
     };
@@ -870,6 +870,8 @@ pub enum Flavor {
 pub struct EnetElm {
     link: Box<dyn DiagLink>,
     name: String,
+    /// What the front end calls itself (AT@1).
+    about: &'static str,
     flavor: Flavor,
     /// DoIP: logical address per 7E8 + n.
     learned: Vec<u16>,
@@ -886,12 +888,18 @@ impl EnetElm {
         Self {
             link,
             name: name.into(),
+            about: "Caruspex ENET (BMW HSFZ)",
             flavor,
             learned: Vec::new(),
             front: ElmFront::new(),
             raw_target: None,
             raw_pending: Vec::new(),
         }
+    }
+
+    pub(crate) fn with_about(mut self, about: &'static str) -> Self {
+        self.about = about;
+        self
     }
 
     fn reset(&mut self) {
@@ -938,7 +946,7 @@ impl EnetElm {
             return vec![BANNER.into()];
         }
         if c == "@1" {
-            return vec!["Caruspex ENET (BMW HSFZ)".into()];
+            return vec![self.about.into()];
         }
         if c == "DP" {
             return vec!["ISO 15765-4 (CAN 11/500)".into()];

@@ -171,6 +171,8 @@ export interface Commands {
   open_demo: Cmd<{ protocolOrder: string; truck?: number }, void>;
   // Empty host: look for the car (ENET and DoIP).
   open_enet: Cmd<{ host: string; protocolOrder: string; remembered?: ConnectRoute }, void>;
+  // BMW's K+DCAN cable on D-CAN. Empty device: try every USB serial port.
+  open_dcan: Cmd<{ device: string; protocolOrder: string; remembered?: ConnectRoute }, void>;
   // "j2534:<dll>", "slcan:COM5", "socketcan:can0", with "@<bitrate>".
   open_can: Cmd<{ spec: string; protocolOrder: string; remembered?: ConnectRoute; truck?: number }, void>;
   // Answers with the ble_scan_finished event.

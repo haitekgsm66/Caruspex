@@ -23,7 +23,7 @@ pub mod uds;
 pub mod vag_kline;
 pub mod vag_tp20;
 
-pub use bmw_kline::{BmwFault, BmwKLine, BmwProtocol, BmwUnit};
+pub use bmw_kline::{BmwFault, BmwKLine, BmwProtocol, BmwUnit, dcan_units};
 pub use ecu_address::{EcuRole, ecu_display_name};
 pub use j1939::{J1939Session, J1939Unit, UnitFaults};
 pub use kwp1281::{

@@ -47,7 +47,7 @@ fn connect_job(
 ) {
     // J1939 and a CAN interface lead over CAN. For a car whose order leaves
     // it out nothing is opened at all.
-    let over_can = truck.is_some() || matches!(then, Job::OpenCan { .. });
+    let over_can = truck.is_some() || matches!(then, Job::OpenCan { .. } | Job::OpenDcan { .. });
     if over_can && caruspex_link::elm327::order_leaves_out_can(protocol_order) {
         job(state, Job::RefuseCan);
         return;
@@ -984,6 +984,22 @@ pub fn open_enet(
 ) {
     let _ = protocol_order;
     connect_job(&state, remembered, None, "", Job::OpenEnet { host });
+}
+
+#[tauri::command]
+pub fn open_dcan(
+    state: State<'_, AppState>,
+    device: String,
+    protocol_order: String,
+    remembered: Option<ConnectRoute>,
+) {
+    connect_job(
+        &state,
+        remembered,
+        None,
+        &protocol_order,
+        Job::OpenDcan { device },
+    );
 }
 
 #[tauri::command]

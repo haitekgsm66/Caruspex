@@ -1,0 +1,8 @@
+{
+ "c-dcan-1": "Tidak dikirim: permintaan terlalu panjang untuk kabel K+DCAN.",
+ "c-dcan-2": "Tidak ada yang kembali dari kabel. Apakah kabel terpasang di soket OBD (dayanya dari mobil), dan apakah ini port yang benar?",
+ "c-dcan-3": "Sakelar pada kabel",
+ "c-dcan-4": "Kabel K+DCAN tidak dapat dijangkau lagi.",
+ "c-dcan-5": "Kabel bekerja, tetapi tidak ada unit kontrol yang menjawab lewat D-CAN. Apakah sakelar di D-CAN dan kontak menyala? BMW hingga sekitar 03/2007 memakai K-Line, di halaman BMW lewat K-Line.",
+ "c-dcan-6": "Sakelar harus di D-CAN, posisi kanan pada kebanyakan kabel. Kabel tanpa sakelar hanya bisa dipakai jika mendukung D-CAN."
+}

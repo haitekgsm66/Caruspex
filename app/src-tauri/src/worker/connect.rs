@@ -5,10 +5,12 @@
 use caruspex_advice::connect_help::LinkKind;
 use caruspex_i18n::l;
 use caruspex_link::elm327::order_leaves_out_can;
+use caruspex_link::{ChipFamily, StnBus, TcpTransport, Transport};
 #[cfg(not(target_os = "android"))]
 use caruspex_link::{SerialTransport, enumerate_ports};
-use caruspex_link::{StnBus, TcpTransport, Transport};
-use caruspex_net::{CanElm, SlcanLink, open_can_interface, open_network_car, probe_slcan};
+use caruspex_net::{
+    CanElm, SlcanLink, open_can_interface, open_dcan_cable, open_network_car, probe_slcan,
+};
 use caruspex_record::{
     ReplayPacing, ReplayTransport, active_recording, recording_summary, start_recording,
     stop_recording,
@@ -225,6 +227,7 @@ impl Worker {
             }
             "can" if !route.device.is_empty() => self.open_can(&route.device),
             "enet" => self.open_enet(&route.device),
+            "dcan" => self.open_dcan(&route.device),
             _ => {}
         }
     }
@@ -620,6 +623,76 @@ impl Worker {
         self.busy(false);
         if ok {
             self.refresh_status_and_faults();
+        }
+    }
+
+    /// BMW's K+DCAN cable on D-CAN. Without a device every USB serial port
+    /// is tried.
+    pub(super) fn open_dcan(&mut self, device: &str) {
+        self.busy(true);
+        self.set_elm_log();
+        self.begin_connect(LinkKind::DcanCable);
+        let devices: Vec<String> = if device.is_empty() {
+            let list: Vec<String> = enumerate_ports()
+                .into_iter()
+                .filter(|p| ChipFamily::from_ids(p.vid, p.pid) != ChipFamily::NotUsb)
+                .map(|p| p.device)
+                .collect();
+            self.facts.ports_found = Some(list.len());
+            list
+        } else {
+            vec![device.to_string()]
+        };
+        let mut error = w(
+            "Kein K+DCAN-Kabel gefunden. Steckt es am USB-Anschluss, und ist sein Treiber installiert?",
+            "No K+DCAN cable found. Is it plugged into the USB port, and is its driver installed?",
+        );
+        for candidate in devices {
+            self.log(args(&w("Probiere %1 ...", "Trying %1 ..."), &[&candidate]));
+            let port = candidate.clone();
+            let opened = exclusive(&self.interrupt, &format!("serial:{candidate}"), move || {
+                open_dcan_cable(&port)
+            });
+            if self.stop_connecting() {
+                return;
+            }
+            let transport = match opened {
+                Some(Ok(transport)) => transport,
+                Some(Err(e)) => {
+                    self.dcan_failed(&candidate, &e);
+                    error = e;
+                    continue;
+                }
+                None => return,
+            };
+            self.route = ConnectRoute {
+                kind: "dcan".into(),
+                device: candidate,
+                baud: caruspex_net::dcan_cable::BAUD,
+                ..ConnectRoute::default()
+            };
+            let ok = self.finish_connect(Box::new(transport), "6", true);
+            self.busy(false);
+            if ok {
+                self.refresh_status_and_faults();
+            }
+            return;
+        }
+        self.busy(false);
+        self.connect_failed(error);
+    }
+
+    /// What a failed try on one port says: the port did not open (its error
+    /// begins with the port), or it did and nothing answered.
+    fn dcan_failed(&mut self, device: &str, error: &str) {
+        self.log(error);
+        if error.starts_with(device) {
+            if self.facts.port_opened != Some(true) {
+                self.port_failed(error);
+            }
+        } else {
+            self.facts.port_opened = Some(true);
+            self.facts.port_busy = false;
         }
     }
 

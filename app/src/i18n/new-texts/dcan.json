@@ -1,0 +1,117 @@
+[
+ {
+  "context": "caruspex::BmwPage",
+  "de": "BMW D-CAN",
+  "en": "BMW D-CAN",
+  "tr": {
+   "es": "BMW D-CAN",
+   "fr": "BMW D-CAN",
+   "pt": "BMW D-CAN",
+   "it": "BMW D-CAN",
+   "nl": "BMW D-CAN",
+   "pl": "BMW D-CAN",
+   "cs": "BMW D-CAN",
+   "ru": "BMW D-CAN",
+   "uk": "BMW D-CAN",
+   "tr": "BMW D-CAN",
+   "ar": "BMW D-CAN",
+   "zh": "BMW D-CAN",
+   "ja": "BMW D-CAN",
+   "ko": "BMW D-CAN",
+   "hi": "BMW D-CAN",
+   "id": "BMW D-CAN"
+  }
+ },
+ {
+  "context": "caruspex::BmwPage",
+  "de": "Verbinde über das K+DCAN-Kabel ...",
+  "en": "Connecting through the K+DCAN cable ...",
+  "tr": {
+   "es": "Conectando por el cable K+DCAN ...",
+   "fr": "Connexion par le câble K+DCAN ...",
+   "pt": "A ligar pelo cabo K+DCAN ...",
+   "it": "Connessione tramite il cavo K+DCAN ...",
+   "nl": "Verbinden via de K+DCAN-kabel ...",
+   "pl": "Łączenie przez kabel K+DCAN ...",
+   "cs": "Připojování přes kabel K+DCAN ...",
+   "ru": "Подключение через кабель K+DCAN ...",
+   "uk": "Підключення через кабель K+DCAN ...",
+   "tr": "K+DCAN kablosuyla bağlanılıyor ...",
+   "ar": "جارٍ الاتصال عبر كابل K+DCAN ...",
+   "zh": "正在通过 K+DCAN 线连接 ...",
+   "ja": "K+DCAN ケーブルで接続しています ...",
+   "ko": "K+DCAN 케이블로 연결하는 중 ...",
+   "hi": "K+DCAN केबल से कनेक्ट हो रहा है ...",
+   "id": "Menghubungkan lewat kabel K+DCAN ..."
+  }
+ },
+ {
+  "context": "caruspex::BmwPage",
+  "de": "Für BMW und Mini ab etwa 03/2007: das K+DCAN-Kabel (INPA-Kabel) mit dem Schalter auf D-CAN. Zündung an, dann verbinden. Fehler lesen und löschen geht auf der Seite Steuergeräte.",
+  "en": "For BMW and Mini from about 03/2007: the K+DCAN cable (INPA cable) with its switch on D-CAN. Ignition on, then connect. Faults are read and cleared on the control units page.",
+  "tr": {
+   "es": "Para BMW y Mini desde aproximadamente 03/2007: el cable K+DCAN (cable INPA) con el interruptor en D-CAN. Contacto dado y después conectar. Las averías se leen y se borran en la página de centralitas.",
+   "fr": "Pour BMW et Mini à partir d'environ 03/2007 : le câble K+DCAN (câble INPA) avec l'interrupteur sur D-CAN. Mettre le contact, puis connecter. Les défauts se lisent et s'effacent sur la page des calculateurs.",
+   "pt": "Para BMW e Mini a partir de cerca de 03/2007: o cabo K+DCAN (cabo INPA) com o interruptor em D-CAN. Ligar a ignição e depois conectar. As avarias leem-se e apagam-se na página das unidades de controlo.",
+   "it": "Per BMW e Mini da circa 03/2007: il cavo K+DCAN (cavo INPA) con l'interruttore su D-CAN. Quadro acceso, poi connettere. Gli errori si leggono e si cancellano nella pagina delle centraline.",
+   "nl": "Voor BMW en Mini vanaf ongeveer 03/2007: de K+DCAN-kabel (INPA-kabel) met de schakelaar op D-CAN. Contact aan, dan verbinden. Fouten lezen en wissen gaat op de pagina met regeleenheden.",
+   "pl": "Dla BMW i Mini od około 03/2007: kabel K+DCAN (kabel INPA) z przełącznikiem na D-CAN. Włącz zapłon, potem połącz. Błędy odczytuje się i kasuje na stronie sterowników.",
+   "cs": "Pro BMW a Mini přibližně od 03/2007: kabel K+DCAN (kabel INPA) s přepínačem na D-CAN. Zapněte zapalování a pak připojte. Závady se čtou a mažou na stránce řídicích jednotek.",
+   "ru": "Для BMW и Mini примерно с 03/2007: кабель K+DCAN (кабель INPA) с переключателем на D-CAN. Включите зажигание, затем подключайтесь. Ошибки читаются и удаляются на странице блоков управления.",
+   "uk": "Для BMW і Mini приблизно з 03/2007: кабель K+DCAN (кабель INPA) з перемикачем на D-CAN. Увімкніть запалювання, потім підключайтеся. Помилки читаються і стираються на сторінці блоків керування.",
+   "tr": "Yaklaşık 03/2007'den itibaren BMW ve Mini için: anahtarı D-CAN konumunda olan K+DCAN kablosu (INPA kablosu). Kontağı açın, sonra bağlanın. Arızalar kontrol üniteleri sayfasında okunur ve silinir.",
+   "ar": "لسيارات BMW وMini منذ 03/2007 تقريبًا: كابل K+DCAN (كابل INPA) مع وضع المفتاح على D-CAN. شغّل الإشعال ثم اتصل. تُقرأ الأعطال وتُمسح في صفحة وحدات التحكم.",
+   "zh": "适用于约 2007 年 3 月以后的 BMW 和 Mini：K+DCAN 线（INPA 线），开关拨到 D-CAN。打开点火开关，然后连接。故障在控制单元页面读取和清除。",
+   "ja": "2007 年 3 月頃以降の BMW と Mini 用：スイッチを D-CAN にした K+DCAN ケーブル（INPA ケーブル）。イグニッションをオンにしてから接続します。故障の読み取りと消去はコントロールユニットのページで行います。",
+   "ko": "2007년 3월경 이후의 BMW와 Mini용: 스위치를 D-CAN에 둔 K+DCAN 케이블(INPA 케이블). 시동 키를 켠 다음 연결하세요. 고장은 제어 장치 페이지에서 읽고 지웁니다.",
+   "hi": "लगभग 03/2007 से आगे की BMW और Mini के लिए: K+DCAN केबल (INPA केबल), स्विच D-CAN पर। इग्निशन चालू करें, फिर कनेक्ट करें। फ़ॉल्ट कंट्रोल यूनिट वाले पेज पर पढ़े और मिटाए जाते हैं।",
+   "id": "Untuk BMW dan Mini sejak sekitar 03/2007: kabel K+DCAN (kabel INPA) dengan sakelar di D-CAN. Nyalakan kontak, lalu hubungkan. Kerusakan dibaca dan dihapus di halaman unit kontrol."
+  }
+ },
+ {
+  "context": "caruspex::BmwPage",
+  "de": "Live-Werte gibt es nur, wenn die Motorsteuerung sie über dieses Kabel beantwortet. Am Auto noch nicht geprüft.",
+  "en": "Live values only work if the engine control unit answers them over this cable. Not yet checked on a car.",
+  "tr": {
+   "es": "Los valores en vivo solo funcionan si la centralita del motor los responde por este cable. Aún sin comprobar en un coche.",
+   "fr": "Les valeurs en direct ne marchent que si le calculateur moteur y répond par ce câble. Pas encore vérifié sur une voiture.",
+   "pt": "Os valores em tempo real só funcionam se a unidade do motor responder por este cabo. Ainda não verificado num carro.",
+   "it": "I valori in tempo reale funzionano solo se la centralina motore risponde tramite questo cavo. Non ancora verificato su un'auto.",
+   "nl": "Live waarden werken alleen als de motorregeleenheid ze via deze kabel beantwoordt. Nog niet op een auto getest.",
+   "pl": "Wartości na żywo działają tylko wtedy, gdy sterownik silnika odpowiada na nie przez ten kabel. Jeszcze niesprawdzone na aucie.",
+   "cs": "Živé hodnoty fungují jen tehdy, když na ně řídicí jednotka motoru přes tento kabel odpovídá. Na autě zatím neověřeno.",
+   "ru": "Текущие значения работают, только если блок управления двигателем отвечает на них через этот кабель. На автомобиле ещё не проверено.",
+   "uk": "Поточні значення працюють, лише якщо блок керування двигуном відповідає на них через цей кабель. На автомобілі ще не перевірено.",
+   "tr": "Canlı değerler yalnızca motor kontrol ünitesi bu kablo üzerinden yanıt verirse gelir. Araçta henüz denenmedi.",
+   "ar": "القيم المباشرة لا تعمل إلا إذا أجابت وحدة التحكم في المحرك عنها عبر هذا الكابل. لم يُختبر بعد على سيارة.",
+   "zh": "只有发动机控制单元通过这根线回应时才有实时数值。尚未在车上验证。",
+   "ja": "ライブ値は、エンジンコントロールユニットがこのケーブルで応答する場合にのみ表示されます。実車ではまだ確認していません。",
+   "ko": "실시간 값은 엔진 제어 장치가 이 케이블로 응답할 때만 나옵니다. 아직 차에서 확인하지 않았습니다.",
+   "hi": "लाइव मान तभी मिलते हैं जब इंजन कंट्रोल यूनिट इस केबल पर उनका जवाब दे। अभी कार पर जाँचा नहीं गया।",
+   "id": "Nilai langsung hanya muncul jika unit kontrol mesin menjawabnya lewat kabel ini. Belum diperiksa pada mobil."
+  }
+ },
+ {
+  "context": "caruspex::Worker",
+  "de": "Kein K+DCAN-Kabel gefunden. Steckt es am USB-Anschluss, und ist sein Treiber installiert?",
+  "en": "No K+DCAN cable found. Is it plugged into the USB port, and is its driver installed?",
+  "tr": {
+   "es": "No se encontró ningún cable K+DCAN. ¿Está enchufado al puerto USB y tiene instalado su controlador?",
+   "fr": "Aucun câble K+DCAN trouvé. Est-il branché au port USB et son pilote est-il installé ?",
+   "pt": "Nenhum cabo K+DCAN encontrado. Está ligado à porta USB e tem o controlador instalado?",
+   "it": "Nessun cavo K+DCAN trovato. È collegato alla porta USB e il suo driver è installato?",
+   "nl": "Geen K+DCAN-kabel gevonden. Zit hij in de USB-poort en is het stuurprogramma geïnstalleerd?",
+   "pl": "Nie znaleziono kabla K+DCAN. Czy jest podłączony do portu USB i czy jego sterownik jest zainstalowany?",
+   "cs": "Kabel K+DCAN nenalezen. Je zapojený do portu USB a má nainstalovaný ovladač?",
+   "ru": "Кабель K+DCAN не найден. Он подключён к USB, и установлен ли его драйвер?",
+   "uk": "Кабель K+DCAN не знайдено. Він підключений до USB, і чи встановлено його драйвер?",
+   "tr": "K+DCAN kablosu bulunamadı. USB girişine takılı mı ve sürücüsü kurulu mu?",
+   "ar": "لم يُعثر على كابل K+DCAN. هل هو موصول بمنفذ USB، وهل برنامج تشغيله مثبّت؟",
+   "zh": "未找到 K+DCAN 线。是否已插入 USB 接口，驱动程序是否已安装？",
+   "ja": "K+DCAN ケーブルが見つかりません。USB ポートに接続され、ドライバーがインストールされていますか？",
+   "ko": "K+DCAN 케이블을 찾지 못했습니다. USB 포트에 꽂혀 있고 드라이버가 설치되어 있나요?",
+   "hi": "K+DCAN केबल नहीं मिली। क्या वह USB पोर्ट में लगी है और उसका ड्राइवर इंस्टॉल है?",
+   "id": "Kabel K+DCAN tidak ditemukan. Apakah tersambung ke port USB dan driver-nya terpasang?"
+  }
+ }
+]

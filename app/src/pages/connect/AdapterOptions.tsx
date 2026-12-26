@@ -20,7 +20,7 @@ const tv = translator("caruspex::Vci");
 
 // The ways few people need. They wait behind "more", in Profi mode
 // they are simply there.
-const RARE: readonly Mode[] = ["enet", "can", "replay", "bmw"];
+const RARE: readonly Mode[] = ["enet", "can", "replay", "bmw", "dcan"];
 
 export function AdapterOptions({
   adapter,
@@ -97,7 +97,7 @@ export function AdapterOptions({
   useEffect(() => {
     if (inUse) setMore(true);
   }, [inUse]);
-  const truckPossible = mode !== "enet" && mode !== "replay" && mode !== "bmw";
+  const truckPossible = mode !== "enet" && mode !== "replay" && mode !== "bmw" && mode !== "dcan";
   const rareChips = (
     <>
       {/* A phone has neither a network cable nor CAN interfaces. */}
@@ -106,6 +106,7 @@ export function AdapterOptions({
       <ModeChip mode="replay" current={mode} icon="play" label={tr("Aufnahme")} onPick={setMode} />
       {/* The K-line cables need a COM port, which a phone does not have. */}
       {isMobileApp ? null : <ModeChip mode="bmw" current={mode} icon="car" label={tbmw("BMW E-Reihe")} onPick={setMode} />}
+      {isMobileApp ? null : <ModeChip mode="dcan" current={mode} icon="cable" label={tbmw("BMW D-CAN")} onPick={setMode} />}
     </>
   );
   const truckOption = truckPossible ? (
@@ -281,8 +282,25 @@ export function AdapterOptions({
             </div>
             <div className="hint">
               {tbmw(
-                "Den Schalter vor dem Einstecken umlegen; K-Line ist bei den meisten Kabeln die linke Stellung und verbindet Pin 7 und 8. BMW ab 03/2007 und die F- und G-Reihe sprechen D-CAN oder Ethernet: dafür USB, WLAN oder Netzwerkkabel wählen.",
+                "Den Schalter vor dem Einstecken umlegen; K-Line ist bei den meisten Kabeln die linke Stellung und verbindet Pin 7 und 8. BMW ab 03/2007 sprechen D-CAN: dafür den Schalter auf D-CAN stellen und auf der Verbindungsseite BMW D-CAN wählen. Die F- und G-Reihe geht am besten über das Netzwerkkabel.",
               )}
+            </div>
+          </>
+        ) : null}
+
+        {mode === "dcan" ? (
+          <>
+            <div className="connect-line">
+              <Select className="grow" value={port} options={portOptions} onChange={setPort} />
+              <RefreshButton title={tr("Anschlüsse neu suchen")} onClick={() => void refreshPorts()} />
+            </div>
+            <div className="hint">
+              {tbmw(
+                "Für BMW und Mini ab etwa 03/2007: das K+DCAN-Kabel (INPA-Kabel) mit dem Schalter auf D-CAN. Zündung an, dann verbinden. Fehler lesen und löschen geht auf der Seite Steuergeräte.",
+              )}
+            </div>
+            <div className="hint">
+              {tbmw("Live-Werte gibt es nur, wenn die Motorsteuerung sie über dieses Kabel beantwortet. Am Auto noch nicht geprüft.")}
             </div>
           </>
         ) : null}

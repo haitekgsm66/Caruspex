@@ -25,6 +25,7 @@ use caruspex_link::{
     Elm327, ElmStatus, HeaderFormat, IsoTpRequest, decode_messages, split_messages,
 };
 
+use crate::bmw_kline::{bmw_fault_text, identification_text};
 use crate::kwp2000::session_not_opened;
 
 /// How long an ECU may keep answering 7F xx 78 ("still working") before we
@@ -648,7 +649,9 @@ pub fn decode_uds_dtc(b1: u8, b2: u8, b3: u8, status: u8) -> UdsDtc {
 
 /// The answer to 18 02 FF 00 without the service byte: the number of faults,
 /// then three bytes each. False when it holds fewer than it announces.
-fn decode_kwp_dtcs(data: &[u8]) -> (Vec<UdsDtc>, bool) {
+/// `bmw`: the two bytes are one of BMW's own codes, shown as four hex digits
+/// the way INPA does ("2A82").
+fn decode_kwp_dtcs(data: &[u8], bmw: bool) -> (Vec<UdsDtc>, bool) {
     let Some((&count, records)) = data.split_first() else {
         return (Vec::new(), false);
     };
@@ -659,13 +662,19 @@ fn decode_kwp_dtcs(data: &[u8]) -> (Vec<UdsDtc>, bool) {
         .take(count)
         .filter(|r| r[0] != 0 || r[1] != 0)
         .map(|&[b1, b2, status]| {
-            let code = decode_dtc(i32::from(b1), i32::from(b2));
+            let (code, text) = if bmw {
+                (format!("{b1:02X}{b2:02X}"), bmw_fault_text())
+            } else {
+                let code = decode_dtc(i32::from(b1), i32::from(b2));
+                let text = lookup_dtc(&code, "").text;
+                (code, text)
+            };
             // ISO 14230-3: bit 7 the lamp, bits 6 and 5 the state (01 stored
             // but not there now, 10 not confirmed yet, 11 there and stored).
             // Other bits than in UDS, so the status byte is not passed on.
             let state = (status >> 5) & 0x03;
             UdsDtc {
-                text: lookup_dtc(&code, "").text,
+                text,
                 code,
                 test_failed: state == 3,
                 pending: state == 2,
@@ -1065,10 +1074,7 @@ impl<'a> Uds<'a> {
             if r[0] == 0 && r[1] == 0 && r[2] == 0 {
                 continue;
             }
-            if self
-                .extended
-                .is_some_and(|(_, tester)| tester == BMW_TESTER)
-            {
+            if self.bmw() {
                 out.push(decode_bmw_dtc(r[0], r[1], r[2], r[3]));
             } else {
                 out.push(decode_uds_dtc(r[0], r[1], r[2], r[3]));
@@ -1139,21 +1145,34 @@ impl<'a> Uds<'a> {
         }
     }
 
+    /// Addressed the way only BMW does it.
+    fn bmw(&self) -> bool {
+        self.extended
+            .is_some_and(|(_, tester)| tester == BMW_TESTER)
+    }
+
     /// The faults of a unit that speaks KWP2000 (ISO 14230-3) over ISO-TP,
     /// the services of the K-line on CAN: Mercedes, Chrysler, Mitsubishi and
     /// others until about 2010. Such a unit refuses 19 with "service not
     /// supported"; `None` for every other answer. 18 02 FF 00 asks for all
     /// stored faults, 18 00 FF 00 is the same list of units that do not know
     /// the first form (KWP2000 requirements of DaimlerChrysler, release 2.2).
+    /// BMW writes the group of all faults FF FF (see `bmw_kline`).
     fn kwp_fault_list(&mut self) -> Option<Result<Vec<UdsDtc>, String>> {
         if self.refused != Some(0x11) {
             return None;
         }
+        let bmw = self.bmw();
+        let forms: &[[u8; 3]] = if bmw {
+            &[[0x02, 0xFF, 0xFF], [0x02, 0xFF, 0x00]]
+        } else {
+            &[[0x02, 0xFF, 0x00], [0x00, 0xFF, 0x00]]
+        };
         let mut last = String::new();
-        for status in [0x02, 0x00] {
-            let ex = self.exchange(&[0x18, status, 0xFF, 0x00], DEFAULT_UDS_TIMEOUT_MS);
+        for &[status, high, low] in forms {
+            let ex = self.exchange(&[0x18, status, high, low], DEFAULT_UDS_TIMEOUT_MS);
             if ex.positive {
-                let (dtcs, whole) = decode_kwp_dtcs(&ex.data);
+                let (dtcs, whole) = decode_kwp_dtcs(&ex.data, bmw);
                 return Some(if whole && !ex.cut {
                     Ok(dtcs)
                 } else {
@@ -1176,6 +1195,19 @@ impl<'a> Uds<'a> {
     /// and the record 87, which ends with the part number. Asked only after
     /// the unit refused service 22 altogether.
     fn read_info_kwp(&mut self) -> UdsEcuInfo {
+        // BMW's units name themselves on 1A 80, each with its own layout:
+        // the readable part of it, as on the K-line.
+        if self.bmw() {
+            let record = self.gm_did(0x80);
+            return UdsEcuInfo {
+                system_name: if record.is_empty() {
+                    String::new()
+                } else {
+                    identification_text(&record)
+                },
+                ..UdsEcuInfo::default()
+            };
+        }
         let mut info = UdsEcuInfo {
             vin: clean_ascii(&self.gm_did(0x90)),
             ..UdsEcuInfo::default()
@@ -1196,7 +1228,7 @@ impl<'a> Uds<'a> {
     }
 
     /// 14 FF FF FF: clears all groups of the selected ECU. A unit that
-    /// speaks KWP2000 wants two bytes, 14 FF 00; it is told apart by
+    /// speaks KWP2000 wants two bytes, 14 FF 00 (BMW: 14 FF FF); it is told apart by
     /// refusing service 19.
     pub fn clear_dtcs(&mut self) -> Result<(), String> {
         let ex = self.exchange(&[0x14, 0xFF, 0xFF, 0xFF], CLEAR_REQUEST_MS);
@@ -1206,8 +1238,9 @@ impl<'a> Uds<'a> {
         if matches!(ex.nrc, Some(0x10 | 0x12 | 0x13 | 0x31))
             && self.exchange(&[0x19, 0x02, 0xFF], SHORT_REQUEST_MS).nrc == Some(0x11)
         {
+            let group = if self.bmw() { 0xFF } else { 0x00 };
             return self
-                .request(&[0x14, 0xFF, 0x00], CLEAR_REQUEST_MS)
+                .request(&[0x14, 0xFF, group], CLEAR_REQUEST_MS)
                 .map(|_| ());
         }
         Err(ex.error)
