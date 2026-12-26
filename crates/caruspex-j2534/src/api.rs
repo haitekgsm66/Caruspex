@@ -4,11 +4,18 @@
 /// The numbers of SAE J2534-1 04.04 that Caruspex uses, and the CAN FD
 /// protocols of J2534-2.
 pub mod constants {
+    pub const PROTOCOL_J1850VPW: u32 = 1;
+    pub const PROTOCOL_J1850PWM: u32 = 2;
     pub const PROTOCOL_ISO9141: u32 = 3;
     pub const PROTOCOL_ISO14230: u32 = 4;
     pub const PROTOCOL_CAN: u32 = 5;
     /// CAN FD frames (J2534-2/11, "FD_CAN").
     pub const PROTOCOL_FD_CAN: u32 = 0x8011;
+    /// CAN on pins chosen with [`J1962_PINS`], and single wire CAN
+    /// (J2534-2, "CAN_PS" and "SW_CAN_PS"). Checked against two independent
+    /// headers (December 2026).
+    pub const PROTOCOL_CAN_PS: u32 = 0x8004;
+    pub const PROTOCOL_SW_CAN_PS: u32 = 0x8008;
     pub const CAN_ID_BOTH: u32 = 0x800;
     pub const CAN_29BIT_ID: u32 = 0x100;
     /// Connect flag: the device neither adds nor checks the checksum.
@@ -26,6 +33,7 @@ pub mod constants {
     pub const READ_VBATT: u32 = 0x03;
     pub const FIVE_BAUD_INIT: u32 = 0x04;
     pub const FAST_INIT: u32 = 0x05;
+    pub const ADD_TO_FUNCT_MSG_LOOKUP_TABLE: u32 = 0x0C;
     pub const CLEAR_TX_BUFFER: u32 = 0x07;
     pub const CLEAR_RX_BUFFER: u32 = 0x08;
     // Configuration parameters (units of 0.5 ms for the P times). Checked
@@ -33,6 +41,13 @@ pub mod constants {
     // 0x20 is DATA_BITS, FIVE_BAUD_MOD is 0x21.
     pub const DATA_RATE: u32 = 0x01;
     pub const LOOPBACK: u32 = 0x03;
+    pub const NODE_ADDRESS: u32 = 0x04;
+    /// The pins of a _PS protocol: the high one in the upper byte, the low
+    /// one in the lower (0 for a single wire).
+    pub const J1962_PINS: u32 = 0x8001;
+    /// CAN of pins 3 and 11, and the single wire CAN of pin 1.
+    pub const PINS_3_11: u32 = 0x030B;
+    pub const PIN_1: u32 = 0x0100;
     pub const P3_MIN: u32 = 0x0A;
     pub const PARITY: u32 = 0x16;
     pub const DATA_BITS: u32 = 0x20;
@@ -88,6 +103,8 @@ pub enum Ioctl {
     /// The address bytes, and room for this many key bytes.
     FiveBaudInit(Vec<u8>, u32),
     FastInit(Message),
+    /// J1850 PWM: receive messages to these functional addresses too.
+    AddFunctionalAddress(Vec<u8>),
     ClearTxBuffer,
     ClearRxBuffer,
 }
@@ -101,6 +118,7 @@ impl Ioctl {
             Ioctl::ReadVbatt => READ_VBATT,
             Ioctl::FiveBaudInit(..) => FIVE_BAUD_INIT,
             Ioctl::FastInit(_) => FAST_INIT,
+            Ioctl::AddFunctionalAddress(_) => ADD_TO_FUNCT_MSG_LOOKUP_TABLE,
             Ioctl::ClearTxBuffer => CLEAR_TX_BUFFER,
             Ioctl::ClearRxBuffer => CLEAR_RX_BUFFER,
         }

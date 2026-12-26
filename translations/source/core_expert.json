@@ -1,0 +1,102 @@
+[
+ {
+  "id": "c-expert-1",
+  "de": "Nicht gesendet: Flashen, Speicherzugriff und unbekannte Dienste sind auch im Expertenmodus gesperrt.",
+  "en": "Not sent: flashing, memory access and unknown services are blocked in the expert mode too."
+ },
+ {
+  "id": "c-expert-2",
+  "de": "Nicht gesendet: Mehr als 7 Bytes gehen nur über ein J2534- oder CAN-Gerät, DoIP oder einen OBDLink, nicht über einen ELM327.",
+  "en": "Not sent: more than 7 bytes only go through a J2534 or CAN interface, DoIP or an OBDLink, not through an ELM327."
+ },
+ {
+  "id": "c-expert-3",
+  "de": "Nicht gesendet: Bitte ganze Hex-Bytes eingeben, zum Beispiel 22 F1 90.",
+  "en": "Not sent: please type whole hex bytes, for example 22 F1 90."
+ },
+ {
+  "id": "c-expert-4",
+  "de": "Nicht gesendet: Dieses Steuergerät hat keine eigene Adresse, die Anfrage ginge an alle.",
+  "en": "Not sent: this control unit has no address of its own, the request would go to all of them."
+ },
+ {
+  "id": "c-expert-5",
+  "de": "Positive Antwort",
+  "en": "Positive answer"
+ },
+ {
+  "id": "c-expert-6",
+  "de": "Das Steuergerät arbeitet noch, die endgültige Antwort kam nicht rechtzeitig. Die Anfrage wurde nicht wiederholt, bitte das Ergebnis zurücklesen.",
+  "en": "The unit is still working, its final answer did not come in time. The request was not repeated, please read the result back."
+ },
+ {
+  "id": "c-expert-7",
+  "de": "Dieses J2534-Gerät kann nicht umschalten auf ",
+  "en": "This J2534 device cannot switch to "
+ },
+ {
+  "id": "c-expert-8",
+  "de": "Dieses Steuergerät spricht KWP2000 über CAN. Am Auto noch nicht geprüft.",
+  "en": "This control unit speaks KWP2000 over CAN. Not yet checked on a car."
+ },
+ {
+  "id": "c-expert-9",
+  "de": "Diagnosesitzung wechseln",
+  "en": "change the diagnostic session"
+ },
+ {
+  "id": "c-expert-10",
+  "de": "Fehlerspeicher löschen",
+  "en": "clear the fault memory"
+ },
+ {
+  "id": "c-expert-11",
+  "de": "Stellglied ansteuern",
+  "en": "control an actuator"
+ },
+ {
+  "id": "c-expert-12",
+  "de": "Lesen",
+  "en": "read"
+ },
+ {
+  "id": "c-expert-13",
+  "de": "Steuergerät neu starten",
+  "en": "restart the control unit"
+ },
+ {
+  "id": "c-expert-14",
+  "de": "Routine",
+  "en": "routine"
+ },
+ {
+  "id": "c-expert-15",
+  "de": "Security Access (Freischaltung)",
+  "en": "security access"
+ },
+ {
+  "id": "c-expert-16",
+  "de": "Fehleraufzeichnung schalten",
+  "en": "switch fault recording"
+ },
+ {
+  "id": "c-expert-17",
+  "de": "Kommunikation des Steuergeräts schalten",
+  "en": "switch the communication of the unit"
+ },
+ {
+  "id": "c-expert-18",
+  "de": "Verbindung halten",
+  "en": "tester present"
+ },
+ {
+  "id": "c-expert-19",
+  "de": "Daten schreiben (Kennung)",
+  "en": "write data (identifier)"
+ },
+ {
+  "id": "c-expert-20",
+  "de": "Daten schreiben (lokal)",
+  "en": "write data (local)"
+ }
+]

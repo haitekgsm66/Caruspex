@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant};
 
 use caruspex_link::{HeaderFormat, IsoTpBatch, IsoTpRequest, Transport, split_messages};
-use caruspex_net::can_bus::{CanElm, CanFrame, CanLink, SlcanLink, open_can_interface};
+use caruspex_net::can_bus::{BeforeCan, CanElm, CanFrame, CanLink, SlcanLink, open_can_interface};
 use common::MiniElm;
 
 const VIN: &str = "WVWZZZAUZLW000001";
@@ -899,4 +899,160 @@ fn can_front_end_keeps_the_priority_of_an_eight_digit_header_to_five_bits() {
     elm.write(b"3E00\r");
     let _ = elm.read(10);
     assert_eq!(*sent.lock().unwrap(), [0x1FDA_10F1]);
+}
+
+// ---------------------------------------------------------------------------
+// Requests in several frames, and the protocols before CAN
+// ---------------------------------------------------------------------------
+
+/// A unit that takes a long 2E request: the flow controls it answers with,
+/// and every frame it got.
+fn writable(flow: Vec<Vec<u8>>, got: Arc<Mutex<Vec<Vec<u8>>>>) -> Timed {
+    let mut flow = VecDeque::from(flow);
+    let mut open = 0u8;
+    let mut have = 0usize;
+    let mut total = 0usize;
+    Timed::new(Box::new(move |f: &CanFrame| {
+        got.lock().unwrap().push(f.data.clone());
+        let mut next = |open: &mut u8| -> Vec<(u64, CanFrame)> {
+            let Some(fc) = flow.pop_front() else {
+                return Vec::new();
+            };
+            *open = fc[1];
+            vec![(0, frame(0x7E8, &fc))]
+        };
+        match f.data[0] >> 4 {
+            1 => {
+                total = usize::from(f.data[0] & 0x0F) << 8 | usize::from(f.data[1]);
+                have = 6;
+                next(&mut open)
+            }
+            2 => {
+                have += 7;
+                if have >= total {
+                    return vec![(0, frame(0x7E8, &[0x03, 0x6E, 0xF1, 0x90]))];
+                }
+                if open == 1 {
+                    return next(&mut open);
+                }
+                open = open.saturating_sub(1);
+                Vec::new()
+            }
+            _ => Vec::new(),
+        }
+    }))
+}
+
+#[test]
+fn a_long_request_goes_out_in_blocks_as_the_unit_asks() {
+    let got = Arc::new(Mutex::new(Vec::new()));
+    // Two frames, then the rest.
+    let flow = vec![vec![0x30, 0x02, 0x00], vec![0x30, 0x00, 0x05]];
+    let mut elm = timed_elm(writable(flow, got.clone()));
+    // 2E F1 90 and 23 bytes: 26 bytes, 6 + 7 + 7 + 6.
+    let data: String = (1..=23u8).map(|b| format!("{b:02X}")).collect();
+    assert_eq!(ask(&mut elm, &format!("2EF190{data}")), ["6E F1 90"]);
+    let got = got.lock().unwrap();
+    assert_eq!(got.len(), 4);
+    assert_eq!(got[0], [0x10, 0x1A, 0x2E, 0xF1, 0x90, 1, 2, 3]);
+    assert_eq!(got[1], [0x21, 4, 5, 6, 7, 8, 9, 10]);
+    assert_eq!(got[2], [0x22, 11, 12, 13, 14, 15, 16, 17]);
+    assert_eq!(got[3], [0x23, 18, 19, 20, 21, 22, 23, 0]);
+}
+
+#[test]
+fn the_frame_number_of_a_long_request_wraps() {
+    let got = Arc::new(Mutex::new(Vec::new()));
+    let mut elm = timed_elm(writable(vec![vec![0x30, 0, 0]], got.clone()));
+    let data = "55".repeat(150);
+    assert_eq!(ask(&mut elm, &format!("2EF190{data}")), ["6E F1 90"]);
+    let numbers: Vec<u8> = got.lock().unwrap()[1..].iter().map(|d| d[0]).collect();
+    let expected: Vec<u8> = (1..=21u8).map(|n| 0x20 | (n & 0x0F)).collect();
+    assert_eq!(numbers, expected);
+}
+
+#[test]
+fn a_long_request_ends_when_the_unit_refuses_or_stays_silent() {
+    for (flow, line) in [
+        (vec![vec![0x32, 0, 0]], "BUFFER FULL"),
+        (Vec::new(), "NO DATA"),
+    ] {
+        let got = Arc::new(Mutex::new(Vec::new()));
+        let mut elm = timed_elm(writable(flow, got.clone()));
+        assert_eq!(ask(&mut elm, "2EF1900102030405060708"), [line]);
+        assert_eq!(got.lock().unwrap().len(), 1, "only the first frame");
+    }
+    // To all units at once there is nobody whose flow control would count.
+    let got = Arc::new(Mutex::new(Vec::new()));
+    let mut elm = timed_elm(writable(Vec::new(), got.clone()));
+    ask(&mut elm, "ATSH7DF");
+    assert_eq!(ask(&mut elm, "2EF1900102030405060708"), ["?"]);
+    assert!(got.lock().unwrap().is_empty());
+}
+
+/// An interface that reaches the protocols before CAN; one unit answers on
+/// the protocol of the car, with the checksum a device would deliver.
+struct OldCar {
+    speaks: BeforeCan,
+    open: Option<BeforeCan>,
+    log: Arc<Mutex<Vec<Vec<u8>>>>,
+}
+
+impl CanLink for OldCar {
+    fn send(&mut self, _frame: &CanFrame) -> bool {
+        true
+    }
+    fn receive(&mut self, _timeout_ms: u64) -> Option<CanFrame> {
+        None
+    }
+    fn name(&self) -> String {
+        "old".into()
+    }
+    fn reaches_before_can(&self) -> bool {
+        true
+    }
+    fn open_before_can(&mut self, protocol: Option<BeforeCan>) -> bool {
+        self.open = protocol;
+        protocol.is_none_or(|p| p == self.speaks)
+    }
+    fn exchange_before_can(&mut self, message: &[u8]) -> Option<Vec<Vec<u8>>> {
+        self.log.lock().unwrap().push(message.to_vec());
+        Some(match &message[3..] {
+            [0x01, 0x00] => vec![vec![
+                0x86, 0xF1, 0x10, 0x41, 0x00, 0xBE, 0x3E, 0xB8, 0x11, 0x4A,
+            ]],
+            _ => Vec::new(),
+        })
+    }
+}
+
+#[test]
+fn a_car_before_can_answers_through_the_same_front_end() {
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let link = OldCar {
+        speaks: BeforeCan::KwpFast,
+        open: None,
+        log: log.clone(),
+    };
+    let mut elm = CanElm::new(Box::new(link), "old", 500000);
+    ask(&mut elm, "ATE0");
+    // The wrong protocol: no unit wakes up, nothing is asked.
+    assert_eq!(ask(&mut elm, "ATSP3"), ["OK"]);
+    assert_eq!(ask(&mut elm, "0100"), ["BUS INIT: ...ERROR"]);
+    assert!(log.lock().unwrap().is_empty());
+    assert_eq!(ask(&mut elm, "ATSP5"), ["OK"]);
+    assert_eq!(ask(&mut elm, "ATDPN"), ["5"]);
+    assert_eq!(ask(&mut elm, "ATDP"), ["ISO 14230-4 (KWP FAST)"]);
+    assert_eq!(ask(&mut elm, "0100"), ["41 00 BE 3E B8 11"]);
+    // The format byte carries the length of the request.
+    assert_eq!(log.lock().unwrap()[0], [0xC2, 0x33, 0xF1, 0x01, 0x00],);
+    ask(&mut elm, "ATH1");
+    assert_eq!(ask(&mut elm, "0100"), ["86 F1 10 41 00 BE 3E B8 11 4A"]);
+    assert_eq!(ask(&mut elm, "0105"), ["NO DATA"]);
+    // Back on CAN the old header is gone.
+    ask(&mut elm, "ATSP6");
+    assert_eq!(ask(&mut elm, "ATDPN"), ["6"]);
+    // An interface with CAN only refuses, as before.
+    let mut can = timed_elm(Timed::new(Box::new(|_: &CanFrame| Vec::new())));
+    assert_eq!(ask(&mut can, "ATSP5"), ["?"]);
 }

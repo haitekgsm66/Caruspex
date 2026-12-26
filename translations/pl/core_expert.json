@@ -1,0 +1,22 @@
+{
+ "c-expert-1": "Nie wysłano: flashowanie, dostęp do pamięci i nieznane usługi są zablokowane także w trybie eksperta.",
+ "c-expert-2": "Nie wysłano: ponad 7 bajtów przechodzi tylko przez interfejs J2534 lub CAN, DoIP albo OBDLink, nie przez ELM327.",
+ "c-expert-3": "Nie wysłano: wpisz pełne bajty szesnastkowe, na przykład 22 F1 90.",
+ "c-expert-4": "Nie wysłano: ten sterownik nie ma własnego adresu, żądanie trafiłoby do wszystkich.",
+ "c-expert-5": "Odpowiedź pozytywna",
+ "c-expert-6": "Sterownik nadal pracuje, ostateczna odpowiedź nie przyszła na czas. Żądania nie powtórzono, odczytaj wynik.",
+ "c-expert-7": "To urządzenie J2534 nie może przełączyć się na ",
+ "c-expert-8": "Ten sterownik używa KWP2000 przez CAN. Jeszcze nie sprawdzono na aucie.",
+ "c-expert-9": "zmiana sesji diagnostycznej",
+ "c-expert-10": "kasowanie pamięci błędów",
+ "c-expert-11": "sterowanie elementem wykonawczym",
+ "c-expert-12": "odczyt",
+ "c-expert-13": "ponowne uruchomienie sterownika",
+ "c-expert-14": "procedura",
+ "c-expert-15": "dostęp zabezpieczony",
+ "c-expert-16": "przełączanie zapisu błędów",
+ "c-expert-17": "przełączanie komunikacji sterownika",
+ "c-expert-18": "podtrzymanie połączenia",
+ "c-expert-19": "zapis danych (identyfikator)",
+ "c-expert-20": "zapis danych (lokalny)"
+}

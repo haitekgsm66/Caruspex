@@ -9,8 +9,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use caruspex_i18n::l;
-use caruspex_link::timing::now_ms;
-use caruspex_link::{ByteStream, IsoTpBatch, IsoTpRequest, Transport};
+use caruspex_link::timing::{now_ms, sleep_ms};
+use caruspex_link::{ByteStream, IsoTpBatch, IsoTpRequest, StnBus, Transport};
 
 use crate::elm_front::{self, ElmBackend, ElmFront, first_frame_pci, length_line};
 use crate::text::{atoi, is_hex, strtol_hex};
@@ -39,10 +39,99 @@ pub trait CanLink: Send {
     fn fd(&self) -> bool {
         false
     }
+    /// The interface can reach the CAN on other pins, see
+    /// [`Transport::has_other_can_buses`].
+    fn has_other_buses(&self) -> bool {
+        false
+    }
+    fn switch_bus(&mut self, bus: StnBus) -> Result<(), String> {
+        let _ = bus;
+        Err(String::new())
+    }
+    /// The interface also reaches the K-line and J1850 of older cars, with
+    /// [`CanLink::exchange_before_can`].
+    fn reaches_before_can(&self) -> bool {
+        false
+    }
+    /// Leaves CAN for a protocol before it (or goes back to CAN). `false`
+    /// when the device cannot do it or no unit answers the wake-up.
+    fn open_before_can(&mut self, protocol: Option<BeforeCan>) -> bool {
+        protocol.is_none()
+    }
+    /// One request on the protocol opened last: header (three bytes) and
+    /// data without checksum out; every answer within the times of the
+    /// protocol, header, data and checksum. `None`: the request did not go
+    /// out.
+    fn exchange_before_can(&mut self, message: &[u8]) -> Option<Vec<Vec<u8>>> {
+        let _ = message;
+        None
+    }
     /// The interface is known to be gone (unplugged, taken down), see
     /// [`Transport::lost`].
     fn lost(&mut self) -> bool {
         false
+    }
+}
+
+/// The OBD protocols of cars before CAN, as an ELM327 counts them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BeforeCan {
+    /// 1: SAE J1850 PWM (Ford).
+    J1850Pwm,
+    /// 2: SAE J1850 VPW (GM, Chrysler).
+    J1850Vpw,
+    /// 3: ISO 9141-2.
+    Iso9141,
+    /// 4: ISO 14230-4 after the 5-baud wake-up.
+    KwpSlow,
+    /// 5: ISO 14230-4 after the fast wake-up.
+    KwpFast,
+}
+
+impl BeforeCan {
+    fn from_digit(digit: u8) -> Option<Self> {
+        Some(match digit {
+            b'1' => Self::J1850Pwm,
+            b'2' => Self::J1850Vpw,
+            b'3' => Self::Iso9141,
+            b'4' => Self::KwpSlow,
+            b'5' => Self::KwpFast,
+            _ => return None,
+        })
+    }
+
+    fn digit(self) -> char {
+        match self {
+            Self::J1850Pwm => '1',
+            Self::J1850Vpw => '2',
+            Self::Iso9141 => '3',
+            Self::KwpSlow => '4',
+            Self::KwpFast => '5',
+        }
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            Self::J1850Pwm => "SAE J1850 PWM",
+            Self::J1850Vpw => "SAE J1850 VPW",
+            Self::Iso9141 => "ISO 9141-2",
+            Self::KwpSlow => "ISO 14230-4 (KWP 5BAUD)",
+            Self::KwpFast => "ISO 14230-4 (KWP FAST)",
+        }
+    }
+
+    /// Priority, target and source of an OBD request to all units (the
+    /// defaults of an ELM327).
+    fn header(self) -> u32 {
+        match self {
+            Self::J1850Pwm => 0x616AF1,
+            Self::J1850Vpw | Self::Iso9141 => 0x686AF1,
+            Self::KwpSlow | Self::KwpFast => 0xC033F1,
+        }
+    }
+
+    pub(crate) fn is_kwp(self) -> bool {
+        matches!(self, Self::KwpSlow | Self::KwpFast)
     }
 }
 
@@ -78,6 +167,21 @@ impl CanLink for SharedCanLink {
     fn fd(&self) -> bool {
         self.lock().fd()
     }
+    fn has_other_buses(&self) -> bool {
+        self.lock().has_other_buses()
+    }
+    fn switch_bus(&mut self, bus: StnBus) -> Result<(), String> {
+        self.lock().switch_bus(bus)
+    }
+    fn reaches_before_can(&self) -> bool {
+        self.lock().reaches_before_can()
+    }
+    fn open_before_can(&mut self, protocol: Option<BeforeCan>) -> bool {
+        self.lock().open_before_can(protocol)
+    }
+    fn exchange_before_can(&mut self, message: &[u8]) -> Option<Vec<Vec<u8>>> {
+        self.lock().exchange_before_can(message)
+    }
     fn lost(&mut self) -> bool {
         self.lock().lost()
     }
@@ -97,6 +201,8 @@ const PENDING_LIMIT_MS: u64 = 30000;
 /// flow control "overflow": no unit has a reason to announce that much, and
 /// a wrong length must not fill the memory.
 const LONGEST_ANSWER: usize = 0x10000;
+/// The longest request: the length of classic ISO-TP.
+const LONGEST_REQUEST: usize = 0xFFF;
 /// Flow control: "overflow, abort" instead of "send everything".
 const FLOW_OVERFLOW: u8 = 0x32;
 
@@ -120,6 +226,10 @@ pub struct CanElm {
     /// ATFCSH.
     flow_header: Option<u32>,
     monitoring: bool,
+    /// ATSP1 to 5 on an interface that reaches them; opened with the first
+    /// request, as an ELM327 does it.
+    before_can: Option<BeforeCan>,
+    awake: bool,
 }
 
 #[derive(Default)]
@@ -227,6 +337,8 @@ impl CanElm {
             priority: 0x18,
             flow_header: None,
             monitoring: false,
+            before_can: None,
+            awake: false,
         }
     }
 
@@ -241,6 +353,53 @@ impl CanElm {
         self.priority = 0x18;
         self.flow_header = None;
         self.monitoring = false;
+        self.back_to_can();
+    }
+
+    fn back_to_can(&mut self) {
+        self.awake = false;
+        if self.before_can.take().is_some() {
+            self.link.open_before_can(None);
+        }
+    }
+
+    /// A request on the K-line or J1850, the answers as an ELM327 prints
+    /// them: header and checksum only with ATH1.
+    fn request_before_can(&mut self, protocol: BeforeCan, bytes: &[u8]) -> Vec<String> {
+        if bytes.is_empty() || bytes.len() > 7 {
+            return vec!["?".into()];
+        }
+        if !self.awake {
+            self.awake = self.link.open_before_can(Some(protocol));
+            if !self.awake {
+                return vec!["BUS INIT: ...ERROR".into()];
+            }
+        }
+        let mut message = self.front.header.to_be_bytes()[1..].to_vec();
+        if protocol.is_kwp() {
+            // The format byte carries the length in its lower six bits.
+            message[0] = (message[0] & 0xC0) | bytes.len() as u8;
+        }
+        message.extend_from_slice(bytes);
+        let Some(answers) = self.link.exchange_before_can(&message) else {
+            self.awake = false; // the next request wakes the unit again
+            return vec!["BUS ERROR".into()];
+        };
+        let lines: Vec<String> = answers
+            .iter()
+            .filter(|a| a.len() > 4)
+            .map(|a| {
+                if self.front.headers {
+                    self.hex(a)
+                } else {
+                    self.hex(&a[3..a.len() - 1])
+                }
+            })
+            .collect();
+        if lines.is_empty() {
+            return vec!["NO DATA".into()];
+        }
+        lines
     }
 
     fn end(&self) -> &'static str {
@@ -298,11 +457,28 @@ impl CanElm {
             if digit == b'7' || digit == b'9' {
                 self.extended = true;
             }
-            if (b'1'..=b'5').contains(&digit) {
-                return question(); // no K-line or J1850 on a CAN interface
+            if let Some(protocol) = BeforeCan::from_digit(digit) {
+                if !self.link.reaches_before_can() {
+                    return question(); // no K-line or J1850 on a CAN interface
+                }
+                self.back_to_can();
+                self.before_can = Some(protocol);
+                self.front.header = protocol.header();
+                self.front.filter = None;
+                return ok();
             }
+            self.back_to_can();
             self.front.header = if self.extended { 0xDB33F1 } else { 0x7DF };
             return ok();
+        }
+        if let Some(protocol) = self.before_can
+            && (c == "DP" || c == "DPN")
+        {
+            return vec![if c == "DPN" {
+                protocol.digit().to_string()
+            } else {
+                protocol.name().to_string()
+            }];
         }
         if c == "DP" || c == "DPN" {
             let slow = self.bitrate == 250000;
@@ -430,14 +606,24 @@ impl CanElm {
     }
 
     fn request(&mut self, bytes: &[u8]) -> Vec<String> {
-        if bytes.is_empty() || bytes.len() > 7 {
-            return vec!["?".into()];
+        if let Some(protocol) = self.before_can {
+            return self.request_before_can(protocol, bytes);
         }
         let functional = if self.extended {
             (self.front.header & 0xFFFF00) == 0xDB3300
         } else {
             self.front.header == 0x7DF
         };
+        if bytes.is_empty() || bytes.len() > if functional { 7 } else { LONGEST_REQUEST } {
+            return vec!["?".into()];
+        }
+        if bytes.len() > 7 {
+            self.drain();
+            if let Err(line) = self.send_long(bytes) {
+                return vec![line.into()];
+            }
+            return self.collect(functional);
+        }
         let mut data = vec![bytes.len() as u8];
         data.extend_from_slice(bytes);
         data.resize(8, 0x00);
@@ -450,7 +636,79 @@ impl CanElm {
         if !self.link.send(&out) {
             return vec!["CAN ERROR".into()];
         }
+        self.collect(functional)
+    }
 
+    /// A request in several frames (ISO 15765-2): the first one, then the
+    /// others the way the flow control of the unit asks for them.
+    fn send_long(&mut self, bytes: &[u8]) -> Result<(), &'static str> {
+        let (id, extended) = (self.request_id(), self.extended);
+        let frame = |mut data: Vec<u8>| {
+            data.resize(8, 0x00);
+            CanFrame { id, extended, data }
+        };
+        let mut first = first_frame_pci(bytes.len());
+        let (head, rest) = bytes.split_at(8 - first.len());
+        first.extend_from_slice(head);
+        if !self.link.send(&frame(first)) {
+            return Err("CAN ERROR");
+        }
+        let mut chunks = rest.chunks(7).peekable();
+        // The number of a frame only has four bits, so it may wrap here.
+        let mut number = 0u8;
+        while chunks.peek().is_some() {
+            let (block, pause_ms) = self.flow_control()?;
+            let mut sent = 0u8;
+            for chunk in chunks.by_ref() {
+                number = (number + 1) & 0x0F;
+                let mut data = vec![0x20 | number];
+                data.extend_from_slice(chunk);
+                if !self.link.send(&frame(data)) {
+                    return Err("CAN ERROR");
+                }
+                sent = sent.wrapping_add(1);
+                if block != 0 && sent == block {
+                    break;
+                }
+                if pause_ms > 0 {
+                    sleep_ms(pause_ms);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Waits for "continue to send": how many frames until the next one (0:
+    /// all of them) and the pause between two.
+    fn flow_control(&mut self) -> Result<(u8, u64), &'static str> {
+        let asked = now_ms();
+        let mut deadline = asked + FIRST_ANSWER_MS;
+        while now_ms() < deadline {
+            let Some(f) = self.link.receive(deadline.saturating_sub(now_ms())) else {
+                break;
+            };
+            if !self.accepts(&f, false) || f.data[0] >> 4 != 3 || f.data.len() < 3 {
+                continue;
+            }
+            match f.data[0] & 0x0F {
+                0 => {
+                    let pause = match f.data[2] {
+                        ms @ 0..=0x7F => u64::from(ms),
+                        0xF1..=0xF9 => 1, // 100 to 900 microseconds
+                        _ => 0x7F,        // reserved: the longest
+                    };
+                    return Ok((f.data[1], pause));
+                }
+                // Wait, but not for ever.
+                1 => deadline = (now_ms() + FIRST_ANSWER_MS).min(asked + PENDING_MS),
+                _ => return Err("BUFFER FULL"),
+            }
+        }
+        Err("NO DATA")
+    }
+
+    /// The answers to the request that just went out.
+    fn collect(&mut self, functional: bool) -> Vec<String> {
         let mut order: Vec<u32> = Vec::new();
         let mut answers: HashMap<u32, Answer> = HashMap::new();
         let sent = now_ms();
@@ -596,7 +854,7 @@ impl CanElm {
     }
 
     fn raw(&mut self, bytes: &[u8]) -> Vec<String> {
-        if bytes.is_empty() || bytes.len() > 8 {
+        if bytes.is_empty() || bytes.len() > 8 || self.before_can.is_some() {
             return vec!["?".into()];
         }
         let out = CanFrame {
@@ -703,8 +961,24 @@ impl Transport for CanElm {
         self.link.lost()
     }
 
+    fn long_requests(&self) -> bool {
+        self.before_can.is_none()
+    }
+
+    fn has_other_can_buses(&self) -> bool {
+        self.before_can.is_none() && self.link.has_other_buses()
+    }
+
+    fn switch_can_bus(&mut self, bus: StnBus) -> Result<(), String> {
+        self.link.switch_bus(bus)
+    }
+
     fn iso_tp_batch(&mut self) -> Option<&mut dyn IsoTpBatch> {
-        if self.monitoring { None } else { Some(self) }
+        if self.monitoring || self.before_can.is_some() {
+            None
+        } else {
+            Some(self)
+        }
     }
 }
 

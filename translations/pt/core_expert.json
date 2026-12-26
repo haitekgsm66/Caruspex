@@ -1,0 +1,22 @@
+{
+ "c-expert-1": "Não enviado: flash, acesso à memória e serviços desconhecidos também estão bloqueados no modo especialista.",
+ "c-expert-2": "Não enviado: mais de 7 bytes só passam por uma interface J2534 ou CAN, DoIP ou um OBDLink, não por um ELM327.",
+ "c-expert-3": "Não enviado: digite bytes hexadecimais inteiros, por exemplo 22 F1 90.",
+ "c-expert-4": "Não enviado: este módulo não tem endereço próprio, o pedido iria para todos.",
+ "c-expert-5": "Resposta positiva",
+ "c-expert-6": "O módulo ainda está trabalhando e a resposta final não chegou a tempo. O pedido não foi repetido, leia o resultado de volta.",
+ "c-expert-7": "Este dispositivo J2534 não consegue mudar para ",
+ "c-expert-8": "Este módulo fala KWP2000 sobre CAN. Ainda não testado num carro.",
+ "c-expert-9": "mudar a sessão de diagnóstico",
+ "c-expert-10": "apagar a memória de falhas",
+ "c-expert-11": "acionar um atuador",
+ "c-expert-12": "ler",
+ "c-expert-13": "reiniciar o módulo",
+ "c-expert-14": "rotina",
+ "c-expert-15": "acesso de segurança",
+ "c-expert-16": "ligar ou desligar o registo de falhas",
+ "c-expert-17": "comutar a comunicação do módulo",
+ "c-expert-18": "manter a ligação",
+ "c-expert-19": "escrever dados (identificador)",
+ "c-expert-20": "escrever dados (local)"
+}

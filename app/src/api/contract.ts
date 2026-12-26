@@ -54,6 +54,7 @@ import type {
   ProblemReports,
   SharedRecording,
   StatusRow,
+  ExpertCheck,
   UdsEcuRow,
   UpdateInfo,
   UpdateOutcome,
@@ -260,6 +261,11 @@ export interface Commands {
   // Asks one unit the last scan left out (uds_scan_started, leftOut).
   ask_left_out_unit: Cmd<{ request: number }, void>;
   clear_uds_ecu: Cmd<{ request: number; response: number; extended29: boolean; name: string }, void>;
+  // Expert mode (worker/expert.rs). The check sends nothing; a request that
+  // changes the unit is refused without confirmed.
+  expert_check: Cmd<{ hex: string }, ExpertCheck>;
+  expert_send: Cmd<{ request: number; response: number; extended29: boolean; hex: string; confirmed: boolean }, void>;
+  expert_end: Cmd<None, void>;
 
   // --- K-line (KWP1281 / KWP2000 over a KKL cable) ------------------------------
   open_kkl: Cmd<{ device: string; ecuAddress: number }, void>;
@@ -452,6 +458,9 @@ export interface Events {
   // notAsked: units the adapter could not ask, for `reason`; only when others answered.
   uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string };
   uds_clear_result: { name: string; ok: boolean; message: string };
+  // answer: hex bytes, empty when nothing came or nothing was sent.
+  expert_reply: { request: number; response: number; answer: string; ok: boolean; message: string };
+  expert_session: { active: boolean };
   // BMW on the K-line: index counts every address and protocol of the
   // plan; error says why the scan could not run at all.
   bmw_scan_started: { total: number };

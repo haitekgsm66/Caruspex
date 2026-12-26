@@ -15,8 +15,8 @@ use std::time::{Duration, Instant};
 use libloading::Library;
 
 use crate::api::constants::{
-    ERR_DEVICE_NOT_CONNECTED, ERR_NOT_SUPPORTED, MESSAGE_ROOM, NO_ERROR, PROTOCOL_CAN,
-    PROTOCOL_FD_CAN,
+    ERR_DEVICE_NOT_CONNECTED, ERR_NOT_SUPPORTED, J1962_PINS, MESSAGE_ROOM, NO_ERROR, PROTOCOL_CAN,
+    PROTOCOL_CAN_PS, PROTOCOL_FD_CAN, PROTOCOL_J1850PWM, PROTOCOL_J1850VPW, PROTOCOL_SW_CAN_PS,
 };
 use crate::api::{Ioctl, IoctlOut, Message, PassThru};
 use crate::dll::{LastErrorFn, LoadError, open_library, read_last_error, symbol};
@@ -265,15 +265,25 @@ impl PassThru for Dll05 {
     }
 
     fn connect(&mut self, device: u32, protocol: u32, flags: u32, baud: u32) -> Result<u32, i32> {
-        // The pins of the OBD socket: CAN on 6 and 14, the K-line on 7.
+        // The pins of the OBD socket: CAN on 6 and 14, the K-line on 7,
+        // J1850 PWM on 2 and 10, VPW on 2. The protocols with a choice of
+        // pins are 04.04 only: here the pins are named when connecting.
         let mut pins = match protocol {
             PROTOCOL_CAN | PROTOCOL_FD_CAN => vec![6u32, 14],
+            PROTOCOL_CAN_PS => vec![3, 11],
+            PROTOCOL_J1850PWM => vec![2, 10],
+            PROTOCOL_J1850VPW => vec![2],
+            PROTOCOL_SW_CAN_PS => return Err(ERR_NOT_SUPPORTED),
             _ => vec![7],
         };
         let resources = Resources {
             connector: J1962_CONNECTOR,
             count: pins.len() as u32,
             pins: pins.as_mut_ptr(),
+        };
+        let protocol = match protocol {
+            PROTOCOL_CAN_PS => PROTOCOL_CAN,
+            other => other,
         };
         let mut channel = 0u32;
         // SAFETY: `pins` outlives the call; the id is written to `channel`.
@@ -342,6 +352,10 @@ impl PassThru for Dll05 {
         let id = request.id();
         let null = std::ptr::null_mut::<c_void>();
         match request {
+            // The pins were named when connecting.
+            Ioctl::SetConfig(pairs) if matches!(pairs[..], [(J1962_PINS, _)]) => {
+                Ok(IoctlOut::Nothing)
+            }
             Ioctl::SetConfig(pairs) => {
                 let mut configs: Vec<Config> = pairs
                     .iter()
@@ -417,6 +431,15 @@ impl PassThru for Dll05 {
                     (&raw mut output.msg).cast(),
                 );
                 answer(status, IoctlOut::Message(output.to_message()))
+            }
+            Ioctl::AddFunctionalAddress(addresses) => {
+                let mut bytes = addresses.clone();
+                let mut input = Bytes {
+                    count: bytes.len() as u32,
+                    bytes: bytes.as_mut_ptr(),
+                };
+                let status = self.call_ioctl(target, id, (&raw mut input).cast(), null);
+                answer(status, IoctlOut::Nothing)
             }
             Ioctl::ClearTxBuffer | Ioctl::ClearRxBuffer => {
                 answer(self.call_ioctl(target, id, null, null), IoctlOut::Nothing)

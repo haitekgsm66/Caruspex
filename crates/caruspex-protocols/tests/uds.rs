@@ -1231,3 +1231,129 @@ fn the_mask_of_a_saab_fault_list_goes_off_without_a_receive_filter() {
             .any(|pair| pair == ["ATCRA7E8", "ATAR"])
     );
 }
+
+// ---------------------------------------------------------------------------
+// KWP2000 over ISO-TP
+// ---------------------------------------------------------------------------
+
+/// A unit of about 2004 that speaks KWP2000 on CAN: it knows neither 19 nor
+/// 22, its fault list comes over 18 and its identity over 1A.
+fn kwp_unit(script: &Script) {
+    let mut s = script.lock().unwrap();
+    s.set("3E00", reply(&["7F 3E 12"], &["7E8 03 7F 3E 12"]));
+    for did in 0xF180..=0xF1A0 {
+        let command = format!("22{did:04X}");
+        s.set(&command, reply(&["7F 22 11"], &["7E8 03 7F 22 11"]));
+    }
+    s.set("1902FF", reply(&["7F 19 11"], &["7E8 03 7F 19 11"]));
+    s.set("14FFFFFF", reply(&["7F 14 12"], &["7E8 03 7F 14 12"]));
+    s.set("14FF00", reply(&["54 FF 00"], &["7E8 03 54 FF 00"]));
+    // Two codes: 2002 stored with the lamp on, 9001 stored, not there now.
+    s.set(
+        "1802FF00",
+        reply(
+            &["008", "0: 58 02 20 02 E0 90", "1: 01 20"],
+            &["7E8 10 08 58 02 20 02 E0 90", "7E8 21 01 20"],
+        ),
+    );
+    s.set(
+        "1A87",
+        reply(
+            &[
+                "016",
+                "0: 5A 87 01 04 10 02",
+                "1: 00 05 08 04 1C 00 30",
+                "2: 33 32 35 34 35 35 34",
+                "3: 33 32",
+            ],
+            &[
+                "7E8 10 16 5A 87 01 04 10 02",
+                "7E8 21 00 05 08 04 1C 00 30",
+                "7E8 22 33 32 35 34 35 35 34",
+                "7E8 23 33 32",
+            ],
+        ),
+    );
+}
+
+#[test]
+fn a_unit_that_speaks_kwp2000_on_can_is_read_and_cleared() {
+    let _lang = language(Language::English);
+    let (mut elm, script) = script_rig("6");
+    kwp_unit(&script);
+    let list = [ecu(0x7E0, 0x7E8, "Engine")];
+    let found = scan(&mut elm, &list);
+    let unit = find_ecu(&found, 0x7E0);
+    assert!(unit.present && unit.dtcs_read);
+    assert!(unit.note.contains("KWP2000"), "{}", unit.note);
+    assert_eq!(unit.info.part_number, "0325455432");
+    assert_eq!(unit.info.hardware_version, "05.08");
+    assert_eq!(unit.info.software_version, "04.1C.00");
+    let codes: Vec<&str> = unit.dtcs.iter().map(|d| d.code.as_str()).collect();
+    assert_eq!(codes, ["P2002", "B1001"]);
+    assert!(unit.dtcs[0].confirmed && unit.dtcs[0].warning_lamp);
+    assert!(unit.dtcs[0].test_failed);
+    assert!(!unit.dtcs[1].test_failed && !unit.dtcs[1].warning_lamp);
+
+    let mut uds = Uds::new(&mut elm);
+    uds.select(&list[0]).unwrap();
+    uds.clear_dtcs().expect("over 14 FF 00");
+    drop(uds);
+    assert_eq!(count(&script, "14FF00"), 1);
+}
+
+/// A UDS unit that only refuses the list for the moment is not asked with
+/// the older services.
+#[test]
+fn only_a_unit_without_service_19_is_asked_with_18() {
+    let (mut elm, script) = script_rig("6");
+    kwp_unit(&script);
+    script
+        .lock()
+        .unwrap()
+        .set("1902FF", reply(&["7F 19 22"], &["7E8 03 7F 19 22"]));
+    let found = scan(&mut elm, &[ecu(0x7E0, 0x7E8, "Engine")]);
+    assert!(!find_ecu(&found, 0x7E0).dtcs_read);
+    assert!(!sent(&script).iter().any(|c| c.starts_with("18")));
+}
+
+// ---------------------------------------------------------------------------
+// The expert mode
+// ---------------------------------------------------------------------------
+
+#[test]
+fn a_request_of_the_expert_mode_goes_out_exactly_once() {
+    let _lang = language(Language::English);
+    let (mut elm, script) = script_rig("6");
+    {
+        let mut s = script.lock().unwrap();
+        s.set("2701", reply(&["67 01 12 34"], &["7E8 04 67 01 12 34"]));
+        s.set("2EF19001", reply(&["7F 2E 33"], &["7E8 03 7F 2E 33"]));
+        s.set("31010203", reply(&["7F 31 78"], &["7E8 03 7F 31 78"]));
+    }
+    clear_sent(&script);
+    let mut uds = Uds::new(&mut elm);
+    uds.select(&ecu(0x7E0, 0x7E8, "Engine")).unwrap();
+    assert_eq!(
+        uds.expert_request(&[0x27, 0x01]).unwrap(),
+        [0x67, 1, 0x12, 0x34]
+    );
+    let refused = uds.expert_request(&[0x2E, 0xF1, 0x90, 1]).unwrap();
+    assert_eq!(refused, [0x7F, 0x2E, 0x33]);
+    // Still working and nothing after it, and no answer at all: not again.
+    let pending = uds.expert_request(&[0x31, 1, 2, 3]).unwrap();
+    assert_eq!(pending, [0x7F, 0x31, 0x78]);
+    assert!(uds.expert_request(&[0x2F, 0x12, 0x34, 3]).is_err());
+    // Blocked services and what an ELM327 cannot carry never leave.
+    assert!(uds.expert_request(&[0x34, 0, 0x44, 0]).is_err());
+    assert!(uds.expert_request(&[0x10, 0x02]).is_err());
+    let long = uds.expert_request(&[0x2E, 0xF1, 0x90, 1, 2, 3, 4, 5]);
+    assert!(long.unwrap_err().contains("7 bytes"));
+    drop(uds);
+    for once in ["2701", "2EF19001", "31010203", "2F123403"] {
+        assert_eq!(count(&script, once), 1, "{once}");
+    }
+    let all = sent(&script);
+    assert!(!all.iter().any(|c| c.starts_with("34") || c == "1002"));
+    assert!(!all.iter().any(|c| c.starts_with("2EF1900102")), "{all:?}");
+}

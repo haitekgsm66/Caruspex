@@ -997,7 +997,7 @@ impl EnetElm {
     /// framed by "the adapter" as an ELM327 with CAN auto formatting would.
     fn obd(&mut self, bytes: &[u8]) -> Vec<String> {
         let no_data = || vec!["NO DATA".to_string()];
-        if bytes.is_empty() || bytes.len() > 7 {
+        if bytes.is_empty() || bytes.len() > 0xFFF {
             return vec!["?".into()];
         }
         let functional = self.front.header == 0x7DF;
@@ -1253,6 +1253,11 @@ impl Transport for EnetElm {
 
     fn lost_reason(&self) -> Option<String> {
         self.link.lost_reason()
+    }
+
+    /// Whole messages go to the gateway, no frames.
+    fn long_requests(&self) -> bool {
+        true
     }
 
     /// The gateway takes requests to every unit; OBD only goes to the DME

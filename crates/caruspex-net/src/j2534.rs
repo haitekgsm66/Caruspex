@@ -18,19 +18,20 @@ use caruspex_i18n::l;
 use caruspex_j2534::constants::{
     CAN_29BIT_ID, CAN_ID_BOTH, DATA_BITS, DATA_BITS_8, DATA_RATE, ERR_BRIDGE, ERR_BRIDGE_TIMEOUT,
     ERR_DEVICE_NOT_CONNECTED, EVEN_PARITY, FIVE_BAUD_INVERTED_KEY_BYTE, FIVE_BAUD_MOD,
-    ISO9141_K_LINE_ONLY, ISO9141_NO_CHECKSUM, LOOPBACK, NO_PARITY, P3_MIN, PARITY, PASS_FILTER,
-    PROTOCOL_CAN, PROTOCOL_FD_CAN, PROTOCOL_ISO9141, PROTOCOL_ISO14230, START_OF_MESSAGE,
-    TX_MSG_TYPE,
+    ISO9141_K_LINE_ONLY, ISO9141_NO_CHECKSUM, J1962_PINS, LOOPBACK, NO_PARITY, NODE_ADDRESS,
+    P3_MIN, PARITY, PASS_FILTER, PIN_1, PINS_3_11, PROTOCOL_CAN, PROTOCOL_CAN_PS, PROTOCOL_FD_CAN,
+    PROTOCOL_ISO9141, PROTOCOL_ISO14230, PROTOCOL_J1850PWM, PROTOCOL_J1850VPW, PROTOCOL_SW_CAN_PS,
+    START_OF_MESSAGE, TX_MSG_TYPE,
 };
 use caruspex_j2534::{Bridge, Ioctl, IoctlOut, LoadError, Message, PassThru, load_driver};
 use caruspex_link::timing::now_ms;
-use caruspex_link::{ByteStream, LineParity};
+use caruspex_link::{ByteStream, LineParity, StnBus};
 use winreg::RegKey;
 use winreg::enums::{
     HKEY_LOCAL_MACHINE, KEY_READ, KEY_WOW64_32KEY, KEY_WOW64_64KEY, REG_EXPAND_SZ, REG_SZ,
 };
 
-use crate::can_bus::{CanFrame, CanLink, J2534Device, KLineKind};
+use crate::can_bus::{BeforeCan, CanFrame, CanLink, J2534Device, KLineKind};
 
 // ---------------------------------------------------------------------------
 // The 32-bit bridge
@@ -194,6 +195,14 @@ impl Driver {
         }
     }
 
+    /// Closes the channel; the device stays open.
+    fn disconnect(&mut self) {
+        if self.channel != 0 {
+            self.api.disconnect(self.channel);
+            self.channel = 0;
+        }
+    }
+
     /// Lets every message through: mask and pattern zero.
     fn pass_all(&mut self, protocol: u32, size: usize) -> Result<(), String> {
         let open = Message::new(protocol, &vec![0; size]);
@@ -276,9 +285,7 @@ impl Driver {
 
 impl Drop for Driver {
     fn drop(&mut self) {
-        if self.channel != 0 {
-            self.api.disconnect(self.channel);
-        }
+        self.disconnect();
         if self.opened {
             self.api.close(self.device);
         }
@@ -291,8 +298,59 @@ impl Drop for Driver {
 
 struct J2534Link {
     driver: Driver,
-    /// PROTOCOL_CAN, or PROTOCOL_FD_CAN with CAN FD.
+    /// PROTOCOL_CAN, PROTOCOL_FD_CAN with CAN FD, or the CAN of other pins.
     protocol: u32,
+    /// The CAN the link was opened with: protocol and bit rate.
+    home: (u32, u32),
+    /// The protocol of a car before CAN instead, while it is open.
+    before_can: Option<BeforeCan>,
+    /// The last word on the K-line; it falls asleep after five seconds.
+    last_used: Instant,
+}
+
+/// A unit on the K-line ends the session five seconds (P3 max) after the
+/// last request; it is woken up again a little earlier than that.
+const KLINE_SLEEPS: Duration = Duration::from_millis(4500);
+/// The first answer (an ELM327 waits 200 ms by default, slow units need
+/// more), the next one of another unit, and after "still working".
+const BEFORE_CAN_FIRST_MS: u64 = 500;
+const BEFORE_CAN_MORE_MS: u64 = 120;
+const BEFORE_CAN_PENDING_MS: u64 = 5000;
+/// Bus idle time before a wake-up (W5 of ISO 14230-2).
+const KLINE_IDLE_MS: u64 = 300;
+const TESTER: u8 = 0xF1;
+
+/// The checksum of SAE J1850: CRC-8 with 1D, FF at the start, inverted.
+fn j1850_crc(bytes: &[u8]) -> u8 {
+    !bytes.iter().fold(0xFFu8, |mut crc, b| {
+        crc ^= b;
+        for _ in 0..8 {
+            crc = if crc & 0x80 != 0 {
+                (crc << 1) ^ 0x1D
+            } else {
+                crc << 1
+            };
+        }
+        crc
+    })
+}
+
+fn sum(bytes: &[u8]) -> u8 {
+    bytes.iter().fold(0u8, |sum, &b| sum.wrapping_add(b))
+}
+
+fn connect_can(driver: &mut Driver, protocol: u32, bitrate: u32) -> Result<(), String> {
+    driver.connect(protocol, CAN_ID_BOTH, bitrate)?;
+    let pins = match protocol {
+        PROTOCOL_CAN_PS => PINS_3_11,
+        PROTOCOL_SW_CAN_PS => PIN_1,
+        _ => return driver.pass_all(protocol, 4),
+    };
+    // Without the pins the device listens to nothing.
+    if !driver.set_config(J1962_PINS, pins) {
+        return Err(driver.last());
+    }
+    driver.pass_all(protocol, 4)
 }
 
 pub(crate) fn open(library: &str, bitrate: u32, fd: bool) -> Result<Box<dyn CanLink>, String> {
@@ -313,11 +371,105 @@ pub(crate) fn open(library: &str, bitrate: u32, fd: bool) -> Result<Box<dyn CanL
         return Err(format!("{what}{reason}"));
     }
     driver.pass_all(protocol, 4)?;
-    Ok(Box::new(J2534Link { driver, protocol }))
+    Ok(Box::new(J2534Link {
+        driver,
+        protocol,
+        home: (protocol, bitrate),
+        before_can: None,
+        last_used: Instant::now(),
+    }))
+}
+
+impl J2534Link {
+    fn go_home(&mut self) -> Result<(), String> {
+        self.driver.disconnect();
+        self.before_can = None;
+        self.protocol = self.home.0;
+        connect_can(&mut self.driver, self.home.0, self.home.1)
+    }
+
+    /// Opens the channel of a protocol before CAN and wakes the units up.
+    fn wake(&mut self, protocol: BeforeCan) -> bool {
+        let d = &mut self.driver;
+        d.disconnect();
+        let (id, baud) = match protocol {
+            BeforeCan::J1850Vpw => (PROTOCOL_J1850VPW, 10400),
+            BeforeCan::J1850Pwm => (PROTOCOL_J1850PWM, 41600),
+            BeforeCan::Iso9141 => (PROTOCOL_ISO9141, 10400),
+            BeforeCan::KwpSlow | BeforeCan::KwpFast => (PROTOCOL_ISO14230, 10400),
+        };
+        let kline = matches!(id, PROTOCOL_ISO9141 | PROTOCOL_ISO14230);
+        // The checksum is made here on the K-line: devices differ in whether
+        // they hand it over.
+        let flags = if kline { ISO9141_NO_CHECKSUM } else { 0 };
+        if d.connect(id, flags, baud).is_err() || d.pass_all(id, 1).is_err() {
+            return false;
+        }
+        self.protocol = id;
+        d.set_config(LOOPBACK, 0);
+        self.last_used = Instant::now();
+        match protocol {
+            BeforeCan::J1850Vpw => true,
+            BeforeCan::J1850Pwm => {
+                // The device answers for the tester's address and takes what
+                // is sent to the function 6B, where OBD answers go.
+                d.set_config(NODE_ADDRESS, u32::from(TESTER));
+                d.ioctl(&Ioctl::AddFunctionalAddress(vec![0x6B])).is_some()
+            }
+            BeforeCan::Iso9141 | BeforeCan::KwpSlow => {
+                d.set_config(DATA_BITS, DATA_BITS_8);
+                std::thread::sleep(Duration::from_millis(KLINE_IDLE_MS));
+                // 33 wakes every OBD unit. The key bytes tell which of the
+                // two protocols it speaks: 08 08 and 94 94 are ISO 9141-2.
+                let keys = match d.ioctl(&Ioctl::FiveBaudInit(vec![0x33], 8)) {
+                    Some(IoctlOut::Bytes(keys)) if keys.len() >= 2 => keys,
+                    _ => return false,
+                };
+                let old = matches!(keys[..2], [0x08, 0x08] | [0x94, 0x94]);
+                old == (protocol == BeforeCan::Iso9141)
+            }
+            BeforeCan::KwpFast => {
+                d.set_config(DATA_BITS, DATA_BITS_8);
+                std::thread::sleep(Duration::from_millis(KLINE_IDLE_MS));
+                let mut start = vec![0xC1, 0x33, TESTER, 0x81];
+                start.push(sum(&start));
+                match d.ioctl(&Ioctl::FastInit(Message::new(id, &start))) {
+                    Some(IoctlOut::Message(m)) => m.data.get(3) == Some(&0xC1),
+                    _ => false,
+                }
+            }
+        }
+    }
+
+    /// Header, data and checksum of a received message; `None` for one that
+    /// is damaged or belongs to somebody else.
+    fn whole(&self, m: &Message) -> Option<Vec<u8>> {
+        let mut data = m.data.clone();
+        if matches!(self.protocol, PROTOCOL_ISO9141 | PROTOCOL_ISO14230) {
+            let (last, body) = data.split_last()?;
+            return (sum(body) == *last).then_some(data);
+        }
+        // Behind extra_data_index follow in-frame response bytes. Whether
+        // the CRC comes along depends on the driver.
+        let extra = m.extra_data_index as usize;
+        if extra > 0 && extra < data.len() {
+            data.truncate(extra);
+        }
+        let with_crc = data
+            .split_last()
+            .is_some_and(|(last, body)| body.len() > 3 && j1850_crc(body) == *last);
+        if !with_crc {
+            data.push(j1850_crc(&data));
+        }
+        Some(data)
+    }
 }
 
 impl CanLink for J2534Link {
     fn send(&mut self, frame: &CanFrame) -> bool {
+        if self.before_can.is_some() {
+            return false; // no CAN channel is open
+        }
         let mut bytes = frame.id.to_be_bytes().to_vec();
         bytes.extend_from_slice(&frame.data);
         let mut m = Message::new(self.protocol, &bytes);
@@ -331,7 +483,7 @@ impl CanLink for J2534Link {
             if m.rx_status & TX_MSG_TYPE != 0 {
                 continue; // our own frame, looped back
             }
-            if m.data.len() < 4 {
+            if m.data.len() < 4 || self.before_can.is_some() {
                 continue;
             }
             let end = m.data.len().min(if self.fd() { 4 + 64 } else { 12 });
@@ -357,6 +509,88 @@ impl CanLink for J2534Link {
 
     fn fd(&self) -> bool {
         self.protocol == PROTOCOL_FD_CAN
+    }
+
+    fn has_other_buses(&self) -> bool {
+        !self.fd()
+    }
+
+    fn switch_bus(&mut self, bus: StnBus) -> Result<(), String> {
+        let (protocol, bitrate) = match bus {
+            StnBus::HighSpeed => return self.go_home(),
+            StnBus::MediumSpeed => (PROTOCOL_CAN_PS, 125_000),
+            StnBus::SingleWire => (PROTOCOL_SW_CAN_PS, 33_333),
+        };
+        self.driver.disconnect();
+        self.protocol = protocol;
+        connect_can(&mut self.driver, protocol, bitrate).map_err(|reason| {
+            // Back where OBD works, whatever the device said.
+            let home = self.go_home();
+            format!(
+                "{}{}: {}",
+                l(
+                    "Dieses J2534-Gerät kann nicht umschalten auf ",
+                    "This J2534 device cannot switch to "
+                ),
+                bus.name(),
+                home.err().unwrap_or(reason)
+            )
+        })
+    }
+
+    fn reaches_before_can(&self) -> bool {
+        !self.fd()
+    }
+
+    fn open_before_can(&mut self, protocol: Option<BeforeCan>) -> bool {
+        let Some(protocol) = protocol else {
+            return self.before_can.is_none() || self.go_home().is_ok();
+        };
+        self.before_can = Some(protocol);
+        self.wake(protocol)
+    }
+
+    fn exchange_before_can(&mut self, message: &[u8]) -> Option<Vec<Vec<u8>>> {
+        let protocol = self.before_can?;
+        let kline = matches!(self.protocol, PROTOCOL_ISO9141 | PROTOCOL_ISO14230);
+        if kline && self.last_used.elapsed() > KLINE_SLEEPS && !self.wake(protocol) {
+            return None;
+        }
+        self.driver.ioctl(&Ioctl::ClearRxBuffer);
+        let mut out = message.to_vec();
+        if kline {
+            out.push(sum(&out));
+        }
+        if !self.driver.write(&Message::new(self.protocol, &out)) {
+            return None;
+        }
+        let mut answers = Vec::new();
+        let mut deadline = now_ms() + BEFORE_CAN_FIRST_MS;
+        loop {
+            let left = deadline.saturating_sub(now_ms());
+            if left == 0 || self.driver.gone {
+                break;
+            }
+            let Some(m) = self.driver.read(left) else {
+                continue;
+            };
+            if m.rx_status & (TX_MSG_TYPE | START_OF_MESSAGE) != 0 {
+                continue;
+            }
+            let Some(answer) = self.whole(&m) else {
+                continue;
+            };
+            let pending = matches!(answer[..], [_, _, _, 0x7F, .., 0x78, _]);
+            deadline = now_ms()
+                + if pending {
+                    BEFORE_CAN_PENDING_MS
+                } else {
+                    BEFORE_CAN_MORE_MS
+                };
+            answers.push(answer);
+        }
+        self.last_used = Instant::now();
+        Some(answers)
     }
 
     fn lost(&mut self) -> bool {

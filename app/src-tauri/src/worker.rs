@@ -33,6 +33,7 @@ mod bmw;
 mod car_values;
 mod connect;
 mod convert;
+mod expert;
 mod faults;
 mod health;
 mod kkl;
@@ -165,6 +166,17 @@ pub enum Job {
         extended29: bool,
         name: String,
     },
+    /// One request typed in the expert mode for a unit of the last scan.
+    ExpertSend {
+        request: u32,
+        response: u32,
+        extended29: bool,
+        hex: String,
+        /// The user said yes to this very request.
+        confirmed: bool,
+    },
+    /// Ends the session the expert mode keeps open.
+    ExpertEnd,
     OpenKkl {
         device: String,
         ecu_address: i32,
@@ -397,6 +409,9 @@ pub struct Worker {
     /// The next try to get a lost Bluetooth or Wi-Fi connection back
     /// (worker/reconnect.rs).
     reconnect_timer: Timer,
+    /// Tester present for the session of the expert mode.
+    expert_timer: Timer,
+    expert: Option<expert::ExpertSession>,
     reconnect: Option<reconnect::Reconnect>,
     /// The pauses before the tries (shorter in tests).
     reconnect_pauses: Vec<u64>,
@@ -493,6 +508,8 @@ impl Worker {
             voltage_timer: Timer::default(),
             link_timer: Timer::default(),
             reconnect_timer: Timer::default(),
+            expert_timer: Timer::default(),
+            expert: None,
             reconnect: None,
             reconnect_pauses: reconnect::PAUSES_MS.to_vec(),
             trying: Arc::new(Mutex::new(false)),
@@ -667,6 +684,7 @@ impl Worker {
             &self.kkl_keep_alive_timer,
             &self.link_timer,
             &self.reconnect_timer,
+            &self.expert_timer,
         ]
         .iter()
         .filter(|t| t.active)
@@ -764,6 +782,10 @@ impl Worker {
         if self.link_timer.due(now) {
             self.link_tick();
             self.link_timer.rearm();
+        }
+        if self.expert_timer.due(now) {
+            self.expert_tick();
+            self.expert_timer.rearm();
         }
         if self.reconnect_timer.due(now) {
             self.reconnect_tick();
@@ -931,6 +953,14 @@ impl Worker {
                 extended29,
                 name,
             } => self.clear_uds_ecu(request, response, extended29, &name),
+            Job::ExpertSend {
+                request,
+                response,
+                extended29,
+                hex,
+                confirmed,
+            } => self.expert_send((request, response, extended29), &hex, confirmed),
+            Job::ExpertEnd => self.expert_end(),
             Job::OpenKkl {
                 device,
                 ecu_address,

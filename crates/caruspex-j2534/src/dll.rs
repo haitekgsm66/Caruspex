@@ -402,6 +402,16 @@ impl PassThru for Dll {
                 );
                 (status, IoctlOut::Message(output.to_message()))
             }
+            Ioctl::AddFunctionalAddress(addresses) => {
+                let mut bytes = addresses.clone();
+                let mut input = SByteArray {
+                    num_of_bytes: bytes.len() as u32,
+                    byte_ptr: bytes.as_mut_ptr(),
+                };
+                let status =
+                    self.call_ioctl(target, id, (&mut input as *mut SByteArray).cast(), null);
+                (status, IoctlOut::Nothing)
+            }
             Ioctl::ClearTxBuffer | Ioctl::ClearRxBuffer => {
                 (self.call_ioctl(target, id, null, null), IoctlOut::Nothing)
             }

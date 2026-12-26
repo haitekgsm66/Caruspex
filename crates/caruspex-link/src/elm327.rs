@@ -1174,6 +1174,16 @@ impl Elm327 {
         self.transport.as_deref_mut()?.iso_tp_batch()
     }
 
+    /// Whether a request of more than seven bytes can go out now. An STN
+    /// chip cuts it into frames itself once it is told to (`STCSEGT 1`,
+    /// OBDLink manual FRPM); that is off after a reset.
+    pub fn allow_long_requests(&mut self) -> bool {
+        if self.stn {
+            return answered_ok(&self.send("STCSEGT1", DEFAULT_SEND_TIMEOUT_MS));
+        }
+        self.transport.as_ref().is_some_and(|t| t.long_requests())
+    }
+
     /// Replaces the transport by whatever `wrap` builds around it, without
     /// reconnecting: this is how a recording is switched on and off in a
     /// running session. `wrap` receives the current transport and returns the

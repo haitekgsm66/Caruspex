@@ -278,6 +278,25 @@ impl Transport for RecordingTransport {
         lock(&self.shared.inner).as_mut().is_some_and(|t| t.lost())
     }
 
+    fn long_requests(&self) -> bool {
+        lock(&self.shared.inner)
+            .as_ref()
+            .is_some_and(|t| t.long_requests())
+    }
+
+    fn has_other_can_buses(&self) -> bool {
+        lock(&self.shared.inner)
+            .as_ref()
+            .is_some_and(|t| t.has_other_can_buses())
+    }
+
+    fn switch_can_bus(&mut self, bus: caruspex_link::StnBus) -> Result<(), String> {
+        match lock(&self.shared.inner).as_mut() {
+            Some(inner) => inner.switch_can_bus(bus),
+            None => Err(String::new()),
+        }
+    }
+
     fn reaches_units_without_obd(&self) -> bool {
         lock(&self.shared.inner)
             .as_ref()

@@ -38,6 +38,8 @@ const MAX_ROUNDS: usize = 25;
 const AT_TIMEOUT_MS: u64 = 2000;
 const SHORT_REQUEST_MS: u64 = 1000;
 const CLEAR_REQUEST_MS: u64 = 5000;
+/// A unit behind a CAN interface may say "still working" for half a minute.
+const EXPERT_WAIT_MS: u64 = 35000;
 
 /// The usual wait of [`Uds::request`].
 pub const DEFAULT_UDS_TIMEOUT_MS: u64 = 2000;
@@ -644,6 +646,38 @@ pub fn decode_uds_dtc(b1: u8, b2: u8, b3: u8, status: u8) -> UdsDtc {
     dtc
 }
 
+/// The answer to 18 02 FF 00 without the service byte: the number of faults,
+/// then three bytes each. False when it holds fewer than it announces.
+fn decode_kwp_dtcs(data: &[u8]) -> (Vec<UdsDtc>, bool) {
+    let Some((&count, records)) = data.split_first() else {
+        return (Vec::new(), false);
+    };
+    let count = usize::from(count);
+    let records = records.as_chunks::<3>().0;
+    let dtcs = records
+        .iter()
+        .take(count)
+        .filter(|r| r[0] != 0 || r[1] != 0)
+        .map(|&[b1, b2, status]| {
+            let code = decode_dtc(i32::from(b1), i32::from(b2));
+            // ISO 14230-3: bit 7 the lamp, bits 6 and 5 the state (01 stored
+            // but not there now, 10 not confirmed yet, 11 there and stored).
+            // Other bits than in UDS, so the status byte is not passed on.
+            let state = (status >> 5) & 0x03;
+            UdsDtc {
+                text: lookup_dtc(&code, "").text,
+                code,
+                test_failed: state == 3,
+                pending: state == 2,
+                confirmed: state & 1 != 0,
+                warning_lamp: status & 0x80 != 0,
+                ..UdsDtc::default()
+            }
+        })
+        .collect();
+    (dtcs, records.len() >= count)
+}
+
 /// BMW stores its own codes in the three bytes, shown as six hex digits the
 /// way ISTA does ("480A10"), without an SAE meaning or failure type.
 pub(crate) fn decode_bmw_dtc(b1: u8, b2: u8, b3: u8, status: u8) -> UdsDtc {
@@ -1105,10 +1139,144 @@ impl<'a> Uds<'a> {
         }
     }
 
-    /// 14 FF FF FF: clears all groups of the selected ECU.
+    /// The faults of a unit that speaks KWP2000 (ISO 14230-3) over ISO-TP,
+    /// the services of the K-line on CAN: Mercedes, Chrysler, Mitsubishi and
+    /// others until about 2010. Such a unit refuses 19 with "service not
+    /// supported"; `None` for every other answer. 18 02 FF 00 asks for all
+    /// stored faults, 18 00 FF 00 is the same list of units that do not know
+    /// the first form (KWP2000 requirements of DaimlerChrysler, release 2.2).
+    fn kwp_fault_list(&mut self) -> Option<Result<Vec<UdsDtc>, String>> {
+        if self.refused != Some(0x11) {
+            return None;
+        }
+        let mut last = String::new();
+        for status in [0x02, 0x00] {
+            let ex = self.exchange(&[0x18, status, 0xFF, 0x00], DEFAULT_UDS_TIMEOUT_MS);
+            if ex.positive {
+                let (dtcs, whole) = decode_kwp_dtcs(&ex.data);
+                return Some(if whole && !ex.cut {
+                    Ok(dtcs)
+                } else {
+                    Err(cut_list_error(dtcs.iter().map(|d| d.code.as_str())))
+                });
+            }
+            let refused = ex.nrc;
+            last = ex.error;
+            match refused {
+                // Neither protocol: what 19 said is the better reason.
+                Some(0x11) => return None,
+                Some(_) => {}
+                None => break,
+            }
+        }
+        Some(Err(last))
+    }
+
+    /// The identification of a KWP2000 unit on CAN, over 1A: the VIN (90)
+    /// and the record 87, which ends with the part number. Asked only after
+    /// the unit refused service 22 altogether.
+    fn read_info_kwp(&mut self) -> UdsEcuInfo {
+        let mut info = UdsEcuInfo {
+            vin: clean_ascii(&self.gm_did(0x90)),
+            ..UdsEcuInfo::default()
+        };
+        // Origin, supplier, two bytes diagnostic version, one reserved,
+        // two bytes hardware, three bytes software, ten characters.
+        let record = self.gm_did(0x87);
+        if record.len() == 20 && record[10..].iter().all(|b| (0x20..=0x7E).contains(b)) {
+            let hex = |bytes: &[u8]| {
+                let all: Vec<String> = bytes.iter().map(|b| format!("{b:02X}")).collect();
+                all.join(".")
+            };
+            info.hardware_version = hex(&record[5..7]);
+            info.software_version = hex(&record[7..10]);
+            info.part_number = clean_ascii(&record[10..]);
+        }
+        info
+    }
+
+    /// 14 FF FF FF: clears all groups of the selected ECU. A unit that
+    /// speaks KWP2000 wants two bytes, 14 FF 00; it is told apart by
+    /// refusing service 19.
     pub fn clear_dtcs(&mut self) -> Result<(), String> {
-        self.request(&[0x14, 0xFF, 0xFF, 0xFF], CLEAR_REQUEST_MS)
-            .map(|_| ())
+        let ex = self.exchange(&[0x14, 0xFF, 0xFF, 0xFF], CLEAR_REQUEST_MS);
+        if ex.positive {
+            return Ok(());
+        }
+        if matches!(ex.nrc, Some(0x10 | 0x12 | 0x13 | 0x31))
+            && self.exchange(&[0x19, 0x02, 0xFF], SHORT_REQUEST_MS).nrc == Some(0x11)
+        {
+            return self
+                .request(&[0x14, 0xFF, 0x00], CLEAR_REQUEST_MS)
+                .map(|_| ());
+        }
+        Err(ex.error)
+    }
+
+    /// One request somebody typed in the expert mode, sent exactly once:
+    /// what changes something must not go out a second time because an
+    /// answer was late. The answer as it came, service byte first. The
+    /// caller has asked [`crate::expert::check`] and, for anything that
+    /// changes the unit, the user.
+    pub fn expert_request(&mut self, bytes: &[u8]) -> Result<Vec<u8>, String> {
+        crate::expert::check(bytes)?;
+        if let Some((target, tester)) = self.extended {
+            let r = extended_request(self.elm, target, tester, bytes, DEFAULT_UDS_TIMEOUT_MS);
+            return if r.answered && !r.payload.is_empty() {
+                Ok(r.payload)
+            } else {
+                Err(r.error)
+            };
+        }
+        if self.only_from.is_some() {
+            return Err(l(
+                "Nicht gesendet: Dieses Steuergerät hat keine eigene Adresse, die Anfrage ginge an alle.",
+                "Not sent: this control unit has no address of its own, the request would go to all of them.",
+            )
+            .to_string());
+        }
+        if bytes.len() > 7 && !self.elm.allow_long_requests() {
+            return Err(l(
+                "Nicht gesendet: Mehr als 7 Bytes gehen nur über ein J2534- oder CAN-Gerät, DoIP oder einen OBDLink, nicht über einen ELM327.",
+                "Not sent: more than 7 bytes only go through a J2534 or CAN interface, DoIP or an OBDLink, not through an ELM327.",
+            )
+            .to_string());
+        }
+        // The longest wait an ELM327 knows (about a second): the answer may
+        // come late, and it cannot be asked for again.
+        at_ok(self.elm, "ATAT0");
+        at_ok(self.elm, "ATSTFF");
+        let command: String = bytes.iter().map(|b| format!("{b:02X}")).collect();
+        let raw = self.elm.send(&command, EXPERT_WAIT_MS);
+        at_ok(self.elm, "ATST64");
+        if self.elm.adaptive_timing_level() > 0 {
+            let level = format!("ATAT{}", self.elm.adaptive_timing_level());
+            at_ok(self.elm, &level);
+        }
+        if raw.status == ElmStatus::AdapterError {
+            return Err(raw.message);
+        }
+        let status = decode_messages(&raw.lines, bytes[0], self.elm.header_format());
+        if status.status == ElmStatus::BusError {
+            return Err(status.message);
+        }
+        let mut pending = None;
+        for msg in split_messages(&raw.lines, self.elm.header_format()) {
+            let b = msg.bytes;
+            let refusal = b.len() >= 3 && b[0] == 0x7F && b[1] == bytes[0];
+            if !refusal && b.first() != Some(&bytes[0].wrapping_add(0x40)) {
+                continue;
+            }
+            if !msg.complete {
+                return Err(long_answer_lost());
+            }
+            if refusal && b[2] == 0x78 {
+                pending = Some(b);
+                continue;
+            }
+            return Ok(b);
+        }
+        pending.ok_or_else(no_data)
     }
 }
 
@@ -1360,6 +1528,10 @@ fn scan(
             };
             let by_older_service = older.is_some();
             ecu.info = older.unwrap_or_else(|| uds.read_info());
+            // Refused as a service: such a unit speaks KWP2000.
+            if def.family != "SAAB" && uds.refused == Some(0x11) {
+                ecu.info = uds.read_info_kwp();
+            }
             match uds.read_dtcs(0xFF) {
                 Ok(dtcs) => {
                     ecu.dtcs = dtcs;
@@ -1375,18 +1547,32 @@ fn scan(
                         )
                         .to_string();
                     }
-                    older => {
-                        let error = older.and_then(Result::err).unwrap_or(error);
-                        ecu.dtcs_read = false;
-                        ecu.note = format!(
-                            "{}{}",
-                            l(
-                                "Fehlerspeicher nicht lesbar. ",
-                                "Fault memory not readable. "
-                            ),
-                            error
-                        );
-                    }
+                    older => match older.is_none().then(|| uds.kwp_fault_list()).flatten() {
+                        Some(Ok(dtcs)) => {
+                            ecu.dtcs = dtcs;
+                            ecu.dtcs_read = true;
+                            ecu.note = l(
+                            "Dieses Steuergerät spricht KWP2000 über CAN. Am Auto noch nicht geprüft.",
+                            "This control unit speaks KWP2000 over CAN. Not yet checked on a car.",
+                        )
+                        .to_string();
+                        }
+                        kwp => {
+                            let error = older
+                                .and_then(Result::err)
+                                .or_else(|| kwp.and_then(Result::err))
+                                .unwrap_or(error);
+                            ecu.dtcs_read = false;
+                            ecu.note = format!(
+                                "{}{}",
+                                l(
+                                    "Fehlerspeicher nicht lesbar. ",
+                                    "Fault memory not readable. "
+                                ),
+                                error
+                            );
+                        }
+                    },
                 },
             }
             if by_older_service {

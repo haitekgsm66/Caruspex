@@ -1411,6 +1411,62 @@ pub fn clear_uds_ecu(
     );
 }
 
+/// What a request typed in the expert mode does, before it is sent.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExpertCheckRow {
+    /// Empty when the request may go out.
+    error: String,
+    service: String,
+    /// It changes the unit: the interface asks first.
+    changes: bool,
+    /// The bytes as they would be sent.
+    hex: String,
+}
+
+#[tauri::command]
+pub fn expert_check(hex: String) -> ExpertCheckRow {
+    use caruspex_protocols::expert;
+    let bytes = expert::parse(&hex).unwrap_or_default();
+    let (error, service, changes) = match expert::check(&bytes) {
+        Ok(s) => (String::new(), s.name.to_string(), s.changes),
+        Err(error) => (error, String::new(), false),
+    };
+    let all: Vec<String> = bytes.iter().map(|b| format!("{b:02X}")).collect();
+    ExpertCheckRow {
+        error,
+        service,
+        changes,
+        hex: all.join(" "),
+    }
+}
+
+#[tauri::command]
+pub fn expert_send(
+    state: State<'_, AppState>,
+    request: u32,
+    response: u32,
+    extended29: bool,
+    hex: String,
+    confirmed: bool,
+) {
+    job(
+        &state,
+        Job::ExpertSend {
+            request,
+            response,
+            extended29,
+            hex,
+            confirmed,
+        },
+    );
+}
+
+#[tauri::command]
+pub fn expert_end(state: State<'_, AppState>) {
+    job(&state, Job::ExpertEnd);
+}
+
 // --- K-line ----------------------------------------------------------------------------------
 
 #[tauri::command]

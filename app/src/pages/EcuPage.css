@@ -73,3 +73,14 @@
   /* No empty card above the hint to search first. */
   .ecu-list-card:not(:has(.ecu-item)) { display: none; }
 }
+
+/* The expert mode under the selected unit: one request line and the log. */
+.ecu-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.card.ecu-expert { display: flex; flex-direction: column; gap: 12px; }
+.ecu-expert-head { display: flex; align-items: center; gap: 12px; }
+.ecu-expert-form { display: flex; gap: 10px; }
+.ecu-expert-form .input { min-width: 0; min-height: 40px; }
+.ecu-expert-error { color: var(--bad); }
+.ecu-expert-log { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; }
+.ecu-expert-log li { padding: 8px 0; border-top: 1px solid var(--row-line); }
+.ecu-expert-bytes { overflow-wrap: anywhere; }

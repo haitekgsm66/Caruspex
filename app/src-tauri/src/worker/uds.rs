@@ -172,6 +172,7 @@ impl Worker {
             return;
         }
         self.uds_bus = bus;
+        self.forget_expert_session();
         self.found_units.clear();
 
         // "BMW*" is the full sweep of the BMW diagnostic addresses.
@@ -360,7 +361,7 @@ impl Worker {
 
     /// After work on the MS-CAN or SW-CAN of an OBDLink: back to the bus of
     /// the OBD services, so live values and fault codes work again.
-    fn back_to_high_speed(&mut self) {
+    pub(super) fn back_to_high_speed(&mut self) {
         if self.elm.stn_bus() == StnBus::HighSpeed {
             return;
         }

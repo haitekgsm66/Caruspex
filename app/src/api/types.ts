@@ -101,6 +101,14 @@ export interface UdsDtcRow {
 // EcuKind of core/Uds.h.
 export type EcuKind = number;
 
+/** What a request of the expert mode does; error is empty when it may go out. */
+export interface ExpertCheck {
+  error: string;
+  service: string;
+  changes: boolean;
+  hex: string;
+}
+
 export interface UdsEcuRow {
   request: number;
   response: number;

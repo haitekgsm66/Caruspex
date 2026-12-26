@@ -147,7 +147,7 @@ impl Worker {
                 "adapter": self.elm.version(),
                 "transport": self.elm.transport_name(),
                 "protocol": self.elm.protocol_text(),
-                "rawCan": self.can_link.is_some(),
+                "rawCan": self.can_link.is_some() && self.elm.is_can(),
                 "stnBuses": stn_buses,
                 "route": route,
                 // A lost connection that came back by itself: no reason to
@@ -669,8 +669,12 @@ impl Worker {
             ..ConnectRoute::default()
         };
         // 11 bit first, then 29 bit; a car that answers neither is listened to.
-        let ok = self.finish_connect(Box::new(transport), "67", true);
-        if !ok {
+        // A PassThru device also reaches the K-line and J1850 of older cars.
+        let older = spec.starts_with("j2534:") && !spec.contains("+fd");
+        let order = if older { "6753412" } else { "67" };
+        let ok = self.finish_connect(Box::new(transport), order, true);
+        // TP 2.0 needs the CAN channel, which is closed for those.
+        if !ok || !self.elm.is_can() {
             self.can_link = None;
         }
         self.busy(false);
