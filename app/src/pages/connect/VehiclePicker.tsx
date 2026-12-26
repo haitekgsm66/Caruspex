@@ -146,7 +146,7 @@ export function VehiclePicker({
             "In der Garage steht ein Toyota 4Runner von 2003 oder 2004, darum versucht Caruspex CAN nicht. Für ein anderes Auto bitte das Modell wählen.",
           )}
         </div>
-      ) : canFirst || mode === "can" ? (
+      ) : canFirst || mode === "can" || mode === "vci" ? (
         <CanCaution />
       ) : null}
     </>

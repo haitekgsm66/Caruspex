@@ -101,6 +101,14 @@ export interface UdsDtcRow {
 // EcuKind of core/Uds.h.
 export type EcuKind = number;
 
+/** What a request of the expert mode does; error is empty when it may go out. */
+export interface ExpertCheck {
+  error: string;
+  service: string;
+  changes: boolean;
+  hex: string;
+}
+
 export interface UdsEcuRow {
   request: number;
   response: number;
@@ -442,6 +450,8 @@ export interface AppSettings {
   highContrast: boolean;
   // Size of everything on screen in percent, 100 is normal (80 to 160).
   fontScale: number;
+  // Path to the CarPlay/Android-Auto retrofit tool the CarPlay page launches.
+  carplayToolPath: string;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -475,7 +485,18 @@ export const DEFAULT_SETTINGS: AppSettings = {
   setupDone: false,
   highContrast: false,
   fontScale: 100,
+  carplayToolPath: "",
 };
+
+// --- carplay.rs: the state of the retrofit tool the CarPlay page launches ---
+export interface CarPlayToolStatus {
+  // The stored path to the tool, or empty if none was chosen yet.
+  path: string;
+  // Whether that file is there now.
+  present: boolean;
+  // Whether a run is going on right now.
+  running: boolean;
+}
 
 // --- Garage.h -------------------------------------------------------------------
 // Dates travel as ISO 8601 strings: date-times as "2026-11-10T21:04:00",
@@ -601,7 +622,7 @@ export interface GarageCar {
 }
 
 // How a connection went (rows.rs ConnectRoute). kind: "serial", "tcp",
-// "ble", "can", "enet"; "demo", "replay" and "transport" are only reported.
+// "ble", "can", "enet", "dcan"; "demo", "replay" and "transport" are only reported.
 // device: port, "host:port", Bluetooth id, CAN spec with "@bitrate" or ENET
 // host. protocol: the protocol number the adapter answered on ("6").
 export interface ConnectRoute {

@@ -1,0 +1,22 @@
+{
+ "c-expert-1": "Niet verzonden: flashen, geheugentoegang en onbekende diensten zijn ook in de expertmodus geblokkeerd.",
+ "c-expert-2": "Niet verzonden: meer dan 7 bytes gaan alleen via een J2534- of CAN-interface, DoIP of een OBDLink, niet via een ELM327.",
+ "c-expert-3": "Niet verzonden: voer hele hex-bytes in, bijvoorbeeld 22 F1 90.",
+ "c-expert-4": "Niet verzonden: deze regeleenheid heeft geen eigen adres, het verzoek zou naar alle gaan.",
+ "c-expert-5": "Positief antwoord",
+ "c-expert-6": "De regeleenheid is nog bezig, het definitieve antwoord kwam niet op tijd. Het verzoek is niet herhaald, lees het resultaat terug.",
+ "c-expert-7": "Dit J2534-apparaat kan niet omschakelen naar ",
+ "c-expert-8": "Deze regeleenheid spreekt KWP2000 over CAN. Nog niet op een auto getest.",
+ "c-expert-9": "diagnosesessie wisselen",
+ "c-expert-10": "foutgeheugen wissen",
+ "c-expert-11": "actuator aansturen",
+ "c-expert-12": "lezen",
+ "c-expert-13": "regeleenheid herstarten",
+ "c-expert-14": "routine",
+ "c-expert-15": "beveiligde toegang",
+ "c-expert-16": "foutregistratie schakelen",
+ "c-expert-17": "communicatie van de regeleenheid schakelen",
+ "c-expert-18": "verbinding in stand houden",
+ "c-expert-19": "gegevens schrijven (identifier)",
+ "c-expert-20": "gegevens schrijven (lokaal)"
+}

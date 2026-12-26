@@ -37,13 +37,13 @@ export default function ConnectPage() {
   // that connect right after changing the mode or the port).
   const latest = useRef({} as ConnectLatest);
   const adapter = useAdapterChoice(latest);
-  const { mode, setMode, port, address, replayPath, replayRealTime, enetHost, canDevices, canIndex, canRate, canFd, truck, truckRate } = adapter;
+  const { mode, setMode, port, address, replayPath, replayRealTime, enetHost, canDevices, canIndex, canRate, vciSpec, canFd, truck, truckRate } = adapter;
   const bt = useBluetooth(mode);
   const { ble } = bt;
   const vehicle = useVehicleChoice(adapter.setTruck);
   const { generation, year, noSocket } = vehicle;
   const { connected, connecting, cancelling, lost, stateTone, details, error, help, startConnect, cancelConnect } = useConnection(latest);
-  latest.current = { mode, port, address, replayPath, replayRealTime, ble, enetHost, canDevices, canIndex, canRate, canFd, truck, truckRate, generation, year, connected, connecting };
+  latest.current = { mode, port, address, replayPath, replayRealTime, ble, enetHost, canDevices, canIndex, canRate, vciSpec, canFd, truck, truckRate, generation, year, connected, connecting };
 
   // The hand-overs from other pages and the command line (connect:demo of
   // ?demo among them): registered when the page mounts.

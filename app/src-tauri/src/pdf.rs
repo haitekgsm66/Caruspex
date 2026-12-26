@@ -236,7 +236,7 @@ async fn print_dialog(app: &AppHandle, id: &str) -> Result<Written, String> {
         &label,
         WebviewUrl::External(page_url(id)?),
     ))
-    .title("Caruspex")
+    .title(caruspex_i18n::BRAND)
     .inner_size(820.0, 1000.0)
     .on_page_load(|window, payload| {
         if payload.event() == PageLoadEvent::Finished {

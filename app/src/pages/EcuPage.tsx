@@ -17,7 +17,8 @@ import { isActive, unitName } from "../lib/unitFaults";
 import { navigate } from "../shell/nav";
 import { findCar } from "../state/garage";
 import { addScan, scanNews, scanUnit } from "../state/scans";
-import { session, useSession } from "../state/session";
+import { session, useProMode, useSession } from "../state/session";
+import { ExpertCard } from "./ecu/ExpertCard";
 import { shortDateTime } from "./garage/shared";
 import "./EcuPage.css";
 
@@ -88,6 +89,7 @@ function isUnit(r: UdsEcuRow, selected: string | null): boolean {
 
 export default function EcuPage() {
   const connected = useSession((s) => s.connected);
+  const pro = useProMode();
   const brand = useSession((s) => s.identity?.codeBrand ?? "");
   const vin = useSession((s) => s.vin);
   const stnBuses = useSession((s) => s.stnBuses);
@@ -118,13 +120,13 @@ export default function EcuPage() {
     for (const f of families) {
       out.push({ value: f.key, label: tr("Adressliste %1", f.label) });
       if (f.key === "BMW") out.push({ value: "BMW*", label: tr("BMW und Mini: alle 128 Adressen (langsamer, findet alles)") });
-      // The body buses of Ford and GM, only with an OBDLink that has the
-      // transceiver and only for a car of that brand.
+      // The body buses of Ford and GM, only with an OBDLink or a J2534
+      // interface that has the transceiver and only for a car of that brand.
       if (f.key === "FORD" && brandFamily === "FORD" && stnBuses.includes("ms")) {
-        out.push({ value: "FORD@MS", label: tr("Ford: Karosseriegeräte am MS-CAN (über OBDLink)") });
+        out.push({ value: "FORD@MS", label: tr("Ford: Karosseriegeräte am MS-CAN (OBDLink oder J2534)") });
       }
       if (f.key === "GM" && brandFamily === "GM" && stnBuses.includes("sw")) {
-        out.push({ value: "GM@SW", label: tr("GM: Karosseriegeräte am Single-Wire-CAN (über OBDLink)") });
+        out.push({ value: "GM@SW", label: tr("GM: Karosseriegeräte am Single-Wire-CAN (OBDLink oder J2534)") });
       }
     }
     return out;
@@ -297,7 +299,7 @@ export default function EcuPage() {
       {otherBus && !running ? (
         <div className="subtle ecu-status">
           {tr(
-            "Der OBDLink schaltet für die Suche auf den anderen CAN-Bus der Buchse um und danach zurück. Live-Werte pausieren so lange.",
+            "Das Gerät schaltet für die Suche auf den anderen CAN-Bus der Buchse um und danach zurück. Live-Werte pausieren so lange.",
           )}
         </div>
       ) : null}
@@ -366,72 +368,75 @@ export default function EcuPage() {
         </Card>
 
         {current ? (
-          <Card className="ecu-detail fade-in" key={current.request}>
-            <div>
-              <h2 className="page-title ecu-name">{unitName(current)}</h2>
-              <div className="hint">
-                {tr("Anfrage %1, Antwort %2", hexId(current.request, current.extended29), hexId(current.response, current.extended29))}
-              </div>
-            </div>
-            <div className="ecu-facts">
-              {current.systemName ? <Fact label={tr("Bezeichnung")} value={current.systemName} /> : null}
-              {current.partNumber ? <Fact label={tr("Teilenummer")} value={current.partNumber} /> : null}
-              {current.softwareVersion ? <Fact label={tr("Software")} value={current.softwareVersion} /> : null}
-              {current.hardwareVersion ? <Fact label={tr("Hardware")} value={current.hardwareVersion} /> : null}
-              {current.serial ? <Fact label={tr("Seriennummer")} value={current.serial} /> : null}
-            </div>
-            {current.note ? <div className="hint wrap">{current.note}</div> : null}
-            <hr className="divider" />
-            <h3 className="section-title">{tr("Fehlerspeicher")}</h3>
-            <div className="ecu-faults">
-              {!current.dtcsRead ? (
-                <FindingRow
-                  icon="info"
-                  tint="var(--info)"
-                  title={tr("Fehlerspeicher nicht lesbar")}
-                  text={tr("Das Steuergerät hat geantwortet, gibt seinen Fehlerspeicher aber nicht heraus.")}
-                />
-              ) : current.dtcs.length === 0 ? (
-                <FindingRow icon="check-circle" tint="var(--good)" title={tr("Kein Fehler gespeichert")} />
-              ) : null}
-              {current.dtcs.map((d) => {
-                const info = infos[`${brand}|${d.code}`];
-                const text = info?.known ? info.text : d.text;
-                const state: string[] = [];
-                if (d.testFailed) state.push(tr("gerade aktiv"));
-                if (d.confirmed) state.push(tr("gespeichert"));
-                else if (d.pending) state.push(tr("vorläufig"));
-                if (d.warningLamp) state.push(tr("Warnlampe an"));
-                let detail = state.join(" · ");
-                if (d.failureText) detail = `${d.failureText} · ${detail}`;
-                if (info?.known && info.sourceNote) detail += ` · ${info.sourceNote}`;
-                if (info?.advice) detail += `\n${info.advice}`;
-                return (
-                  <FindingRow
-                    key={d.code}
-                    icon="alert"
-                    tint={severityTone(info ? info.severity : 2)}
-                    title={
-                      <>
-                        <span className="mono ltr">{d.code}</span>
-                        {"  "}
-                        {text}
-                      </>
-                    }
-                    text={<span className="wrap">{detail}</span>}
-                    meta={info?.severityLabel}
-                  />
-                );
-              })}
-            </div>
-            {current.dtcsRead && current.dtcs.length > 0 ? (
+          <div className="ecu-side">
+            <Card className="ecu-detail fade-in" key={current.request}>
               <div>
-                <Button variant="danger" icon="trash" className="ecu-clear" onClick={() => void clearUnit(current)}>
-                  {tr("Fehler dieses Steuergeräts löschen")}
-                </Button>
+                <h2 className="page-title ecu-name">{unitName(current)}</h2>
+                <div className="hint">
+                  {tr("Anfrage %1, Antwort %2", hexId(current.request, current.extended29), hexId(current.response, current.extended29))}
+                </div>
               </div>
-            ) : null}
-          </Card>
+              <div className="ecu-facts">
+                {current.systemName ? <Fact label={tr("Bezeichnung")} value={current.systemName} /> : null}
+                {current.partNumber ? <Fact label={tr("Teilenummer")} value={current.partNumber} /> : null}
+                {current.softwareVersion ? <Fact label={tr("Software")} value={current.softwareVersion} /> : null}
+                {current.hardwareVersion ? <Fact label={tr("Hardware")} value={current.hardwareVersion} /> : null}
+                {current.serial ? <Fact label={tr("Seriennummer")} value={current.serial} /> : null}
+              </div>
+              {current.note ? <div className="hint wrap">{current.note}</div> : null}
+              <hr className="divider" />
+              <h3 className="section-title">{tr("Fehlerspeicher")}</h3>
+              <div className="ecu-faults">
+                {!current.dtcsRead ? (
+                  <FindingRow
+                    icon="info"
+                    tint="var(--info)"
+                    title={tr("Fehlerspeicher nicht lesbar")}
+                    text={tr("Das Steuergerät hat geantwortet, gibt seinen Fehlerspeicher aber nicht heraus.")}
+                  />
+                ) : current.dtcs.length === 0 ? (
+                  <FindingRow icon="check-circle" tint="var(--good)" title={tr("Kein Fehler gespeichert")} />
+                ) : null}
+                {current.dtcs.map((d) => {
+                  const info = infos[`${brand}|${d.code}`];
+                  const text = info?.known ? info.text : d.text;
+                  const state: string[] = [];
+                  if (d.testFailed) state.push(tr("gerade aktiv"));
+                  if (d.confirmed) state.push(tr("gespeichert"));
+                  else if (d.pending) state.push(tr("vorläufig"));
+                  if (d.warningLamp) state.push(tr("Warnlampe an"));
+                  let detail = state.join(" · ");
+                  if (d.failureText) detail = `${d.failureText} · ${detail}`;
+                  if (info?.known && info.sourceNote) detail += ` · ${info.sourceNote}`;
+                  if (info?.advice) detail += `\n${info.advice}`;
+                  return (
+                    <FindingRow
+                      key={d.code}
+                      icon="alert"
+                      tint={severityTone(info ? info.severity : 2)}
+                      title={
+                        <>
+                          <span className="mono ltr">{d.code}</span>
+                          {"  "}
+                          {text}
+                        </>
+                      }
+                      text={<span className="wrap">{detail}</span>}
+                      meta={info?.severityLabel}
+                    />
+                  );
+                })}
+              </div>
+              {current.dtcsRead && current.dtcs.length > 0 ? (
+                <div>
+                  <Button variant="danger" icon="trash" className="ecu-clear" onClick={() => void clearUnit(current)}>
+                    {tr("Fehler dieses Steuergeräts löschen")}
+                  </Button>
+                </div>
+              ) : null}
+            </Card>
+            {pro ? <ExpertCard unit={current} disabled={!connected || running} /> : null}
+          </div>
         ) : (
           <Card className="ecu-empty">
             <div className="ecu-empty-inner fade-in" key={emptyText}>

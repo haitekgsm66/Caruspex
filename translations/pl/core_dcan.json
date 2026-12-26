@@ -1,0 +1,8 @@
+{
+ "c-dcan-1": "Nie wysłano: zapytanie jest za długie dla kabla K+DCAN.",
+ "c-dcan-2": "Z kabla nic nie wraca. Czy jest w gnieździe OBD (zasila go auto) i czy to właściwy port?",
+ "c-dcan-3": "Przełącznik na kablu",
+ "c-dcan-4": "Kabel K+DCAN nie jest już osiągalny.",
+ "c-dcan-5": "Kabel działa, ale żaden sterownik nie odpowiada przez D-CAN. Czy przełącznik jest na D-CAN, a zapłon włączony? BMW do około 03/2007 używają K-Line, na stronie BMW przez K-Line.",
+ "c-dcan-6": "Przełącznik musi być na D-CAN, w większości kabli to prawa pozycja. Kable bez przełącznika działają tylko wtedy, gdy obsługują D-CAN."
+}

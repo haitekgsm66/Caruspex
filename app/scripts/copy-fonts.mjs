@@ -25,3 +25,7 @@ mkdirSync(legal, { recursive: true });
 copyFileSync(join(root, "LICENSE"), join(legal, "LICENSE.txt"));
 copyFileSync(join(root, "THIRD_PARTY_NOTICES.md"), join(legal, "THIRD_PARTY_NOTICES.txt"));
 console.log("legal: 2 files");
+
+// The logo of the title bar and the car of the X-ray view.
+copyFileSync(join(root, "resources", "brand", "holo-car.glb"), join(here, "..", "public", "holo-car.glb"));
+copyFileSync(join(root, "resources", "brand", "icon.svg"), join(here, "..", "public", "brand-icon.svg"));

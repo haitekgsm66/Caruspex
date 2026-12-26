@@ -220,7 +220,7 @@ export default function BmwPage() {
           </li>
           <li>
             {tb(
-              "BMW ab 03/2007 und die F- und G-Reihe sprechen D-CAN oder Ethernet: dafür auf der Verbindungsseite einen ELM327 oder das Netzwerkkabel nehmen.",
+              "BMW ab 03/2007 sprechen D-CAN: dafür den Schalter auf D-CAN stellen und auf der Verbindungsseite BMW D-CAN wählen. Die F- und G-Reihe geht am besten über das Netzwerkkabel.",
             )}
           </li>
         </ul>

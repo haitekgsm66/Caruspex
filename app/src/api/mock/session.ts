@@ -350,6 +350,15 @@ export const sessionHandlers: PartialHandlers = {
     if (host === "") log(t(W, "Suche das Auto im Netzwerk (ENET und DoIP) ..."));
     void noHardware(L("Kein Fahrzeug im Netzwerk gefunden.", "No vehicle found on the network."), { kind: "network", portOpened: false });
   },
+  open_dcan: () => {
+    void noHardware(
+      L(
+        "Kein K+DCAN-Kabel gefunden. Steckt es am USB-Anschluss, und ist sein Treiber installiert?",
+        "No K+DCAN cable found. Is it plugged into the USB port, and is its driver installed?",
+      ),
+      { kind: "usb", portsFound: 0 },
+    );
+  },
   open_can: ({ spec }) => {
     const rate = Number(spec.split("@").pop()) || 500000;
     void noHardware(L(`CAN-Schnittstelle ${spec} lässt sich nicht öffnen.`, `Cannot open the CAN interface ${spec}.`), {

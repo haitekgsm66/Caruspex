@@ -3,6 +3,7 @@
 // saved as PDF by the backend or printed. The garage file of one car is the
 // second document of this kind.
 import { call } from "../api";
+import { BRAND } from "../brand";
 import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection, VehicleRecalls } from "../api";
 import { localeNumber, locale, t } from "../i18n";
 import { fuelLogConsumption, odometerJumps, parseIso, serviceStatus } from "../state/garage";
@@ -149,7 +150,7 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
     "<html><head><meta charset='utf-8'><style>" +
     STYLE +
     "h1 { font-size: 20pt; margin: 0; color: #141821; }" +
-    "h2 { font-size: 12.5pt; margin-top: 18px; margin-bottom: 6px; color: #3b3fb8; }" +
+    "h2 { font-size: 12.5pt; margin-top: 18px; margin-bottom: 6px; color: #1c3fa6; }" +
     ".muted { color: #515b6b; }" +
     ".code { font-family: 'JetBrains Mono', Consolas, monospace; font-weight: bold; }" +
     "table { border-collapse: collapse; width: 100%; }" +
@@ -161,7 +162,7 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
   // Header
   const now = new Date();
   h += "<table><tr><td style='border:none'>";
-  h += "<div style='color:#5a54f0; font-weight:bold; letter-spacing:2px; font-size:9pt'>CARUSPEX</div>";
+  h += "<div style='color:#1c3fa6; font-weight:bold; letter-spacing:2px; font-size:9pt'>" + BRAND.name.toUpperCase() + "</div>";
   h += `<h1>${esc(tr("Prüfbericht"))}</h1>`;
   h += `<div class='muted'>${esc(`${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}`)}</div>`;
   h += "</td><td style='border:none; text-align:right; width:30%'>";
@@ -299,13 +300,13 @@ export function garageHtml(car: GarageCar): string {
   let h =
     "<html><head><meta charset='utf-8'><style>" +
     STYLE +
-    "h1 { font-size: 20pt; margin: 0; } h2 { font-size: 12.5pt; margin-top: 18px; color: #3b3fb8; }" +
+    "h1 { font-size: 20pt; margin: 0; } h2 { font-size: 12.5pt; margin-top: 18px; color: #1c3fa6; }" +
     ".muted { color: #515b6b; } .code { font-family: 'JetBrains Mono', Consolas, monospace; font-weight: bold; }" +
     "table { border-collapse: collapse; width: 100%; }" +
     "th { text-align: left; background: #eef0f6; color: #515b6b; padding: 5px 6px; font-size: 9pt; }" +
     "td { padding: 5px 6px; border-bottom: 1px solid #e2e5ee; vertical-align: top; }" +
     "</style></head><body>";
-  h += "<div style='color:#5a54f0; font-weight:bold; letter-spacing:2px; font-size:9pt'>CARUSPEX</div>";
+  h += "<div style='color:#1c3fa6; font-weight:bold; letter-spacing:2px; font-size:9pt'>" + BRAND.name.toUpperCase() + "</div>";
   h += `<h1>${esc(tr("Fahrzeugakte"))}</h1>`;
   h += `<p><b>${esc(car.name)}</b><br/><span class='muted'>${esc(car.description)}<br/>VIN ${esc(car.vin)}</span></p>`;
 
@@ -452,7 +453,7 @@ export function usedCarHtml(row: UsedCarRow, when: Date, recalls: VehicleRecalls
   let h =
     "<html><head><meta charset='utf-8'><style>" +
     STYLE +
-    "h1 { font-size: 20pt; margin: 0; } h2 { font-size: 12.5pt; margin-top: 18px; margin-bottom: 6px; color: #3b3fb8; }" +
+    "h1 { font-size: 20pt; margin: 0; } h2 { font-size: 12.5pt; margin-top: 18px; margin-bottom: 6px; color: #1c3fa6; }" +
     ".muted { color: #515b6b; }" +
     "table { border-collapse: collapse; width: 100%; }" +
     "th { text-align: left; background: #eef0f6; color: #515b6b; padding: 5px 6px; font-size: 9pt; }" +
@@ -464,7 +465,7 @@ export function usedCarHtml(row: UsedCarRow, when: Date, recalls: VehicleRecalls
 
   const colour = LIGHT_COLOURS[row.light] ?? "#141821";
   h += "<table><tr><td style='border:none'>";
-  h += "<div style='color:#5a54f0; font-weight:bold; letter-spacing:2px; font-size:9pt'>CARUSPEX</div>";
+  h += "<div style='color:#1c3fa6; font-weight:bold; letter-spacing:2px; font-size:9pt'>" + BRAND.name.toUpperCase() + "</div>";
   h += `<h1>${esc(row.truck ? tc("Gebraucht-Lkw-Check") : uc("Gebrauchtwagen-Check"))}</h1>`;
   h += `<div class='muted'>${esc(`${pad(when.getDate())}.${pad(when.getMonth() + 1)}.${when.getFullYear()}, ${pad(when.getHours())}:${pad(when.getMinutes())}`)}</div>`;
   h += "</td><td style='border:none; text-align:right; width:42%'>";

@@ -1,0 +1,22 @@
+{
+ "c-expert-1": "Neodesláno: flashování, přístup do paměti a neznámé služby jsou blokované i v expertním režimu.",
+ "c-expert-2": "Neodesláno: více než 7 bajtů projde jen přes rozhraní J2534 nebo CAN, DoIP nebo OBDLink, ne přes ELM327.",
+ "c-expert-3": "Neodesláno: zadejte celé hexadecimální bajty, například 22 F1 90.",
+ "c-expert-4": "Neodesláno: tato řídicí jednotka nemá vlastní adresu, požadavek by šel všem.",
+ "c-expert-5": "Kladná odpověď",
+ "c-expert-6": "Jednotka stále pracuje, konečná odpověď nepřišla včas. Požadavek se neopakoval, přečtěte prosím výsledek zpět.",
+ "c-expert-7": "Toto zařízení J2534 se neumí přepnout na ",
+ "c-expert-8": "Tato jednotka používá KWP2000 přes CAN. Na autě zatím neověřeno.",
+ "c-expert-9": "změna diagnostické relace",
+ "c-expert-10": "smazání paměti závad",
+ "c-expert-11": "ovládání akčního členu",
+ "c-expert-12": "čtení",
+ "c-expert-13": "restart řídicí jednotky",
+ "c-expert-14": "rutina",
+ "c-expert-15": "bezpečnostní přístup",
+ "c-expert-16": "přepnutí záznamu závad",
+ "c-expert-17": "přepnutí komunikace jednotky",
+ "c-expert-18": "udržení spojení",
+ "c-expert-19": "zápis dat (identifikátor)",
+ "c-expert-20": "zápis dat (lokální)"
+}

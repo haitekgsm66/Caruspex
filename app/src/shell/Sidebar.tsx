@@ -2,7 +2,9 @@
 // grouped into sections that fold, the garage, adapter and settings below a divider.
 // Collapses to icons only.
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { Icon } from "../components/Icon";
+import { call } from "../api";
+import { PLAIN, WEBSITE, WHATSAPP } from "../brand";
+import { Icon, type IconName } from "../components/Icon";
 import { t } from "../i18n";
 import { ACCESS } from "../lib/access";
 import { useAllFaults } from "../state/allFaults";
@@ -53,6 +55,17 @@ function NavEntry({
   );
 }
 
+// A way out of the app, in the look of the entries above it.
+function LinkEntry({ icon, label, title, url, compact }: { icon: IconName; label: string; title: string; url: string; compact: boolean }) {
+  return (
+    <button type="button" className="nav-button" title={title} aria-label={compact ? label : undefined} onClick={() => void call("open_url", { url })}>
+      <span className="nav-indicator" />
+      <Icon name={icon} size={18} className="nav-icon" />
+      <span className="nav-text">{label}</span>
+    </button>
+  );
+}
+
 // menuOpen: at phone width the sidebar is a menu over the page (shell.css),
 // shown while this is set; onNavigate closes it after a choice.
 export function Sidebar({ compact, menuOpen = false, onNavigate }: { compact: boolean; menuOpen?: boolean; onNavigate?: () => void }) {
@@ -76,7 +89,8 @@ export function Sidebar({ compact, menuOpen = false, onNavigate }: { compact: bo
 
   // Beginners see the everyday pages only.
   const pro = useProMode();
-  const shown = (p: PageEntry) => pro || !p.pro;
+  // A page put aside shows while it is open, so it is clear where one is.
+  const shown = (p: PageEntry) => (pro || !p.pro) && (!PLAIN || !p.aside || p.id === page);
   const groups = navGroups(PAGES, shown);
   const [folded, setFolded] = useState(readFolded);
   const bottom = PAGES.filter((p) => p.bottom && shown(p));
@@ -137,6 +151,8 @@ export function Sidebar({ compact, menuOpen = false, onNavigate }: { compact: bo
         {bottom.map((entry) => (
           <NavEntry key={entry.id} entry={entry} active={page === entry.id} compact={compact} badge={badgeFor(entry)} onNavigate={onNavigate} />
         ))}
+        <LinkEntry icon="phone" label="WhatsApp" title={WHATSAPP.label} url={WHATSAPP.url} compact={compact} />
+        <LinkEntry icon="globe" label={WEBSITE.label} title={WEBSITE.url} url={WEBSITE.url} compact={compact} />
       </div>
     </nav>
   );

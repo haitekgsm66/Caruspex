@@ -13,7 +13,7 @@ packages, their signatures (<file>.sig from `tauri signer sign`). The script
    (German and English part), the date and per platform the download
    address and the signature,
 3. copies the user-facing files to names without the version, so
-   https://github.com/SenseiIssei/Caruspex/releases/latest/download/<name>
+   https://github.com/haitekgsm66/Caruspex/releases/latest/download/<name>
    always gives the newest one.
 
 --key <base64> checks against another public key instead of both (for a local test with a
@@ -32,7 +32,7 @@ import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOWNLOAD = "https://github.com/SenseiIssei/Caruspex/releases/download/v{version}/{name}"
+DOWNLOAD = "https://github.com/haitekgsm66/Caruspex/releases/download/v{version}/{name}"
 
 # Manifest key -> the package the app installs on that platform.
 UPDATE_PACKAGES = {

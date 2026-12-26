@@ -1,0 +1,32 @@
+[
+ {
+  "id": "c-dcan-1",
+  "de": "Nicht gesendet: Die Anfrage ist zu lang für das K+DCAN-Kabel.",
+  "en": "Not sent: the request is too long for the K+DCAN cable."
+ },
+ {
+  "id": "c-dcan-2",
+  "de": "Vom Kabel kommt nichts zurück. Steckt es in der OBD-Buchse (es bekommt seinen Strom vom Auto), und ist es der richtige Anschluss?",
+  "en": "Nothing comes back from the cable. Is it plugged into the OBD socket (the car powers it), and is this the right port?"
+ },
+ {
+  "id": "c-dcan-3",
+  "de": "Schalter am Kabel",
+  "en": "Switch on the cable"
+ },
+ {
+  "id": "c-dcan-4",
+  "de": "Das K+DCAN-Kabel ist nicht mehr erreichbar.",
+  "en": "The K+DCAN cable can no longer be reached."
+ },
+ {
+  "id": "c-dcan-5",
+  "de": "Das Kabel arbeitet, aber kein Steuergerät antwortet über D-CAN. Steht der Schalter auf D-CAN, und ist die Zündung an? BMW bis etwa 03/2007 gehen über die K-Line, auf der Seite BMW über K-Line.",
+  "en": "The cable works, but no control unit answers over D-CAN. Is the switch on D-CAN and the ignition on? BMWs up to about 03/2007 use the K-line, on the page BMW via K-line."
+ },
+ {
+  "id": "c-dcan-6",
+  "de": "Der Schalter muss auf D-CAN stehen, bei den meisten Kabeln die rechte Stellung. Kabel ohne Schalter gehen nur, wenn sie D-CAN können.",
+  "en": "The switch must be on D-CAN, the right position on most cables. Cables without a switch only work if they support D-CAN."
+ }
+]

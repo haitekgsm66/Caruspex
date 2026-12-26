@@ -4,9 +4,10 @@
 //! the English text. A text missing in a catalog shows in English.
 
 use std::cell::Cell;
+use std::collections::BTreeMap;
 use std::hash::{DefaultHasher, Hasher};
-use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::{Mutex, OnceLock, PoisonError};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[repr(u8)]
@@ -313,27 +314,45 @@ fn lookup(language: Language, en: &str) -> Option<&'static str> {
         .filter(|text| !text.is_empty())
 }
 
+/// The name of this program, from brand.json in the root of the repository.
+pub const BRAND: &str = env!("BRAND_NAME");
+/// The name the texts and the catalogs are written with.
+const UPSTREAM_NAME: &str = "Caruspex";
+
+/// The text with the own name in it. Each text with the name is kept once for
+/// the rest of the run; there are about a hundred of them.
+fn branded(text: &'static str) -> &'static str {
+    static TEXTS: Mutex<BTreeMap<&'static str, &'static str>> = Mutex::new(BTreeMap::new());
+    if BRAND == UPSTREAM_NAME || !text.contains(UPSTREAM_NAME) {
+        return text;
+    }
+    let mut texts = TEXTS.lock().unwrap_or_else(PoisonError::into_inner);
+    texts
+        .entry(text)
+        .or_insert_with(|| text.replace(UPSTREAM_NAME, BRAND).leak())
+}
+
 /// The catalog text of `en` in the given language, `en` itself if there is none.
 pub fn translate_core(language: Language, en: &'static str) -> &'static str {
-    match language {
+    branded(match language {
         Language::German | Language::English => en,
         other => lookup(other, en).unwrap_or(en),
-    }
+    })
 }
 
 /// Same lookup for a text built at run time (owned strings).
 pub fn translate_core_owned(language: Language, en: &str) -> String {
-    match language {
-        Language::German | Language::English => en.to_string(),
-        other => lookup(other, en).unwrap_or(en).to_string(),
-    }
+    let text = match language {
+        Language::German | Language::English => en,
+        other => lookup(other, en).unwrap_or(en),
+    };
+    text.replace(UPSTREAM_NAME, BRAND)
 }
 
 /// Picks the text for the active language.
 pub fn l(de: &'static str, en: &'static str) -> &'static str {
     match language() {
-        Language::German => de,
-        Language::English => en,
+        Language::German => branded(de),
         other => translate_core(other, en),
     }
 }
@@ -406,6 +425,20 @@ mod tests {
         assert_eq!(
             translate_core(Language::Spanish, "no such text 123"),
             "no such text 123"
+        );
+    }
+
+    #[test]
+    fn texts_show_the_own_name() {
+        let text = Text::new("Caruspex Demo-Auto", "Caruspex demo car");
+        for info in languages() {
+            let shown = with_language(info.id, || text.get());
+            assert!(shown.contains(BRAND), "{}: {shown}", info.code);
+            assert_eq!(shown, with_language(info.id, || text.get()));
+        }
+        assert_eq!(
+            translate_core(Language::English, "Spark plugs"),
+            "Spark plugs"
         );
     }
 

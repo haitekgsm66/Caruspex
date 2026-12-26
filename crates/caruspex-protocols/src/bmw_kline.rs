@@ -44,6 +44,7 @@
 //! addresses (32, A4, 00, 72) have no such proof, so their names say "address
 //! unconfirmed".
 
+use caruspex_data::ecu_addresses::{EcuDefinition, EcuKind, ecu_from_ids, ecu_scan_list};
 use caruspex_i18n::l;
 use caruspex_link::timing::sleep_ms;
 use caruspex_link::{ByteStream, LineParity};
@@ -154,6 +155,24 @@ enum Kind {
     Infotainment,
 }
 
+impl Kind {
+    fn ecu_kind(self) -> EcuKind {
+        match self {
+            Kind::Engine => EcuKind::Engine,
+            Kind::Gearbox => EcuKind::Gearbox,
+            Kind::Brakes => EcuKind::Brakes,
+            Kind::Airbag => EcuKind::Airbag,
+            Kind::Instruments => EcuKind::Instruments,
+            Kind::Immobilizer | Kind::Body => EcuKind::Body,
+            Kind::Lighting => EcuKind::Lighting,
+            Kind::Climate => EcuKind::Climate,
+            Kind::Parking => EcuKind::Parking,
+            Kind::Seats => EcuKind::Seats,
+            Kind::Infotainment => EcuKind::Infotainment,
+        }
+    }
+}
+
 fn kind_name(kind: Kind) -> &'static str {
     match kind {
         Kind::Engine => l("Motor", "Engine"),
@@ -250,6 +269,30 @@ pub(crate) const KWP_MODULES: &[BmwModule] = &[
     BmwModule::new(0x64, "PDC", Kind::Parking),
     BmwModule::new(0x63, "CCC/M-ASK", Kind::Infotainment),
 ];
+
+/// The units to ask over D-CAN (K+DCAN cable): those of the BMW list, with
+/// the names of the E60 generation, which kept its addresses when diagnosis
+/// moved from the K-line to CAN in 03/2007, and the ones only it has.
+pub fn dcan_units() -> Vec<EcuDefinition> {
+    let mut list = ecu_scan_list("BMW");
+    for module in KWP_MODULES {
+        let address = i32::from(module.address);
+        let at = list.iter().position(|d| d.extended_address == address);
+        let mut unit = ecu_from_ids(
+            0x6F1,
+            0x600 + u32::from(module.address),
+            false,
+            &module.name(),
+        );
+        unit.family = "BMW".to_string();
+        unit.kind = module.kind.ecu_kind();
+        match at {
+            Some(at) => list[at] = unit,
+            None => list.push(unit),
+        }
+    }
+    list
+}
 
 /// The name of the unit at `address` as reached with `protocol`. The same
 /// number means different units in the two address maps (0x60 is the park

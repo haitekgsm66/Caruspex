@@ -16,6 +16,7 @@ import { VehicleDiagram } from "../components/VehicleDiagram";
 import { J1939UnitsCard } from "../components/J1939";
 import { localeNumber, t, translator } from "../i18n";
 import type { TermId } from "../lib/glossary";
+import { askAssistant } from "../assistant/start";
 import { emitApp } from "../lib/store";
 import { navigate } from "../shell/nav";
 import { useBackendEvent } from "../lib/hooks";
@@ -27,6 +28,7 @@ import "./FaultsPage.css";
 const tr = translator("caruspex::FaultsPage");
 const tw = translator("caruspex::WhatToDoPage");
 const tt = translator("caruspex::Truck");
+const ta = translator("caruspex::Assistant");
 
 // Colour for a Severity value (severityColour in FaultsPage.cpp): Info, Low,
 // Medium, High, Critical.
@@ -409,6 +411,8 @@ function FaultDetail({
   onZoneClick: (zone: CarZone) => void;
 }) {
   const { fault, info, where } = entry;
+  // The assistant knows the codes of cars, not those of J1939.
+  const truck = useSession((s) => s.j1939);
   const tone = severityColor(info.severity);
   // The kind carries its explanation; the rest follows as plain text.
   const meta: string[] = [];
@@ -439,6 +443,11 @@ function FaultDetail({
         <div className="faults-advice">
           <div className="strong">{tr("Darf ich weiterfahren?")}</div>
           <div>{info.advice}</div>
+          {truck ? null : (
+            <Button variant="primary" icon="message" onClick={() => askAssistant(fault.code)}>
+              {ta("Assistenten fragen")}
+            </Button>
+          )}
         </div>
 
         <VehicleDiagram

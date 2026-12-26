@@ -176,13 +176,22 @@ impl Elm327 {
     }
 
     /// The extra buses this adapter can reach in the current session: only
-    /// with an STN chip that has the transceivers, connected to a car on CAN.
+    /// with an STN chip that has the transceivers, or a PassThru device that
+    /// can choose the pins, connected to a car on CAN.
     pub fn stn_extra_buses(&self) -> Vec<StnBus> {
-        if self.connected && self.stn && self.is_can() && !self.listen_only {
+        if self.connected && self.is_can() && !self.listen_only && self.other_buses_by_transport() {
+            vec![StnBus::MediumSpeed, StnBus::SingleWire]
+        } else if self.connected && self.stn && self.is_can() && !self.listen_only {
             stn_buses(&self.stn_id)
         } else {
             Vec::new()
         }
+    }
+
+    fn other_buses_by_transport(&self) -> bool {
+        self.transport
+            .as_ref()
+            .is_some_and(|t| t.has_other_can_buses())
     }
 
     /// After a successful connect: what an STN chip offers on top.
@@ -302,6 +311,16 @@ impl Elm327 {
     /// on those buses; address the units with UDS and switch back to
     /// [`StnBus::HighSpeed`] afterwards.
     pub fn switch_stn_bus(&mut self, bus: StnBus) -> Result<(), String> {
+        if self.connected && self.is_can() && self.other_buses_by_transport() {
+            if bus == self.stn_bus {
+                return Ok(());
+            }
+            if let Some(t) = self.transport.as_mut() {
+                t.switch_can_bus(bus)?;
+            }
+            self.now_on(bus, "J2534");
+            return Ok(());
+        }
         if !self.connected || !self.stn || !self.is_can() || self.listen_only {
             return Err(l(
                 "Das geht nur mit einem OBDLink (STN-Chip) an einem Auto mit CAN.",
@@ -333,18 +352,22 @@ impl Elm327 {
                 )
             ));
         }
+        self.now_on(bus, &format!("STP {preset}"));
+        Ok(())
+    }
+
+    fn now_on(&mut self, bus: StnBus, how: &str) {
         self.stn_bus = bus;
         self.protocol_text = if bus == StnBus::HighSpeed {
             self.hs_protocol_text.clone()
         } else {
-            format!("{} (STP {preset})", bus.name())
+            format!("{} ({how})", bus.name())
         };
         self.log(&format!(
             "{}{}",
             l("  Umgeschaltet auf ", "  Switched to "),
             bus.name()
         ));
-        Ok(())
     }
 }
 

@@ -1,0 +1,8 @@
+{
+ "c-dcan-1": "No enviado: la petición es demasiado larga para el cable K+DCAN.",
+ "c-dcan-2": "Del cable no vuelve nada. ¿Está enchufado en la toma OBD (el coche lo alimenta) y es este el puerto correcto?",
+ "c-dcan-3": "Interruptor del cable",
+ "c-dcan-4": "Ya no se puede acceder al cable K+DCAN.",
+ "c-dcan-5": "El cable funciona, pero ninguna centralita responde por D-CAN. ¿Está el interruptor en D-CAN y el contacto dado? Los BMW hasta aproximadamente 03/2007 van por la K-Line, en la página BMW por K-Line.",
+ "c-dcan-6": "El interruptor debe estar en D-CAN, la posición derecha en la mayoría de los cables. Los cables sin interruptor solo sirven si admiten D-CAN."
+}

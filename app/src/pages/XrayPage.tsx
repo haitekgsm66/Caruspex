@@ -83,7 +83,7 @@ export default function XrayPage() {
   });
 
   // --- The owner's own 3D model --------------------------------------------------------
-  const { garageCar, setSessionModel, ownModel, modelState, keepModel, pickModel } = useOwnModel({ vin, shown, sceneRef, mode, layout });
+  const { brandModel, garageCar, setSessionModel, ownModel, modelState, keepModel, pickModel } = useOwnModel({ vin, shown, sceneRef, mode, layout, body: drawn });
 
   // Packets for everything the OBD side reads.
   const engineKey = useMemo(() => ecuInputs.find((e) => e.kind === EcuKind.Engine)?.key ?? "obd-engine", [ecuInputs]);
@@ -102,10 +102,20 @@ export default function XrayPage() {
 
   // --- Layers and cuts --------------------------------------------------------------------------
   const [layers, setLayers] = useState<Record<Layer, boolean>>({ body: true, drivetrain: true, cooling: true, energy: true, electrics: true, network: true });
+  // The hologram of the brand stands alone at first; its chips bring the parts
+  // in. A drawn car shows them all.
+  useEffect(() => {
+    const parts = !brandModel;
+    setLayers({ body: true, drivetrain: parts, cooling: parts, energy: parts, electrics: parts, network: true });
+  }, [brandModel]);
   useEffect(() => sceneRef.current?.setLayers(layers), [layers, mode]);
   useEffect(() => sceneRef.current?.setSection(section), [section, mode, carKey]);
   const [exploded, setExploded] = useState(false);
   useEffect(() => sceneRef.current?.setExplode(exploded), [exploded, mode, carKey]);
+  // Nothing to take apart while the drivetrain is hidden.
+  useEffect(() => {
+    if (exploded) setLayers((l) => ({ ...l, drivetrain: true }));
+  }, [exploded]);
   const statsOn = devFlags.includes("stats");
   // "bare": the car alone over the whole window, without the page and the
   // controls, for the pictures of tools/xray_shots.py.
@@ -198,7 +208,7 @@ export default function XrayPage() {
     <Page className="xray-page" wide>
       <PageHeader
         title={tr("Röntgenansicht")}
-        subtitle={subtitle}
+        state={subtitle}
         actions={
           <>
             <Button icon="cpu" disabled={!connected || !!scanning} onClick={() => void startScan()}>

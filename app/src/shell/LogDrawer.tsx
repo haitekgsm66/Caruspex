@@ -3,6 +3,7 @@
 // file for playing it back later.
 import { useEffect, useRef, useState } from "react";
 import { call, type SharedRecording } from "../api";
+import { PLAIN } from "../brand";
 import { Icon } from "../components/Icon";
 import { toast } from "../components/Toast";
 import { Button } from "../components/ui";
@@ -135,19 +136,22 @@ export function LogDrawer({ open, onClose }: { open: boolean; onClose: () => voi
           >
             {recording ? t(MW, "Aufzeichnung beenden") : t(MW, "Aufzeichnen")}
           </Button>
-          <Button
-            variant="ghost"
-            small
-            icon="file"
-            disabled={recording}
-            title={t(
-              "caruspex::Share",
-              "Eine Aufnahme ohne die letzten Stellen der VIN und ohne Anschlussnamen zum Anhängen an ein GitHub-Issue packen",
-            )}
-            onClick={() => void openShare()}
-          >
-            {t("caruspex::Share", "Mitschnitt teilen")}
-          </Button>
+          {/* It ends on GitHub, where this brand takes no reports. */}
+          {PLAIN ? null : (
+            <Button
+              variant="ghost"
+              small
+              icon="file"
+              disabled={recording}
+              title={t(
+                "caruspex::Share",
+                "Eine Aufnahme ohne die letzten Stellen der VIN und ohne Anschlussnamen zum Anhängen an ein GitHub-Issue packen",
+              )}
+              onClick={() => void openShare()}
+            >
+              {t("caruspex::Share", "Mitschnitt teilen")}
+            </Button>
+          )}
           <Button variant="ghost" small onClick={clearLog}>
             {t(MW, "Leeren")}
           </Button>

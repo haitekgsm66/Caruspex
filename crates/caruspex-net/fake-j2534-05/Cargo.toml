@@ -1,0 +1,13 @@
+# A J2534-1 05.00 driver DLL for the tests of caruspex-net, built and loaded
+# by tests/j2534_05.rs. Not part of the main workspace.
+[package]
+name = "fake-j2534-05"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[workspace]

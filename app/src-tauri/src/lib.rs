@@ -7,8 +7,10 @@
 #![deny(unsafe_code)]
 
 mod advice;
+mod ai;
 #[cfg(target_os = "android")]
 mod android;
+mod carplay;
 mod cli;
 mod commands;
 mod compare;
@@ -83,6 +85,8 @@ pub struct AppState {
     pub installing: AtomicBool,
     /// The last exchanges and the problem reports (problem.rs).
     pub problems: Arc<problem::Problems>,
+    /// A CarPlay/Android-Auto retrofit tool running right now (carplay.rs).
+    pub carplay_child: Mutex<Option<std::process::Child>>,
 }
 
 /// The worker's events into the window, the live values into the trip
@@ -331,6 +335,7 @@ pub fn run() {
             // From here on a panic leaves a report on this computer (and
             // nothing else); the interface offers it.
             crash::install(crash::reports_dir(&data_dir), handle.clone());
+            let _ = std::fs::remove_file(ai::old_key_path(&config_dir));
             let values = settings::load_settings(&config_dir);
 
             // The language of the command line and of the settings, for the
@@ -363,6 +368,7 @@ pub fn run() {
                 update: Mutex::new(None),
                 installing: AtomicBool::new(false),
                 problems,
+                carplay_child: Mutex::new(None),
             });
             commands::open_log_file(&handle, &values);
 
@@ -460,6 +466,7 @@ pub fn run() {
             commands::open_tcp,
             commands::open_demo,
             commands::open_enet,
+            commands::open_dcan,
             commands::open_can,
             commands::scan_ble,
             commands::bluetooth_access,
@@ -512,6 +519,9 @@ pub fn run() {
             commands::ask_left_out_unit,
             commands::alarm_notice,
             commands::clear_uds_ecu,
+            commands::expert_check,
+            commands::expert_send,
+            commands::expert_end,
             commands::open_kkl,
             commands::close_kkl,
             commands::start_basic_setting,
@@ -528,6 +538,7 @@ pub fn run() {
             commands::kkl_test_save_report,
             commands::kkl_test_reveal,
             commands::lookup_dtc,
+            commands::ai_request,
             commands::locate_dtc,
             commands::what_to_do,
             commands::dtc_lexicon,
@@ -548,6 +559,10 @@ pub fn run() {
             commands::vehicle_anatomy,
             commands::decode_vin,
             commands::match_vin,
+            carplay::carplay_tool_pick,
+            carplay::carplay_tool_status,
+            carplay::carplay_tool_run,
+            carplay::carplay_tool_stop,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Caruspex")

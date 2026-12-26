@@ -1,0 +1,22 @@
+{
+ "c-expert-1": "Gönderilmedi: Flash yazma, bellek erişimi ve bilinmeyen servisler uzman modunda da kapalıdır.",
+ "c-expert-2": "Gönderilmedi: 7 bayttan uzun istekler yalnızca J2534 veya CAN cihazı, DoIP ya da OBDLink ile gider, ELM327 ile gitmez.",
+ "c-expert-3": "Gönderilmedi: Lütfen tam hex baytlar yazın, örneğin 22 F1 90.",
+ "c-expert-4": "Gönderilmedi: Bu kontrol ünitesinin kendi adresi yok, istek hepsine giderdi.",
+ "c-expert-5": "Olumlu yanıt",
+ "c-expert-6": "Kontrol ünitesi hâlâ çalışıyor, son yanıtı zamanında gelmedi. İstek tekrarlanmadı, lütfen sonucu geri okuyun.",
+ "c-expert-7": "Bu J2534 cihazı şuna geçemiyor: ",
+ "c-expert-8": "Bu kontrol ünitesi CAN üzerinden KWP2000 konuşuyor. Henüz araçta denenmedi.",
+ "c-expert-9": "Tanı oturumunu değiştirme",
+ "c-expert-10": "Arıza hafızasını silme",
+ "c-expert-11": "Aktüatör kumandası",
+ "c-expert-12": "Okuma",
+ "c-expert-13": "Kontrol ünitesini yeniden başlatma",
+ "c-expert-14": "Rutin",
+ "c-expert-15": "Security Access (güvenlik erişimi)",
+ "c-expert-16": "Arıza kaydını açma veya kapatma",
+ "c-expert-17": "Kontrol ünitesinin iletişimini açma veya kapatma",
+ "c-expert-18": "Bağlantıyı canlı tutma",
+ "c-expert-19": "Veri yazma (tanımlayıcı)",
+ "c-expert-20": "Veri yazma (yerel)"
+}

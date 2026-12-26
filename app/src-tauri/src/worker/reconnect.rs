@@ -37,6 +37,7 @@ impl Job {
                 | Job::OpenTcp { .. }
                 | Job::OpenDemo
                 | Job::OpenEnet { .. }
+                | Job::OpenDcan { .. }
                 | Job::OpenCan { .. }
                 | Job::ScanBle { .. }
                 | Job::OpenBle { .. }

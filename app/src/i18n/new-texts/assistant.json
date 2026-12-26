@@ -1,0 +1,1098 @@
+[
+ {
+  "context": "caruspex::Assistant",
+  "de": "%1 bis %2 mbar",
+  "en": "%1 to %2 mbar",
+  "tr": {
+   "tr": "%1 ila %2 mbar"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "In deinem Auto steht der Code %1: %2.",
+  "en": "Your car has the code %1 stored: %2.",
+  "tr": {
+   "tr": "Aracında %1 kodu kayıtlı: %2."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Dazu steht %1 im Speicher. So ein Fehler kann verhindern, dass der Filter sich freibrennt. Er gehört zuerst repariert, sonst kommt der Filterfehler wieder.",
+  "en": "%1 is stored as well. A fault like this can keep the filter from burning itself clean. It has to be repaired first, or the filter fault comes back.",
+  "tr": {
+   "tr": "Hafızada ayrıca %1 var. Böyle bir arıza filtrenin kendini temizlemesini engelleyebilir. Önce o onarılmalı, yoksa filtre arızası geri gelir."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Dein Auto gibt den Druck am Partikelfilter nicht über die normale Diagnose heraus. Ohne diesen Wert kann ich die Ursache nicht eingrenzen, und raten will ich nicht.",
+  "en": "Your car does not give out the pressure at the particulate filter over standard diagnostics. Without it I cannot narrow down the cause, and I do not want to guess.",
+  "tr": {
+   "tr": "Aracın partikül filtresindeki basıncı standart teşhis üzerinden vermiyor. Bu değer olmadan nedeni daraltamam, tahmin de yürütmek istemem."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich finde mit drei kurzen Messungen heraus, wo es hakt. Die Werte lese ich selbst, du bedienst nur Schlüssel und Gaspedal. Stell das Auto draußen ab, Handbremse an, Gang raus oder Hebel auf P. Der Auspuff wird heiß: nicht über trockenem Gras parken.",
+  "en": "I will find out with three short measurements where the problem is. I read the values myself, you only handle the key and the accelerator. Park the car outside, handbrake on, out of gear or the lever in P. The exhaust gets hot: do not park over dry grass.",
+  "tr": {
+   "tr": "Sorunun nerede olduğunu üç kısa ölçümle bulacağım. Değerleri ben okurum, sen sadece kontağı ve gaz pedalını kullanırsın. Aracı açık havada park et, el frenini çek, vitesi boşa veya P konumuna al. Egzoz ısınır: kuru otların üzerine park etme."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Auto steht bereit",
+  "en": "The car is ready",
+  "tr": {
+   "tr": "Araç hazır"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Lieber später",
+  "en": "Maybe later",
+  "tr": {
+   "tr": "Sonra yapalım"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Kein Problem. Komm wieder, wenn das Auto draußen steht.",
+  "en": "No problem. Come back when the car is outside.",
+  "tr": {
+   "tr": "Sorun değil. Araç açık havadayken tekrar gel."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "%1 U/min",
+  "en": "%1 rpm",
+  "tr": {
+   "tr": "%1 d/dk"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Kühlwasser %1 °C",
+  "en": "Coolant %1 °C",
+  "tr": {
+   "tr": "Soğutma suyu %1 °C"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich messe, bitte so lassen ...",
+  "en": "Measuring, please keep it like this ...",
+  "tr": {
+   "tr": "Ölçüyorum, lütfen böyle tut ..."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich bekomme keine Werte mehr vom Auto. Prüfe die Verbindung und fang dann noch einmal an.",
+  "en": "I no longer get values from the car. Check the connection and then start again.",
+  "tr": {
+   "tr": "Araçtan artık değer alamıyorum. Bağlantıyı kontrol et, sonra yeniden başla."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Der Filter brennt sich gerade selbst frei, das nennt sich Regeneration. Der Auspuff ist jetzt sehr heiß. Stell den Motor nicht ab, sondern fahr weiter, bis es fertig ist. Miss danach noch einmal, jetzt wären die Werte falsch.",
+  "en": "The filter is burning itself clean right now, this is called regeneration. The exhaust is very hot. Do not switch the engine off, keep driving until it is finished. Measure again afterwards, the values would be wrong now.",
+  "tr": {
+   "tr": "Filtre şu anda kendini temizliyor, buna rejenerasyon denir. Egzoz şu an çok sıcak. Motoru durdurma, bitene kadar sürmeye devam et. Sonra yeniden ölç, şimdi değerler yanlış çıkar."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Erste Messung: Zündung an, aber den Motor nicht starten. Läuft er schon, stell ihn ab und schalte die Zündung wieder ein.",
+  "en": "First measurement: ignition on, but do not start the engine. If it is running, switch it off and turn the ignition back on.",
+  "tr": {
+   "tr": "Birinci ölçüm: kontağı aç ama motoru çalıştırma. Motor çalışıyorsa durdur ve kontağı yeniden aç."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Drucksensor bei stehendem Motor",
+  "en": "Pressure sensor with the engine off",
+  "tr": {
+   "tr": "Motor dururken basınç sensörü"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Der Motor läuft noch.",
+  "en": "The engine is still running.",
+  "tr": {
+   "tr": "Motor hâlâ çalışıyor."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich warte auf Werte vom Auto ...",
+  "en": "Waiting for values from the car ...",
+  "tr": {
+   "tr": "Araçtan değer bekliyorum ..."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Geht nicht, weiter",
+  "en": "Not possible, go on",
+  "tr": {
+   "tr": "Olmuyor, devam et"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Bei stehendem Motor müsste der Druck fast null sein, der Sensor zeigt aber %1. Damit kann ich den anderen Messungen nicht trauen.",
+  "en": "With the engine off the pressure should be almost zero, but the sensor shows %1. So I cannot trust the other measurements.",
+  "tr": {
+   "tr": "Motor dururken basınç neredeyse sıfır olmalıydı ama sensör %1 gösteriyor. Bu yüzden diğer ölçümlere güvenemem."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Gut, bei stehendem Motor zeigt der Sensor %1, also fast null.",
+  "en": "Good, with the engine off the sensor shows %1, so almost zero.",
+  "tr": {
+   "tr": "Güzel, motor dururken sensör %1 gösteriyor, yani neredeyse sıfır."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Zweite Messung: starte den Motor und lass ihn im Leerlauf laufen, kein Gas. Ist er kalt, dauert es, bis er warm ist. Ich warte und sage Bescheid.",
+  "en": "Second measurement: start the engine and let it idle, no accelerator. If it is cold, it takes a while to warm up. I will wait and let you know.",
+  "tr": {
+   "tr": "İkinci ölçüm: motoru çalıştır ve rölantide bırak, gaza basma. Motor soğuksa ısınması zaman alır. Ben bekler, haber veririm."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Leerlauf mit warmem Motor",
+  "en": "Idling with a warm engine",
+  "tr": {
+   "tr": "Sıcak motorla rölanti"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Starte jetzt den Motor.",
+  "en": "Start the engine now.",
+  "tr": {
+   "tr": "Şimdi motoru çalıştır."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Der Motor wird warm: %1 von %2 °C.",
+  "en": "The engine is warming up: %1 of %2 °C.",
+  "tr": {
+   "tr": "Motor ısınıyor: %1 / %2 °C."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Bitte kein Gas geben.",
+  "en": "Please do not press the accelerator.",
+  "tr": {
+   "tr": "Lütfen gaza basma."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Messung überspringen",
+  "en": "Skip this measurement",
+  "tr": {
+   "tr": "Bu ölçümü atla"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Im Leerlauf sind es %1. Üblich sind grob %2.",
+  "en": "At idle it is %1. Roughly %2 is usual.",
+  "tr": {
+   "tr": "Rölantide %1. Normali kabaca %2."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Letzte Messung: gib langsam Gas bis etwa 3000 U/min und halte die Drehzahl ein paar Sekunden. Der Gang bleibt draußen.",
+  "en": "Last measurement: slowly press the accelerator to about 3000 rpm and hold it there for a few seconds. Stay out of gear.",
+  "tr": {
+   "tr": "Son ölçüm: yavaşça gaz ver, yaklaşık 3000 devire çık ve birkaç saniye orada tut. Vites boşta kalsın."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Etwa 3000 U/min im Stand",
+  "en": "About 3000 rpm, standing",
+  "tr": {
+   "tr": "Dururken yaklaşık 3000 devir"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Etwas weniger Gas.",
+  "en": "A little less.",
+  "tr": {
+   "tr": "Gazı biraz azalt."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Mehr Gas, bis etwa 3000 U/min.",
+  "en": "More, up to about 3000 rpm.",
+  "tr": {
+   "tr": "Biraz daha gaz ver, yaklaşık 3000 devire kadar."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "So hoch dreht er nicht",
+  "en": "It does not rev that high",
+  "tr": {
+   "tr": "O kadar devir almıyor"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Danke, du kannst vom Gas. Bei etwa 3000 U/min sind es %1, üblich sind grob %2.",
+  "en": "Thank you, you can let go. At about 3000 rpm it is %1, roughly %2 is usual.",
+  "tr": {
+   "tr": "Teşekkürler, gazı bırakabilirsin. Yaklaşık 3000 devirde %1, normali kabaca %2."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Wichtig: die üblichen Werte sind allgemeine Richtwerte, nicht die deines Autos. Kauf wegen dieser Messung noch kein Teil, lass das Ergebnis erst bestätigen.",
+  "en": "Important: the usual values are general guidance, not those of your car. Do not buy a part because of this measurement, have the result confirmed first.",
+  "tr": {
+   "tr": "Önemli: normal değerler genel referanstır, senin aracının değerleri değildir. Bu ölçüme bakıp hemen parça alma, önce sonucu doğrulat."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Quelle der Richtwerte",
+  "en": "Source of the guide values",
+  "tr": {
+   "tr": "Referans değerlerin kaynağı"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Die Werte sind deutlich.",
+  "en": "The values are clear.",
+  "tr": {
+   "tr": "Değerler belirgin."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Das ist ein Hinweis, noch kein Beweis.",
+  "en": "This is a hint, not proof yet.",
+  "tr": {
+   "tr": "Bu bir ipucu, henüz kesin kanıt değil."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Such zuerst beim Drucksensor des Filters: Sensor, seine zwei Schläuche und der Stecker. Solange dafür ein Code gespeichert ist, sagt der gemessene Druck nichts Sicheres über den Filter.",
+  "en": "Look at the pressure sensor of the filter first: the sensor, its two hoses and the plug. As long as a code for it is stored, the measured pressure says nothing certain about the filter.",
+  "tr": {
+   "tr": "Önce filtrenin basınç sensörüne bak: sensör, iki hortumu ve soketi. Onun için bir kod kayıtlı olduğu sürece ölçülen basınç filtre hakkında kesin bir şey söylemez."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ergebnis: wahrscheinlich stimmt der Drucksensor nicht, oder sein Stecker oder Schlauch.",
+  "en": "Result: the pressure sensor is probably wrong, or its plug or hose.",
+  "tr": {
+   "tr": "Sonuç: büyük olasılıkla basınç sensörü, soketi veya hortumu sorunlu."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ergebnis: der Druck steigt mit der Drehzahl kaum an. Das passt zu einem abgerutschten, gerissenen oder verstopften Schlauch am Drucksensor oder zu einem beschädigten Filter, der die Abgase durchlässt.",
+  "en": "Result: the pressure hardly rises with the engine speed. That fits a hose at the pressure sensor that is off, torn or blocked, or a damaged filter that lets the exhaust through.",
+  "tr": {
+   "tr": "Sonuç: basınç devirle neredeyse hiç artmıyor. Bu, basınç sensörünün çıkmış, yırtılmış veya tıkanmış hortumuna ya da egzozu geçiren hasarlı bir filtreye uyuyor."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ergebnis: der Filter ist voller Ruß und brennt sich nicht richtig frei.",
+  "en": "Result: the filter is full of soot and does not burn itself clean properly.",
+  "tr": {
+   "tr": "Sonuç: filtre kurumla dolu ve kendini düzgün temizleyemiyor."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ergebnis: der Druck ist zu hoch, obwohl das Auto wenig Ruß meldet. Das passt zu Asche, die sich nicht freibrennen lässt.",
+  "en": "Result: the pressure is too high although the car reports little soot. That fits ash, which cannot be burned off.",
+  "tr": {
+   "tr": "Sonuç: araç az kurum bildirdiği hâlde basınç çok yüksek. Bu, yakılarak temizlenemeyen küle uyuyor."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ergebnis: der Filter lässt zu wenig durch, er ist verstopft. Ob mit Ruß oder mit Asche, verrät dein Auto mir nicht.",
+  "en": "Result: the filter lets too little through, it is clogged. Your car does not tell me whether with soot or with ash.",
+  "tr": {
+   "tr": "Sonuç: filtre yeterince geçirmiyor, tıkanmış. Kurumla mı külle mi tıkandığını aracın bana söylemiyor."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ergebnis: der Druck am Filter ist im Moment unauffällig. Der Filter ist also gerade nicht verstopft.",
+  "en": "Result: the pressure at the filter is normal at the moment. So the filter is not clogged right now.",
+  "tr": {
+   "tr": "Sonuç: filtredeki basınç şu an normal. Yani filtre şu anda tıkalı değil."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich habe zu wenig messen können, um die Ursache einzugrenzen.",
+  "en": "I could not measure enough to narrow down the cause.",
+  "tr": {
+   "tr": "Nedeni daraltmak için yeterince ölçüm yapamadım."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Als Nächstes: bei kaltem, stehendem Motor die beiden Schläuche und den Stecker am Drucksensor ansehen. Sitzt alles fest und ist nichts gerissen, soll die Werkstatt den Sensor prüfen.",
+  "en": "Next: with the engine cold and off, look at the two hoses and the plug of the pressure sensor. If everything is tight and nothing is torn, have the workshop test the sensor.",
+  "tr": {
+   "tr": "Sıradaki adım: motor soğuk ve dururken basınç sensörünün iki hortumuna ve soketine bak. Hepsi yerindeyse ve yırtık yoksa sensörü servise kontrol ettir."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Als Nächstes: bei kaltem Motor die beiden Schläuche am Drucksensor ansehen. Sind sie in Ordnung, muss die Werkstatt den Filter prüfen.",
+  "en": "Next: with the engine cold, look at the two hoses of the pressure sensor. If they are fine, the workshop has to check the filter.",
+  "tr": {
+   "tr": "Sıradaki adım: motor soğukken basınç sensörünün iki hortumuna bak. Sağlamlarsa filtreyi servisin kontrol etmesi gerekir."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Als Nächstes: herausfinden, warum er sich nicht freibrennt. Oft sind es viele kurze Fahrten oder ein anderer Fehler im Motor. Danach kann die Werkstatt entscheiden, ob eine Regeneration noch möglich ist.",
+  "en": "Next: find out why it does not burn itself clean. Often it is many short trips or another fault in the engine. After that the workshop can decide whether a regeneration is still possible.",
+  "tr": {
+   "tr": "Sıradaki adım: neden kendini temizleyemediğini bulmak. Çoğu zaman sebep sık kısa yolculuklar veya motordaki başka bir arızadır. Ardından rejenerasyonun hâlâ mümkün olup olmadığına servis karar verebilir."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Als Nächstes: in der Werkstatt die Aschemenge auslesen lassen. Asche bekommt man nur durch Reinigen oder Tauschen des Filters weg.",
+  "en": "Next: have the workshop read out the amount of ash. Ash only goes away by cleaning or replacing the filter.",
+  "tr": {
+   "tr": "Sıradaki adım: serviste kül miktarını okut. Kül yalnızca filtreyi temizleterek veya değiştirerek gider."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Als Nächstes: in der Werkstatt Ruß- und Aschemenge auslesen lassen. Davon hängt ab, ob eine Regeneration reicht.",
+  "en": "Next: have the workshop read out the amounts of soot and ash. They decide whether a regeneration is enough.",
+  "tr": {
+   "tr": "Sıradaki adım: serviste kurum ve kül miktarını okut. Rejenerasyonun yetip yetmeyeceği buna bağlı."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Als Nächstes: nicht auf Verdacht den Filter tauschen. Kommt der Code wieder, miss gleich noch einmal, dann sieht man, ob der Druck nur zeitweise falsch ist.",
+  "en": "Next: do not replace the filter on suspicion. If the code comes back, measure again right away, then you can see whether the pressure is only wrong at times.",
+  "tr": {
+   "tr": "Sıradaki adım: şüpheyle filtre değiştirme. Kod geri gelirse hemen yeniden ölç, basıncın yalnızca ara sıra mı bozulduğu böyle anlaşılır."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Versuch es noch einmal mit warmem Motor, oder gib den Zettel unten der Werkstatt.",
+  "en": "Try again with a warm engine, or give the note below to the workshop.",
+  "tr": {
+   "tr": "Motor sıcakken yeniden dene ya da aşağıdaki notu servise ver."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Auto: %1",
+  "en": "Car: %1",
+  "tr": {
+   "tr": "Araç: %1"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "unbekannt",
+  "en": "unknown",
+  "tr": {
+   "tr": "bilinmiyor"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Fehlercodes: %1",
+  "en": "Fault codes: %1",
+  "tr": {
+   "tr": "Arıza kodları: %1"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Differenzdruck, Motor aus: %1",
+  "en": "Differential pressure, engine off: %1",
+  "tr": {
+   "tr": "Fark basıncı, motor kapalı: %1"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Differenzdruck, Leerlauf warm: %1",
+  "en": "Differential pressure, warm idle: %1",
+  "tr": {
+   "tr": "Fark basıncı, sıcak rölanti: %1"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Differenzdruck, etwa 3000 U/min ohne Last: %1",
+  "en": "Differential pressure, about 3000 rpm without load: %1",
+  "tr": {
+   "tr": "Fark basıncı, yüksüz yaklaşık 3000 d/dk: %1"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Beladung bis zur nächsten Regeneration: %1 %",
+  "en": "Load up to the next regeneration: %1 %",
+  "tr": {
+   "tr": "Sonraki rejenerasyona kadar doluluk: %1 %"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Rußmasse laut Steuergerät: %1 g",
+  "en": "Soot mass according to the control unit: %1 g",
+  "tr": {
+   "tr": "Kontrol ünitesine göre kurum kütlesi: %1 g"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Seit der letzten Regeneration: %1 km",
+  "en": "Since the last regeneration: %1 km",
+  "tr": {
+   "tr": "Son rejenerasyondan beri: %1 km"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Zettel für die Werkstatt:",
+  "en": "Note for the workshop:",
+  "tr": {
+   "tr": "Servis için not:"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Zur Serviceseite",
+  "en": "To the service page",
+  "tr": {
+   "tr": "Servis sayfasına git"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich führe dich durch das Zurückstellen der Serviceanzeige. Du machst das mit den Tasten im Auto, ich schreibe nichts ins Auto. Ist der Ölwechsel oder die Inspektion wirklich gemacht?",
+  "en": "I will guide you through resetting the service reminder. You do it with the buttons in the car, I write nothing to the car. Has the oil change or the inspection really been done?",
+  "tr": {
+   "tr": "Servis göstergesini sıfırlarken sana yol göstereceğim. Bunu araçtaki düğmelerle sen yaparsın, ben araca hiçbir şey yazmam. Yağ değişimi veya bakım gerçekten yapıldı mı?"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ja, ist gemacht",
+  "en": "Yes, it is done",
+  "tr": {
+   "tr": "Evet, yapıldı"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Nein, noch nicht",
+  "en": "No, not yet",
+  "tr": {
+   "tr": "Hayır, henüz değil"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Dann lass die Anzeige stehen, sonst erinnert dich das Auto zu spät.",
+  "en": "Then leave the reminder on, or the car will remind you too late.",
+  "tr": {
+   "tr": "O zaman göstergeyi bırak, yoksa araç seni çok geç uyarır."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich weiß noch nicht, welches Auto es ist. Verbinde dich mit dem Auto, oder such es auf der Serviceseite nach Marke und Modell.",
+  "en": "I do not know yet which car it is. Connect to the car, or look it up by make and model on the service page.",
+  "tr": {
+   "tr": "Hangi araç olduğunu henüz bilmiyorum. Araca bağlan ya da servis sayfasında marka ve modele göre ara."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Bei deinem Auto stellt laut Hersteller die Werkstatt die Anzeige zurück.",
+  "en": "According to the maker, the workshop resets the reminder on your car.",
+  "tr": {
+   "tr": "Üreticiye göre bu araçta göstergeyi servis sıfırlıyor."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Für dein Auto habe ich keine Quelle mit allen Schritten. Schau in die Betriebsanleitung unter Service oder Ölwechsel.",
+  "en": "I have no source with all the steps for your car. Look in the owner's manual under service or oil change.",
+  "tr": {
+   "tr": "Aracın için bütün adımları gösteren bir kaynağım yok. Kullanım kılavuzunda servis veya yağ değişimi bölümüne bak."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Für dein Auto gibt es mehrere Wege. Welcher passt?",
+  "en": "There are several ways for your car. Which one fits?",
+  "tr": {
+   "tr": "Aracın için birkaç yol var. Hangisi uyuyor?"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Meine Anleitung beschreibt ein anderes Baujahr dieses Modells. Passt etwas nicht, brich ab.",
+  "en": "My instructions describe another model year of this car. If something does not match, stop.",
+  "tr": {
+   "tr": "Talimatlarım bu modelin başka bir yılını anlatıyor. Uymayan bir şey olursa bırak."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Die Anleitung stammt aus diesem Markt: %1. Die Tasten können bei dir anders sein.",
+  "en": "The instructions come from this market: %1. The buttons may be different in your car.",
+  "tr": {
+   "tr": "Talimatlar şu pazardan: %1. Senin aracında düğmeler farklı olabilir."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Lies erst alle Schritte, manche müssen schnell aufeinander folgen:",
+  "en": "Read all the steps first, some have to follow each other quickly:",
+  "tr": {
+   "tr": "Önce bütün adımları oku, bazılarının hızlıca art arda yapılması gerekir:"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Hat geklappt",
+  "en": "It worked",
+  "tr": {
+   "tr": "Oldu"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Schritt für Schritt",
+  "en": "Step by step",
+  "tr": {
+   "tr": "Adım adım"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Klappt nicht",
+  "en": "It does not work",
+  "tr": {
+   "tr": "Olmuyor"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Schritt %1 von %2: %3",
+  "en": "Step %1 of %2: %3",
+  "tr": {
+   "tr": "Adım %1 / %2: %3"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Weiter",
+  "en": "Next",
+  "tr": {
+   "tr": "Devam"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Prima, dann ist die Anzeige zurückgestellt.",
+  "en": "Great, the reminder is reset.",
+  "tr": {
+   "tr": "Harika, gösterge sıfırlandı."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Schalte die Zündung aus, warte kurz und versuch es von vorn. Klappt es wieder nicht, hat dein Auto wohl eine andere Anzeige.",
+  "en": "Switch the ignition off, wait a moment and try again from the start. If it fails again, your car probably has another display.",
+  "tr": {
+   "tr": "Kontağı kapat, biraz bekle ve baştan dene. Yine olmazsa aracında muhtemelen başka bir gösterge var."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Darfst du weiterfahren?",
+  "en": "May you keep driving?",
+  "tr": {
+   "tr": "Sürmeye devam edebilir misin?"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Häufige Ursachen:",
+  "en": "Common causes:",
+  "tr": {
+   "tr": "Sık görülen nedenler:"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Das kannst du selbst nachsehen:",
+  "en": "You can check this yourself:",
+  "tr": {
+   "tr": "Bunlara kendin bakabilirsin:"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Verbinde dich zuerst mit dem Auto, dann kann ich messen.",
+  "en": "Connect to the car first, then I can measure.",
+  "tr": {
+   "tr": "Önce araca bağlan, sonra ölçebilirim."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Verbinden",
+  "en": "Connect",
+  "tr": {
+   "tr": "Bağlan"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Beispielauto",
+  "en": "Example car",
+  "tr": {
+   "tr": "Örnek araç"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Teile anlernen, codieren und Schlüssel anmelden kann dieses Programm nicht. Das macht ein Fachbetrieb, oft auch aus der Ferne.",
+  "en": "This program cannot teach in parts, code control units or register keys. A specialist does that, often remotely as well.",
+  "tr": {
+   "tr": "Bu program parça tanıtamaz, kodlama yapamaz ve anahtar tanıtamaz. Bunu uzman bir firma yapar, çoğu zaman uzaktan da olur."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Notiere dafür Marke, Modell, Baujahr, das getauschte Teil und seine Teilenummer, dann geht es schneller.",
+  "en": "Note down the make, model, year, the part that was replaced and its part number, that makes it quicker.",
+  "tr": {
+   "tr": "Marka, model, yıl, değişen parça ve parça numarasını not al, iş daha hızlı ilerler."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Hallo! Verbinde dich mit dem Auto, dann sehe ich mir die Fehler an. Wobei soll ich helfen?",
+  "en": "Hello! Connect to the car and I will look at the faults. What can I help you with?",
+  "tr": {
+   "tr": "Merhaba! Araca bağlan, arızalara bakayım. Sana nasıl yardımcı olabilirim?"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Hallo! Diese Fehler habe ich im Auto gefunden. Welchen sollen wir uns ansehen?",
+  "en": "Hello! I found these faults in the car. Which one should we look at?",
+  "tr": {
+   "tr": "Merhaba! Araçta bu arızaları buldum. Hangisine bakalım?"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Hallo! Im Auto ist gerade kein Fehler gespeichert. Wobei soll ich helfen?",
+  "en": "Hello! No fault is stored in the car right now. What can I help you with?",
+  "tr": {
+   "tr": "Merhaba! Araçta şu an kayıtlı arıza yok. Sana nasıl yardımcı olabilirim?"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Hallo! Wobei soll ich helfen?",
+  "en": "Hello! What can I help you with?",
+  "tr": {
+   "tr": "Merhaba! Sana nasıl yardımcı olabilirim?"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Serviceanzeige zurückstellen",
+  "en": "Reset the service reminder",
+  "tr": {
+   "tr": "Servis göstergesini sıfırla"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Teil oder Schlüssel anlernen",
+  "en": "Teach in a part or key",
+  "tr": {
+   "tr": "Parça veya anahtar tanıt"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Beispiel ansehen: Partikelfilter",
+  "en": "See an example: particulate filter",
+  "tr": {
+   "tr": "Örneği gör: partikül filtresi"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Assistent",
+  "en": "Assistant",
+  "tr": {
+   "tr": "Asistan"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Beenden",
+  "en": "Stop",
+  "tr": {
+   "tr": "Bitir"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Neues Gespräch",
+  "en": "New conversation",
+  "tr": {
+   "tr": "Yeni sohbet"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Beispiel mit erfundenen Werten, nicht dein Auto.",
+  "en": "Example with made up values, not your car.",
+  "tr": {
+   "tr": "Uydurma değerlerle örnek, senin aracın değil."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Assistenten fragen",
+  "en": "Ask the assistant",
+  "tr": {
+   "tr": "Asistana sor"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "mindestens %1 U/min",
+  "en": "at least %1 rpm",
+  "tr": {
+   "tr": "en az %1 d/dk"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "%1 bis %2 U/min",
+  "en": "%1 to %2 rpm",
+  "tr": {
+   "tr": "%1 ila %2 d/dk"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich lese Werte aus dem Auto",
+  "en": "I am reading values from the car",
+  "tr": {
+   "tr": "Araçtan değer okuyorum"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Bring den Motor auf %1 und halte ihn dort.",
+  "en": "Bring the engine to %1 and hold it there.",
+  "tr": {
+   "tr": "Motoru %1 aralığına getir ve orada tut."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich warte auf die ersten Werte ...",
+  "en": "Waiting for the first values ...",
+  "tr": {
+   "tr": "İlk değerleri bekliyorum ..."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Einen Moment, ich messe ...",
+  "en": "One moment, I am measuring ...",
+  "tr": {
+   "tr": "Bir saniye, ölçüyorum ..."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Abbrechen",
+  "en": "Cancel",
+  "tr": {
+   "tr": "İptal"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich komme gerade nicht ins Internet. Hängt der Computer am WLAN des Adapters, hat er oft keine andere Verbindung.",
+  "en": "I cannot reach the internet right now. A computer on the adapter's Wi-Fi often has no other connection.",
+  "tr": {
+   "tr": "Şu an internete ulaşamıyorum. Bilgisayar adaptörün Wi-Fi ağına bağlıysa çoğu zaman başka bağlantısı olmaz."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Die KI ist gerade überlastet. Versuch es in einer Minute noch einmal.",
+  "en": "The AI is overloaded right now. Try again in a minute.",
+  "tr": {
+   "tr": "Yapay zeka şu an yoğun. Bir dakika sonra tekrar dene."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich denke nach ...",
+  "en": "Thinking ...",
+  "tr": {
+   "tr": "Düşünüyorum ..."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich sehe nach ...",
+  "en": "Having a look ...",
+  "tr": {
+   "tr": "Bakıyorum ..."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Dabei kann ich nicht helfen. Frag mich gern etwas anderes zu deinem Auto.",
+  "en": "I cannot help with that. Feel free to ask me something else about your car.",
+  "tr": {
+   "tr": "Bu konuda yardımcı olamam. Aracınla ilgili başka bir şey sorabilirsin."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Die Antwort ist abgerissen. Versuch es bitte noch einmal.",
+  "en": "The answer broke off. Please try again.",
+  "tr": {
+   "tr": "Cevap yarıda kesildi. Lütfen tekrar dene."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Noch einmal versuchen",
+  "en": "Try again",
+  "tr": {
+   "tr": "Tekrar dene"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Hilf mir bei dem Fehler %1.",
+  "en": "Help me with the fault %1.",
+  "tr": {
+   "tr": "%1 arızasında bana yardım et."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Speichern",
+  "en": "Save",
+  "tr": {
+   "tr": "Kaydet"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Nachricht an den Assistenten",
+  "en": "Message to the assistant",
+  "tr": {
+   "tr": "Asistana mesaj"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Schreib, was dein Auto macht ...",
+  "en": "Write what your car does ...",
+  "tr": {
+   "tr": "Aracının ne yaptığını yaz ..."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Gleich kannst du wieder schreiben ...",
+  "en": "You can write again in a moment ...",
+  "tr": {
+   "tr": "Birazdan yine yazabilirsin ..."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Senden",
+  "en": "Send",
+  "tr": {
+   "tr": "Gönder"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Sagt dir Schritt für Schritt, was zu tun ist, und liest die Werte selbst.",
+  "en": "Tells you step by step what to do and reads the values itself.",
+  "tr": {
+   "tr": "Ne yapacağını adım adım söyler, değerleri kendisi okur."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Hallo, ich brauche Hilfe bei meinem Auto.",
+  "en": "Hello, I need help with my car.",
+  "tr": {
+   "tr": "Merhaba, aracım için yardıma ihtiyacım var."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Per WhatsApp schreiben",
+  "en": "Write on WhatsApp",
+  "tr": {
+   "tr": "WhatsApp'tan yaz"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Deine freien Gespräche mit der KI sind für diesen Monat aufgebraucht. Schreib uns einfach direkt.",
+  "en": "Your free conversations with the AI are used up for this month. Just write to us directly.",
+  "tr": {
+   "tr": "Bu ayki ücretsiz yapay zeka sohbetlerin bitti. Bize doğrudan yazabilirsin."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Dieses Gespräch ist zu lang geworden. Fang ein neues an oder schreib uns direkt.",
+  "en": "This conversation has become too long. Start a new one or write to us directly.",
+  "tr": {
+   "tr": "Bu sohbet çok uzadı. Yeni bir sohbet başlat veya bize doğrudan yaz."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Die KI macht gerade Pause, weil sie sehr viel gefragt wurde. Schreib uns einfach direkt.",
+  "en": "The AI is taking a break because it was asked a great deal. Just write to us directly.",
+  "tr": {
+   "tr": "Yapay zeka çok yoğun kullanıldığı için şu an ara verdi. Bize doğrudan yazabilirsin."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Diese Version des Programms ist zu alt für die KI. Lade bitte die neue von unserer Webseite.",
+  "en": "This version of the program is too old for the AI. Please download the new one from our website.",
+  "tr": {
+   "tr": "Programın bu sürümü yapay zeka için eski. Lütfen yenisini web sitemizden indir."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Die KI ist im Moment nicht erreichbar. Schreib uns einfach direkt.",
+  "en": "The AI cannot be reached at the moment. Just write to us directly.",
+  "tr": {
+   "tr": "Yapay zekaya şu an ulaşılamıyor. Bize doğrudan yazabilirsin."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Ich komme so nicht weiter. Unsere Fachleute sehen sich das gern an.",
+  "en": "I am not getting further this way. Our specialists will gladly have a look.",
+  "tr": {
+   "tr": "Böyle ilerleyemiyorum. Uzmanlarımız buna seve seve bakar."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Mit der KI schreiben",
+  "en": "Write with the AI",
+  "tr": {
+   "tr": "Yapay zekayla yazış"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Deine Nachrichten, das Automodell, Fehlercodes und Messwerte gehen über unseren Server an Anthropic in den USA, den Anbieter der KI. Die Fahrgestellnummer nicht. Schreib bitte keine Namen oder Adressen. Die KI kann sich irren: Lass wichtige Ergebnisse prüfen.",
+  "en": "Your messages, the car model, fault codes and readings go through our server to Anthropic in the USA, the provider of the AI. The VIN does not. Please do not write names or addresses. The AI can be wrong: have important results checked.",
+  "tr": {
+   "tr": "Mesajların, araç modeli, arıza kodları ve ölçüm değerleri sunucumuz üzerinden yapay zeka sağlayıcısı Anthropic'e (ABD) gider. Şasi numarası gitmez. Lütfen isim veya adres yazma. Yapay zeka yanılabilir, önemli sonuçları kontrol ettir."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Einverstanden",
+  "en": "Agree",
+  "tr": {
+   "tr": "Kabul ediyorum"
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Es geht um das Anlernen oder Codieren eines Teils oder Schlüssels.",
+  "en": "It is about teaching in or coding a part or a key.",
+  "tr": {
+   "tr": "Bir parçanın veya anahtarın tanıtılması ya da kodlanması hakkında."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Den Code %1 kenne ich nicht genau.",
+  "en": "I do not know the code %1 exactly.",
+  "tr": {
+   "tr": "%1 kodunu tam olarak tanımıyorum."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Soll ich mit der KI weitersuchen und dafür Werte messen? Oder schreib uns direkt.",
+  "en": "Shall I go on searching with the AI and measure values for it? Or write to us directly.",
+  "tr": {
+   "tr": "Yapay zekayla aramaya devam edip değer ölçeyim mi? Ya da bize doğrudan yaz."
+  }
+ },
+ {
+  "context": "caruspex::Assistant",
+  "de": "Mit der KI weitersuchen",
+  "en": "Go on with the AI",
+  "tr": {
+   "tr": "Yapay zekayla devam et"
+  }
+ }
+]

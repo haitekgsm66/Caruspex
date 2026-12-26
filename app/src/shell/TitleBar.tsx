@@ -3,6 +3,7 @@
 // The empty parts are a drag region; double-click maximises.
 import { useEffect, useState, type CSSProperties } from "react";
 import { insideTauri, type UpdateInfo } from "../api";
+import { BRAND } from "../brand";
 import { Icon } from "../components/Icon";
 import { Spinner } from "../components/ui";
 import { t } from "../i18n";
@@ -80,10 +81,10 @@ export function TitleBar({
         </button>
       ) : null}
       <div className="logo-mark" data-tauri-drag-region>
-        <Icon name="car" size={18} stroke={2} />
+        <img src="/brand-icon.svg" alt="" draggable={false} />
       </div>
       <span className="brand" data-tauri-drag-region>
-        Caruspex
+        {BRAND.name}
       </span>
       <span className="version" data-tauri-drag-region>
         v{version}

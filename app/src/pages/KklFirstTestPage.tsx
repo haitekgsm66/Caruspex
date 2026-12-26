@@ -12,6 +12,7 @@ import { call } from "../api";
 import type { KklSavedReport, KklStepState, KklTestReport, KklTestStep, KklWakeRow } from "../api";
 import { Icon, type IconName } from "../components/Icon";
 import { toast } from "../components/Toast";
+import { BRAND } from "../brand";
 import { Button, Card, Check, Note, Page, PageHeader, Select, Spinner, type Option } from "../components/ui";
 import { translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
@@ -25,7 +26,7 @@ const tr = translator("caruspex::KklFirstTestPage");
 // worker/kkl_test.rs: the simulated A2 of caruspex_demo::a2, with a fault
 // after a colon for the dev pages ("sim:a2:slow-read").
 export const A2_SIM = "sim:a2";
-const ISSUE_PAGE = "https://github.com/SenseiIssei/Caruspex/issues/new";
+const ISSUE_PAGE = `${BRAND.repository}/issues/new`;
 
 type Variant = "a2-14" | "a2-16fsi" | "other";
 
@@ -75,7 +76,7 @@ export function issueUrl(report: KklTestReport, variant: Variant, includeVin: bo
   const form = VARIANT_FORM[variant];
   const clean = (text: string) => (includeVin ? text : maskPrivate(text));
   const lines = [
-    `KKL ${report.kind === "cable" ? "cable test" : "first test on the car"} from Caruspex ${report.version}.`,
+    `KKL ${report.kind === "cable" ? "cable test" : "first test on the car"} from ${BRAND.name} ${report.version}.`,
     "",
     `Result: ${report.verdict.kind} (${report.verdict.headline})`,
   ];

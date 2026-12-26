@@ -1,0 +1,22 @@
+{
+ "c-expert-1": "Non envoyé : le flashage, l'accès mémoire et les services inconnus restent bloqués, même en mode expert.",
+ "c-expert-2": "Non envoyé : plus de 7 octets ne passent que par une interface J2534 ou CAN, DoIP ou un OBDLink, pas par un ELM327.",
+ "c-expert-3": "Non envoyé : saisissez des octets hexadécimaux entiers, par exemple 22 F1 90.",
+ "c-expert-4": "Non envoyé : ce calculateur n'a pas d'adresse propre, la requête irait à tous.",
+ "c-expert-5": "Réponse positive",
+ "c-expert-6": "Le calculateur travaille encore, sa réponse finale n'est pas arrivée à temps. La requête n'a pas été répétée, relisez le résultat.",
+ "c-expert-7": "Cet appareil J2534 ne peut pas passer sur ",
+ "c-expert-8": "Ce calculateur parle KWP2000 sur CAN. Pas encore vérifié sur une voiture.",
+ "c-expert-9": "changer la session de diagnostic",
+ "c-expert-10": "effacer la mémoire de défauts",
+ "c-expert-11": "commander un actionneur",
+ "c-expert-12": "lire",
+ "c-expert-13": "redémarrer le calculateur",
+ "c-expert-14": "routine",
+ "c-expert-15": "accès de sécurité",
+ "c-expert-16": "activer ou couper l'enregistrement des défauts",
+ "c-expert-17": "commuter la communication du calculateur",
+ "c-expert-18": "maintenir la connexion",
+ "c-expert-19": "écrire des données (identifiant)",
+ "c-expert-20": "écrire des données (local)"
+}

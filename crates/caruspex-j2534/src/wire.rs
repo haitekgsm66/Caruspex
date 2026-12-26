@@ -182,6 +182,9 @@ fn encode_ioctl(out: &mut Out, request: &Ioctl) {
         Ioctl::ClearRxBuffer => {
             out.u8(6);
         }
+        Ioctl::AddFunctionalAddress(addresses) => {
+            out.u8(7).bytes(addresses);
+        }
     }
 }
 
@@ -208,6 +211,7 @@ fn decode_ioctl(input: &mut In<'_>) -> io::Result<Ioctl> {
         4 => Ioctl::FastInit(input.message()?),
         5 => Ioctl::ClearTxBuffer,
         6 => Ioctl::ClearRxBuffer,
+        7 => Ioctl::AddFunctionalAddress(input.bytes()?),
         _ => return Err(broken("ioctl")),
     })
 }
@@ -511,6 +515,10 @@ mod tests {
             Call::Ioctl {
                 target: 4,
                 request: Ioctl::ClearTxBuffer,
+            },
+            Call::Ioctl {
+                target: 4,
+                request: Ioctl::AddFunctionalAddress(vec![0x6B]),
             },
             Call::LastError,
         ];

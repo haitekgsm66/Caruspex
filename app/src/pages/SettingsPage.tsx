@@ -12,6 +12,7 @@ import { Button, Card, Check, NumberInput, Page, PageHeader, Segmented, Select, 
 import { LANGUAGES, t, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
 import { isIos, isMobileApp } from "../lib/platform";
+import { BRAND, WEBSITE, WHATSAPP } from "../brand";
 import { setAppearance, type Appearance } from "../lib/theme";
 import { deleteAllData, restart } from "../state/deleteData";
 import { useStore } from "../lib/store";
@@ -27,14 +28,10 @@ const tu = translator("caruspex::Usability");
 const td = translator("caruspex::DeleteData");
 const tp = translator("caruspex::Problem");
 
-// "Übersetzung verbessern": the guide for translators in the repository.
-const TRANSLATING_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md";
-// "Auf Ko-fi unterstützen": the only way to give something back, never shown anywhere else.
-const KOFI_URL = "https://ko-fi.com/senseiissei";
-// "Frage oder Problem?": by mail or in public on GitHub. Nothing is filled in, so nothing private goes along unseen.
-const MAIL_URL = "mailto:dev@senseiissei.dev";
-const ISSUES_URL = "https://github.com/SenseiIssei/Caruspex/issues/new/choose";
-
+// The project this one is based on. Its MIT licence asks that the notice stays.
+const UPSTREAM = "Based on Caruspex, Copyright (c) 2026 SenseiIssei, MIT License (github.com/SenseiIssei/Caruspex)";
+// The 3D car: CC BY 4.0 asks for the names and that it was changed.
+const CAR_MODEL = "3D car: \"Car Concept\" by Eric Chadwick, Darmstadt Graphics Group GmbH, CC BY 4.0, modified; based on \"FREE Concept Car 004\" by Unity Fan (CC0)";
 function Group({ title, children, glow }: { title: string; children: ReactNode; glow?: boolean }) {
   return (
     <Card className={glow ? "settings-group glow" : "settings-group"} title={title}>
@@ -199,15 +196,6 @@ export default function SettingsPage() {
     change({ logPath: path });
   };
 
-  const interval = values.pollIntervalMs;
-  const pollHint =
-    interval === 0
-      ? tr("Null heißt: so schnell der Adapter mitkommt. Auf der K-Line ist das ohnehin durch das Protokoll begrenzt.")
-      : tr(
-          "Etwa %1 Abfragen je Sekunde. Ein sehr kleiner Wert schüttet die Oberfläche mit Signalen zu, ein großer lässt die Diagramme stocken.",
-          Math.trunc(1000 / interval),
-        );
-
   const receiver = useStore(problemStore, (s) => s.receiver);
   const baudOptions = [
     { value: 0, label: tr("Automatisch durchprobieren") },
@@ -286,7 +274,38 @@ export default function SettingsPage() {
             {tu("Einrichtungs-Assistent öffnen")}
           </Button>
         </Full>
-        <Hint>{tu("Führt Schritt für Schritt vom Adapter bis zur ersten Verbindung, wie beim ersten Start.")}</Hint>
+      </Group>
+
+      <Group title={tr("Frage oder Problem?")}>
+        <Full>
+          <div className="row wrap-row">
+            <Button icon="phone" onClick={() => void call("open_url", { url: WHATSAPP.url })}>
+              {`WhatsApp ${WHATSAPP.label}`}
+            </Button>
+            <Button icon="mail" onClick={() => void call("open_url", { url: `mailto:${BRAND.mail}` })}>
+              {BRAND.mail}
+            </Button>
+            <Button icon="globe" onClick={() => void call("open_url", { url: WEBSITE.url })}>
+              {WEBSITE.label}
+            </Button>
+            <Button icon="message" onClick={() => reportProblem()}>
+              {tp("Problem melden")}
+            </Button>
+          </div>
+        </Full>
+        {receiver ? (
+          <>
+            <Full>
+              <Check checked={values.autoReport} onChange={(v) => change({ autoReport: v, autoReportAsked: true })}>
+                {tp("Probleme künftig von selbst anonym melden")}
+              </Check>
+            </Full>
+            <Hint>{tp("Klappt etwas nicht, geht der Bericht ohne Nachfrage raus. Hier lässt sich das jederzeit abschalten.")}</Hint>
+          </>
+        ) : null}
+        <Full>
+          <MyReports />
+        </Full>
       </Group>
 
       <Group title={tu("Sehen und Bedienen")}>
@@ -295,7 +314,6 @@ export default function SettingsPage() {
             {tu("Hoher Kontrast")}
           </Check>
         </Full>
-        <Hint>{tu("Schwarzer oder weißer Grund, kräftige Ränder und Farben. Hilft bei schwachen Augen und in der Sonne.")}</Hint>
         <Row label={tu("Schriftgröße")}>
           <Select
             value={pick(fontOptions, values.fontScale)}
@@ -304,11 +322,6 @@ export default function SettingsPage() {
             aria-label={tu("Schriftgröße")}
           />
         </Row>
-        <Hint>
-          {tu(
-            "Vergrößert alles im Fenster, Schrift, Knöpfe und Diagramme. Jede Seite lässt sich mit der Tastatur bedienen: Tab springt weiter, Pfeiltasten wandern in der Seitenleiste und in Listen, Esc schließt Fenster.",
-          )}
-        </Hint>
       </Group>
 
       <Group title={tr("Verbindung")}>
@@ -339,11 +352,6 @@ export default function SettingsPage() {
             onChange={(v) => change({ adaptiveTiming: v })}
           />
         </Row>
-        <Hint>
-          {tr(
-            "Streckt oder kürzt jede Wartezeit. Ein träger Klon braucht mehr, ein gutes FTDI-Kabel kommt mit weniger aus. Die Abstufung bleibt erhalten: Löschen darf länger dauern als eine einzelne Abfrage.",
-          )}
-        </Hint>
         <Full>
           <Check checked={values.autoConnect} onChange={(v) => change({ autoConnect: v })}>
             {tr("Beim Start gleich mit dem zuletzt benutzten Anschluss verbinden")}
@@ -362,7 +370,6 @@ export default function SettingsPage() {
             onChange={(v) => change({ pollIntervalMs: v })}
           />
         </Row>
-        <Hint>{pollHint}</Hint>
         <Row label={tr("Zeitfenster der Diagramme")}>
           <SettingNumber
             value={values.chartWindowSeconds}
@@ -378,11 +385,6 @@ export default function SettingsPage() {
             {tr("Während der Messung auf neue Fehlercodes achten")}
           </Check>
         </Full>
-        <Hint>
-          {tr(
-            "Alle 30 Sekunden fragt Caruspex zwischen zwei Messwerten nach vorläufigen Fehlern. Kommt ein neuer Code dazu, meldet es ihn sofort, oft schon bevor die Motorkontrollleuchte angeht. Beim Messen der Beschleunigung ruht das.",
-          )}
-        </Hint>
       </Group>
 
       {pro ? (
@@ -409,11 +411,6 @@ export default function SettingsPage() {
             onChange={(v) => change({ clearAttempts: v })}
           />
         </Row>
-        <Hint>
-          {tr(
-            "Nach jedem Versuch wird nachgelesen. Bleibt ein Fehler stehen, liegt er meist noch an: dann hilft kein weiterer Versuch, sondern nur die Reparatur.",
-          )}
-        </Hint>
         <Full>
           <Check checked={values.confirmClear} onChange={(v) => change({ confirmClear: v })}>
             {tr("Vor dem Löschen nachfragen")}
@@ -500,11 +497,6 @@ export default function SettingsPage() {
                 {tr("Updates automatisch installieren")}
               </Check>
             </Full>
-            <Hint>
-              {tr(
-                "Caruspex installiert nur Pakete, deren Signatur zum eingebauten Schlüssel passt. Ohne automatische Installation fragt es vorher.",
-              )}
-            </Hint>
           </>
         )}
         <Row label={tr("Sprache")}>
@@ -518,74 +510,11 @@ export default function SettingsPage() {
           />
         </Row>
         <Hint>{tr("Sprache und Erscheinungsbild wechseln beim nächsten Start.")}</Hint>
-        <Full>
-          <Button icon="book" onClick={() => void call("open_url", { url: TRANSLATING_URL })}>
-            {tr("Übersetzung verbessern")}
-          </Button>
-        </Full>
-        <Hint>
-          {tr(
-            "Öffnet im Browser die Anleitung für Übersetzer auf GitHub: wie man einen Text verbessert oder eine Sprache ergänzt.",
-          )}
-        </Hint>
-      </Group>
-
-      <Group title={tp("Problem melden")}>
-        <Hint>{tp("Klappt etwas nicht? Ein Klick genügt, der Bericht ist schon fertig.")}</Hint>
-        <Full>
-          <Button icon="message" onClick={() => reportProblem()}>
-            {tp("Problem melden")}
-          </Button>
-        </Full>
-        {receiver ? (
-          <>
-            <Full>
-              <Check checked={values.autoReport} onChange={(v) => change({ autoReport: v, autoReportAsked: true })}>
-                {tp("Probleme künftig von selbst anonym melden")}
-              </Check>
-            </Full>
-            <Hint>{tp("Klappt etwas nicht, geht der Bericht ohne Nachfrage raus. Hier lässt sich das jederzeit abschalten.")}</Hint>
-          </>
-        ) : null}
-        <Full>
-          <MyReports />
-        </Full>
-      </Group>
-
-      <Group title={tr("Caruspex unterstützen")}>
-        <Hint>
-          {tr(
-            "Caruspex ist kostenlos und bleibt es. Ich entwickle es in meiner Freizeit. Wenn es dir einen Gang in die Werkstatt erspart hat, kannst du mir auf Ko-fi einen Kaffee spendieren.",
-          )}
-        </Hint>
-        <Full>
-          <Button icon="coffee" onClick={() => void call("open_url", { url: KOFI_URL })}>
-            {tr("Auf Ko-fi unterstützen")}
-          </Button>
-        </Full>
-        <Hint>{tr("Öffnet ko-fi.com/senseiissei im Browser.")}</Hint>
-      </Group>
-
-      <Group title={tr("Frage oder Problem?")}>
-        <Hint>
-          {tr(
-            "Schreib eine Mail an dev@senseiissei.dev oder melde dich auf GitHub, beides geht. Auf GitHub kann jeder mitlesen. Schick keine Fahrgestellnummer und keine anderen privaten Daten mit, wenn du das nicht möchtest.",
-          )}
-        </Hint>
-        <Full>
-          <div className="row wrap-row">
-            <Button icon="help" onClick={() => void call("open_url", { url: MAIL_URL })}>
-              {tr("Mail schreiben")}
-            </Button>
-            <Button icon="book" onClick={() => void call("open_url", { url: ISSUES_URL })}>
-              {tr("Auf GitHub schreiben")}
-            </Button>
-          </div>
-        </Full>
       </Group>
 
       <Group title={tr("Lizenzen und Datenquellen")}>
-        <Hint>{tr("Caruspex ist freie Software unter der MIT-Lizenz.")}</Hint>
+        <Hint>{UPSTREAM}</Hint>
+        <Hint>{CAR_MODEL}</Hint>
         <Hint>
           {tr(
             "Die Herstellerwerte für viele Modelle stammen aus OBDb (github.com/OBDb) und stehen unter der Lizenz CC BY-SA 4.0 (Namensnennung, Weitergabe unter gleichen Bedingungen). Die umgewandelten Daten liegen mit Lizenz und Liste der Quellen im Ordner data/obdb des Quellcodes.",

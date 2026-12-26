@@ -2853,3 +2853,92 @@ fn the_look_for_new_codes_comes_every_30_seconds_and_only_when_wanted() {
     worker.handle(Job::StopLive);
     assert!(!worker.poll_timer.active);
 }
+
+fn expert(worker: &mut Worker, sink: &Collect, hex: &str, confirmed: bool) -> serde_json::Value {
+    sink.take();
+    worker.handle(Job::ExpertSend {
+        request: 0x7E0,
+        response: 0x7E8,
+        extended29: false,
+        hex: hex.into(),
+        confirmed,
+    });
+    Collect::named(&sink.take(), "expert_reply")[0].clone()
+}
+
+/// The page asks before it sends; the worker does not rely on that.
+#[test]
+fn the_expert_mode_sends_changes_only_with_a_yes_and_only_to_a_found_unit() {
+    let (mut worker, sink) = demo_worker();
+    let reply = expert(&mut worker, &sink, "22 F1 90", false);
+    assert_eq!(reply["ok"], false, "before any scan");
+    worker.found_units = vec![(0x7E0, 0x7E8, false)];
+    let reply = expert(&mut worker, &sink, "22 F1 90", false);
+    assert_eq!(reply["ok"], true, "{reply}");
+    assert!(reply["answer"].as_str().unwrap().starts_with("62 F1 90"));
+    let reply = expert(&mut worker, &sink, "14 FF FF FF", false);
+    assert_eq!(
+        (&reply["ok"], &reply["answer"]),
+        (&false.into(), &"".into())
+    );
+    let reply = expert(&mut worker, &sink, "14 FF FF FF", true);
+    assert_eq!(reply["answer"], "54", "{reply}");
+    // No yes opens what is blocked.
+    let reply = expert(&mut worker, &sink, "10 02", true);
+    assert_eq!(
+        (&reply["ok"], &reply["answer"]),
+        (&false.into(), &"".into())
+    );
+}
+
+#[test]
+fn the_expert_mode_keeps_a_session_and_ends_it() {
+    let (mut worker, sink) = demo_worker();
+    worker.found_units = vec![(0x7E0, 0x7E8, false)];
+    sink.take();
+    worker.handle(Job::ExpertSend {
+        request: 0x7E0,
+        response: 0x7E8,
+        extended29: false,
+        hex: "10 03".into(),
+        confirmed: false,
+    });
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "expert_session")[0]["active"], true);
+    assert!(worker.expert.is_some());
+    worker.expert_tick();
+    assert!(worker.expert.is_some(), "tester present was answered");
+    worker.handle(Job::ExpertEnd);
+    assert!(worker.expert.is_none());
+    let events = sink.take();
+    assert_eq!(
+        Collect::named(&events, "expert_session")[0]["active"],
+        false
+    );
+    // Live values run as before.
+    worker.handle(Job::StartLive(vec![0x0C]));
+    worker.poll_tick();
+    assert!(!Collect::named(&sink.take(), "live_values").is_empty());
+}
+
+#[test]
+fn a_dcan_cable_on_a_port_that_is_not_there_says_so() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.handle(Job::OpenDcan {
+        device: "COM_NO_SUCH_PORT".into(),
+    });
+    let events = sink.take();
+    let failed = &Collect::named(&events, "failed")[0];
+    assert_eq!(failed["link"], "dcan");
+    assert!(
+        failed["error"]
+            .as_str()
+            .unwrap()
+            .contains("COM_NO_SUCH_PORT")
+    );
+    assert_eq!(
+        Collect::named(&events, "busy").last().unwrap()["active"],
+        false
+    );
+}

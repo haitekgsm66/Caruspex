@@ -93,7 +93,7 @@ type FilterFn = unsafe extern "system" fn(
     *mut u32,
 ) -> i32;
 type IoctlFn = unsafe extern "system" fn(u32, u32, *mut c_void, *mut c_void) -> i32;
-type LastErrorFn = unsafe extern "system" fn(*mut c_char) -> i32;
+pub(crate) type LastErrorFn = unsafe extern "system" fn(*mut c_char) -> i32;
 
 struct Functions {
     open: OpenFn,
@@ -122,7 +122,7 @@ unsafe impl Send for Dll {}
 ///
 /// # Safety
 /// `T` must be the function pointer type of the exported function.
-unsafe fn symbol<T: Copy>(library: &Library, name: &[u8]) -> Option<T> {
+pub(crate) unsafe fn symbol<T: Copy>(library: &Library, name: &[u8]) -> Option<T> {
     // SAFETY: the caller names the right type; the pointer is copied out and
     // only used while the library stays loaded (it lives in Dll).
     unsafe { library.get::<T>(name).ok().map(|s| *s) }
@@ -137,12 +137,51 @@ pub enum LoadError {
     Incomplete,
 }
 
+/// LoadLibrary. The libraries a driver brings along lie next to it, so a
+/// full path is searched there first instead of in the folder of the program.
+pub(crate) fn open_library(path: &str) -> Result<Library, LoadError> {
+    use libloading::os::windows::{LOAD_WITH_ALTERED_SEARCH_PATH, Library as WindowsLibrary};
+    let flags = if std::path::Path::new(path).is_absolute() {
+        LOAD_WITH_ALTERED_SEARCH_PATH
+    } else {
+        0 // undefined for anything else
+    };
+    // SAFETY: loading a PassThru driver runs its initialisation, which is
+    // what the user asked for by choosing it.
+    unsafe { WindowsLibrary::load_with_flags(path, flags) }
+        .map(Library::from)
+        .map_err(|_| LoadError::NotLoadable)
+}
+
+/// The driver in a DLL, whichever version of J2534-1 it follows. The
+/// functions tell: 05.00 has PassThruQueueMsgs instead of PassThruWriteMsgs.
+pub fn load_driver(path: &str) -> Result<Box<dyn PassThru>, LoadError> {
+    match Dll::load(path) {
+        Ok(dll) => Ok(Box::new(dll)),
+        Err(LoadError::Incomplete) => Ok(Box::new(crate::dll05::Dll05::load(path)?)),
+        Err(e) => Err(e),
+    }
+}
+
+/// PassThruGetLastError, the same in 04.04 and 05.00.
+pub(crate) fn read_last_error(function: Option<LastErrorFn>) -> String {
+    let Some(last_error) = function else {
+        return String::new();
+    };
+    let mut text = [0 as c_char; 256];
+    // SAFETY: J2534 writes at most 80 characters plus the terminator into the buffer.
+    unsafe { last_error(text.as_mut_ptr()) };
+    text[255] = 0;
+    // SAFETY: the buffer is terminated above.
+    unsafe { CStr::from_ptr(text.as_ptr()) }
+        .to_string_lossy()
+        .into_owned()
+}
+
 impl Dll {
     /// Loads the driver DLL; no device is opened yet.
     pub fn load(library: &str) -> Result<Dll, LoadError> {
-        // SAFETY: loading a PassThru driver runs its initialisation, which is
-        // what the user asked for by choosing it.
-        let module = unsafe { Library::new(library) }.map_err(|_| LoadError::NotLoadable)?;
+        let module = open_library(library)?;
         // SAFETY: the types follow SAE J2534-1 04.04.
         let functions = unsafe {
             (
@@ -363,6 +402,16 @@ impl PassThru for Dll {
                 );
                 (status, IoctlOut::Message(output.to_message()))
             }
+            Ioctl::AddFunctionalAddress(addresses) => {
+                let mut bytes = addresses.clone();
+                let mut input = SByteArray {
+                    num_of_bytes: bytes.len() as u32,
+                    byte_ptr: bytes.as_mut_ptr(),
+                };
+                let status =
+                    self.call_ioctl(target, id, (&mut input as *mut SByteArray).cast(), null);
+                (status, IoctlOut::Nothing)
+            }
             Ioctl::ClearTxBuffer | Ioctl::ClearRxBuffer => {
                 (self.call_ioctl(target, id, null, null), IoctlOut::Nothing)
             }
@@ -375,17 +424,7 @@ impl PassThru for Dll {
     }
 
     fn last_error(&mut self) -> String {
-        let Some(last_error) = self.functions.last_error else {
-            return String::new();
-        };
-        let mut text = [0 as c_char; 256];
-        // SAFETY: J2534 writes at most 80 characters plus the terminator into the buffer.
-        unsafe { last_error(text.as_mut_ptr()) };
-        text[255] = 0;
-        // SAFETY: the buffer is terminated above.
-        unsafe { CStr::from_ptr(text.as_ptr()) }
-            .to_string_lossy()
-            .into_owned()
+        read_last_error(self.functions.last_error)
     }
 
     fn library(&self) -> &str {

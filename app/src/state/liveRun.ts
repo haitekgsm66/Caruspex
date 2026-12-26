@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 import { call, on } from "../api";
 import { createStore, useStore } from "../lib/store";
 
-export type LiveUser = "live" | "gauges" | "board" | "drive" | "ev" | "trip" | "performance" | "xray" | "j1939";
+export type LiveUser = "live" | "gauges" | "board" | "drive" | "ev" | "trip" | "performance" | "xray" | "j1939" | "assistant";
 
 interface Want {
   pids: readonly number[];
@@ -100,6 +100,16 @@ export async function stopLive(user: LiveUser): Promise<void> {
 }
 
 export const liveRunning = (user: LiveUser): boolean => !!wants.get()[user];
+
+// The same news for code outside a page: something else has ended the
+// measurement, or the link is gone. Returns how to stop listening.
+export function onLiveEnded(user: LiveUser, fn: () => void): () => void {
+  const heard = (list: LiveUser[]) => {
+    if (list.includes(user)) fn();
+  };
+  ended.add(heard);
+  return () => void ended.delete(heard);
+}
 
 // Whether the measurement of this page runs. `onEnded`: something else has
 // ended it, not the page itself.

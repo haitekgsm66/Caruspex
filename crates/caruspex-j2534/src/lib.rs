@@ -1,4 +1,4 @@
-//! SAE J2534-1 (04.04) PassThru drivers as Caruspex uses them.
+//! SAE J2534-1 (04.04 and 05.00) PassThru drivers as Caruspex uses them.
 //!
 //! [`PassThru`] is the driver API with plain Rust types. It comes in two
 //! kinds: [`Dll`] loads the driver DLL into the program itself, [`Bridge`]
@@ -19,6 +19,8 @@ mod api;
 mod bridge;
 #[cfg(windows)]
 mod dll;
+#[cfg(windows)]
+mod dll05;
 mod wire;
 
 pub use api::{Ioctl, IoctlOut, Message, PassThru, constants, is_32bit_dll};
@@ -26,4 +28,4 @@ pub use api::{Ioctl, IoctlOut, Message, PassThru, constants, is_32bit_dll};
 pub use bridge::serve_pipe;
 pub use bridge::{Bridge, bridge_next_to_program, serve};
 #[cfg(windows)]
-pub use dll::{Dll, LoadError};
+pub use dll::{Dll, LoadError, load_driver};

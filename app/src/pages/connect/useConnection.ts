@@ -12,6 +12,7 @@ import { autoBle, canFdPossible, protocolOrderFor, rememberMode, type ConnectLat
 const tr = translator("caruspex::ConnectPage");
 // Texts of the truck option (SAE J1939).
 const tk = translator("caruspex::Truck");
+const tbmw = translator("caruspex::BmwPage");
 const MW = "caruspex::MainWindow";
 
 export function useConnection(latest: RefObject<ConnectLatest>) {
@@ -90,8 +91,10 @@ export function useConnection(latest: RefObject<ConnectLatest>) {
         markConnecting(s.truck ? tk("Starte den Demo-Lkw ...") : t(MW, "Starte das Demo-Auto ..."));
         void call("open_demo", { protocolOrder: order, truck: truckRateArg });
         break;
+      case "vci":
       case "can": {
-        const device = s.canDevices[s.canIndex]?.spec ?? "";
+        const vci = (override?.mode ?? s.mode) === "vci";
+        const device = vci ? s.vciSpec : (s.canDevices[s.canIndex]?.spec ?? "");
         if (!device) {
           showError(tr("Kein CAN-Interface gefunden. Treiber installiert und Gerät eingesteckt?"));
           return;
@@ -112,6 +115,13 @@ export function useConnection(latest: RefObject<ConnectLatest>) {
         markConnecting(host ? t(MW, "Verbinde über ENET mit %1 ...", host) : t(MW, "Suche den BMW über ENET ..."));
         const route = remembered("enet", (r) => !host || r.device === host);
         void call("open_enet", { host, protocolOrder: order, remembered: route });
+        break;
+      }
+      case "dcan": {
+        const device = s.port;
+        markConnecting(tbmw("Verbinde über das K+DCAN-Kabel ..."));
+        const route = remembered("dcan", (r) => !device || r.device === device);
+        void call("open_dcan", { device, protocolOrder: order, remembered: route });
         break;
       }
       case "ble": {

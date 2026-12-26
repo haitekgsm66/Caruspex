@@ -14,6 +14,7 @@ import type {
   BmwUnitRow,
   BrandFamily,
   EcuScanRow,
+  ExpertCheck,
   FaultRow,
   KklEcuInfo,
   LiveRow,
@@ -686,6 +687,40 @@ async function askLeftOutUnit(request: number): Promise<void> {
   if (row.present) emit("uds_ecu_result", { row });
   emit("uds_left_out_result", { request, name: def.name, present: row.present });
   emit("busy", { active: false });
+}
+
+// The expert mode of the simulated car: names a few services and answers
+// every request positively, a key (27 02) with "invalid key".
+function expertCheck(text: string): ExpertCheck {
+  const digits = text.replace(/\s/g, "").toUpperCase();
+  const hex = digits.replace(/(..)(?=.)/g, "$1 ");
+  const none = { service: "", changes: false, hex };
+  if (!/^([0-9A-F]{2})+$/.test(digits)) {
+    return { ...none, error: L("Nicht gesendet: Bitte ganze Hex-Bytes eingeben, zum Beispiel 22 F1 90.", "Not sent: please type whole hex bytes, for example 22 F1 90.") };
+  }
+  const reads: Record<string, string> = { "10": L("Diagnosesitzung wechseln", "change the diagnostic session"), "19": L("Lesen", "read"), "1A": L("Lesen", "read"), "22": L("Lesen", "read"), "3E": L("Verbindung halten", "tester present") };
+  const changes: Record<string, string> = { "27": L("Security Access (Freischaltung)", "security access"), "2E": L("Daten schreiben (Kennung)", "write data (identifier)"), "2F": L("Stellglied ansteuern", "control an actuator"), "31": L("Routine", "routine") };
+  const service = digits.slice(0, 2);
+  if (digits.startsWith("1002") || !(service in reads || service in changes)) {
+    return { ...none, error: L("Nicht gesendet: Flashen, Speicherzugriff und unbekannte Dienste sind auch im Expertenmodus gesperrt.", "Not sent: flashing, memory access and unknown services are blocked in the expert mode too.") };
+  }
+  return { error: "", service: reads[service] ?? changes[service] ?? "", changes: service in changes, hex };
+}
+
+async function expertSend(request: number, response: number, hex: string): Promise<void> {
+  await wait(300);
+  const bytes = hex.split(" ");
+  const badKey = hex.startsWith("27 02");
+  const first = (parseInt(bytes[0] ?? "0", 16) + 0x40).toString(16).toUpperCase();
+  const answer = badKey ? "7F 27 35" : [first, ...bytes.slice(1, 3), ...(hex.startsWith("27 01") ? ["12", "34", "56", "78"] : [])].join(" ");
+  if (bytes[0] === "10") emit("expert_session", { active: bytes[1] !== "01" });
+  emit("expert_reply", {
+    request,
+    response,
+    answer,
+    ok: !badKey,
+    message: badKey ? L("falscher Schlüssel", "invalid key") : L("Positive Antwort", "Positive answer"),
+  });
 }
 
 async function clearUdsEcu(request: number, response: number, extended29: boolean, name: string): Promise<void> {
@@ -1521,6 +1556,11 @@ export const workshopHandlers: PartialHandlers = {
   clear_uds_ecu: ({ request, response, extended29, name }) => {
     void clearUdsEcu(request, response, extended29, name);
   },
+  expert_check: ({ hex }) => expertCheck(hex),
+  expert_send: ({ request, response, hex }) => {
+    void expertSend(request, response, hex);
+  },
+  expert_end: () => emit("expert_session", { active: false }),
   probe_adapter: () => {
     void probeAdapter();
   },

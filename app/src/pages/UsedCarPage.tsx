@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { call, type UsedCarRow } from "../api";
 import type { IconName } from "../components/Icon";
 import { Icon } from "../components/Icon";
+import { PLAIN } from "../brand";
 import { RecallsOfVin } from "../components/Recalls";
 import { FindingRow, StatTile } from "../components/Tiles";
 import { Button, Card, Note, Page, PageHeader, Progress, TextInput } from "../components/ui";
@@ -337,27 +338,31 @@ export default function UsedCarPage() {
         </div>
       ) : (
         <div className="uc-columns">
-          <Card className="uc-findings" title={tr("Was geprüft wird")}>
-            <div className="uc-steps">
-              {(truck ? TRUCK_STEPS : STEPS).map((s, i) => (
-                <div key={i} className="uc-step">
-                  <div className="uc-step-icon">
-                    <Icon name={s.icon} size={18} />
+          {PLAIN ? null : (
+            <Card className="uc-findings" title={tr("Was geprüft wird")}>
+              <div className="uc-steps">
+                {(truck ? TRUCK_STEPS : STEPS).map((s, i) => (
+                  <div key={i} className="uc-step">
+                    <div className="uc-step-icon">
+                      <Icon name={s.icon} size={18} />
+                    </div>
+                    <div>
+                      <div className="uc-step-title">{s.title()}</div>
+                      <div className="subtle">{s.text()}</div>
+                    </div>
                   </div>
-                  <div>
-                    <div className="uc-step-title">{s.title()}</div>
-                    <div className="subtle">{s.text()}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
+                ))}
+              </div>
+            </Card>
+          )}
           <div className="uc-side">
-            <Note icon="lightbulb" title={tr("Tipp")}>
-              {tr(
-                "Vor der Probefahrt prüfen und danach noch einmal. Fehler, die erst unterwegs auftreten, zeigen sich dann im zweiten Durchgang.",
+            {PLAIN ? null : (
+              <Note icon="lightbulb" title={tr("Tipp")}>
+                {tr(
+                  "Vor der Probefahrt prüfen und danach noch einmal. Fehler, die erst unterwegs auftreten, zeigen sich dann im zweiten Durchgang.",
               )}
             </Note>
+            )}
             <Note icon="info" title={tr("Nur lesend")}>
               {truck
                 ? tc(

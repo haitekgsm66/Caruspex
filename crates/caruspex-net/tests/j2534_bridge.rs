@@ -10,6 +10,7 @@
 mod common;
 mod fake_driver;
 
+use caruspex_link::{StnBus, Transport};
 use caruspex_net::can_bus::{CanElm, KLineKind, open_j2534, open_j2534_kline, set_j2534_bridge};
 use caruspex_protocols::kwp1281::Ecu;
 use caruspex_protocols::vag_kline::VagKLine;
@@ -40,6 +41,11 @@ fn j2534_a_32_bit_driver_works_through_the_bridge() {
     let mut elm = MiniElm::new(CanElm::new(link, "J2534 32 bit", 500000));
     elm.connect("6").unwrap();
     assert_eq!(elm.read_vin(), "WAUZZZ8V5LA012345");
+    // The ioctls of the other pins and of J1850 PWM pass the pipe as well.
+    elm.transport.switch_can_bus(StnBus::MediumSpeed).unwrap();
+    elm.send("ATSH726", 1000);
+    assert_eq!(elm.send("3E00", 3000), ["7E00"]);
+    assert_eq!(elm.connect("1").as_deref(), Ok("SAE J1850 PWM"));
     drop(elm);
 
     // The driver's own refusal comes through the pipe.

@@ -22,6 +22,7 @@ import type {
   BmwUnitRow,
   BluetoothAccess,
   BrandFamily,
+  CarPlayToolStatus,
   CatalogMatch,
   CustomRow,
   DtcInfo,
@@ -54,6 +55,7 @@ import type {
   ProblemReports,
   SharedRecording,
   StatusRow,
+  ExpertCheck,
   UdsEcuRow,
   UpdateInfo,
   UpdateOutcome,
@@ -95,6 +97,14 @@ export interface Commands {
   // installs it; progress comes as update_progress. Rejects with a message.
   install_update: Cmd<None, UpdateOutcome>;
   open_url: Cmd<{ url: string }, void>;
+  // --- Retrofit (carplay.rs) ------------------------------------------------
+  // Picks the downloaded retrofit tool and remembers its path; null if cancelled.
+  carplay_tool_pick: Cmd<None, string | null>;
+  carplay_tool_status: Cmd<None, CarPlayToolStatus>;
+  // Launches the tool with an action; writes ("install" etc.) are confirmed
+  // in the interface first. Output comes as carplay_line, the end as carplay_done.
+  carplay_tool_run: Cmd<{ action: string; host?: string | null }, void>;
+  carplay_tool_stop: Cmd<None, void>;
   // The page of the system settings where an adapter is paired or its Wi-Fi
   // is joined. Windows and macOS only (hasSettingsPages in lib/platform.ts).
   open_system_settings: Cmd<{ page: "bluetooth" | "wifi" }, void>;
@@ -170,6 +180,8 @@ export interface Commands {
   open_demo: Cmd<{ protocolOrder: string; truck?: number }, void>;
   // Empty host: look for the car (ENET and DoIP).
   open_enet: Cmd<{ host: string; protocolOrder: string; remembered?: ConnectRoute }, void>;
+  // BMW's K+DCAN cable on D-CAN. Empty device: try every USB serial port.
+  open_dcan: Cmd<{ device: string; protocolOrder: string; remembered?: ConnectRoute }, void>;
   // "j2534:<dll>", "slcan:COM5", "socketcan:can0", with "@<bitrate>".
   open_can: Cmd<{ spec: string; protocolOrder: string; remembered?: ConnectRoute; truck?: number }, void>;
   // Answers with the ble_scan_finished event.
@@ -260,6 +272,11 @@ export interface Commands {
   // Asks one unit the last scan left out (uds_scan_started, leftOut).
   ask_left_out_unit: Cmd<{ request: number }, void>;
   clear_uds_ecu: Cmd<{ request: number; response: number; extended29: boolean; name: string }, void>;
+  // Expert mode (worker/expert.rs). The check sends nothing; a request that
+  // changes the unit is refused without confirmed.
+  expert_check: Cmd<{ hex: string }, ExpertCheck>;
+  expert_send: Cmd<{ request: number; response: number; extended29: boolean; hex: string; confirmed: boolean }, void>;
+  expert_end: Cmd<None, void>;
 
   // --- K-line (KWP1281 / KWP2000 over a KKL cable) ------------------------------
   open_kkl: Cmd<{ device: string; ecuAddress: number }, void>;
@@ -295,6 +312,9 @@ export interface Commands {
   clear_bmw_unit: Cmd<{ device: string; address: number; protocol: string }, void>;
 
   // --- Knowledge (core data, answered directly) --------------------------------
+  // One request of the assistant's chat to the server of the publisher.
+  // Rejects without a connection; a refusal of the server is an answer.
+  ai_request: Cmd<{ body: string }, { status: number; body: string }>;
   lookup_dtc: Cmd<{ code: string; brand: string }, DtcInfo>;
   locate_dtc: Cmd<{ code: string; brand: string }, ZoneInfo>;
   // "Was soll ich jetzt tun?" (crate caruspex-advice): everything the
@@ -342,6 +362,10 @@ export interface Events {
   log_lines: { lines: string[] };
   // Download of an update; total is 0 when the size is unknown.
   update_progress: { received: number; total: number };
+  // A line from the retrofit tool; err marks a line from its error stream.
+  carplay_line: { line: string; err: boolean };
+  // The retrofit tool ended; code is its exit code, null if unknown.
+  carplay_done: { code: number | null };
   // rawCan: the connection runs over a raw CAN interface (J2534, SLCAN,
   // SocketCAN), so the KKL pages can use VAG TP 2.0 on it.
   // stnBuses: the extra CAN buses an OBDLink can switch to ("ms", "sw").
@@ -449,6 +473,9 @@ export interface Events {
   // notAsked: units the adapter could not ask, for `reason`; only when others answered.
   uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string };
   uds_clear_result: { name: string; ok: boolean; message: string };
+  // answer: hex bytes, empty when nothing came or nothing was sent.
+  expert_reply: { request: number; response: number; answer: string; ok: boolean; message: string };
+  expert_session: { active: boolean };
   // BMW on the K-line: index counts every address and protocol of the
   // plan; error says why the scan could not run at all.
   bmw_scan_started: { total: number };

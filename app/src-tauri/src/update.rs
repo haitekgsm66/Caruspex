@@ -24,12 +24,12 @@ use crate::texts::args;
 /// The manifest of the newest release. GitHub answers this address with a
 /// redirect to the file of the latest release.
 const MANIFEST_URL: &str =
-    "https://github.com/SenseiIssei/Caruspex/releases/latest/download/latest.json";
+    "https://github.com/haitekgsm66/Caruspex/releases/latest/download/latest.json";
 /// Packages are only loaded from the releases of this repository.
-const DOWNLOAD_PREFIX: &str = "https://github.com/SenseiIssei/Caruspex/releases/download/";
-const RELEASE_PAGE: &str = "https://github.com/SenseiIssei/Caruspex/releases/tag/v";
+const DOWNLOAD_PREFIX: &str = "https://github.com/haitekgsm66/Caruspex/releases/download/";
+const RELEASE_PAGE: &str = "https://github.com/haitekgsm66/Caruspex/releases/tag/v";
 const MAC_DMG: &str =
-    "https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg";
+    "https://github.com/haitekgsm66/Caruspex/releases/latest/download/Caruspex-macos.dmg";
 
 /// The public half of the release key, as `tauri signer generate` writes it
 /// (base64 of the minisign public key file). The private half signs every
@@ -240,7 +240,7 @@ fn verify_package(path: &Path, signature: &str) -> Result<(), String> {
     }
 }
 
-/// Packages come from the releases of SenseiIssei/Caruspex; a test run may
+/// Packages come from the releases of haitekgsm66/Caruspex; a test run may
 /// also name local files.
 pub fn allowed_download(url: &str, testing: bool) -> bool {
     url.starts_with(DOWNLOAD_PREFIX)
@@ -775,11 +775,11 @@ mod tests {
         "pub_date": "2026-11-20T10:00:00Z",
         "platforms": {
             "windows-x86_64": {
-                "url": "https://github.com/SenseiIssei/Caruspex/releases/download/v0.10.1/Caruspex-0.10.1-windows-x64-setup.exe",
+                "url": "https://github.com/haitekgsm66/Caruspex/releases/download/v0.10.1/Caruspex-0.10.1-windows-x64-setup.exe",
                 "signature": "c2ln"
             },
             "linux-x86_64": {
-                "url": "https://github.com/SenseiIssei/Caruspex/releases/download/v0.10.1/Caruspex-0.10.1-linux-x86_64.AppImage",
+                "url": "https://github.com/haitekgsm66/Caruspex/releases/download/v0.10.1/Caruspex-0.10.1-linux-x86_64.AppImage",
                 "signature": "c2ln"
             }
         }
@@ -813,7 +813,7 @@ mod tests {
         );
         assert_eq!(
             found_in(&m, "0.10.0", None).unwrap().page(),
-            "https://github.com/SenseiIssei/Caruspex/releases/tag/v0.10.1"
+            "https://github.com/haitekgsm66/Caruspex/releases/tag/v0.10.1"
         );
         // No macOS package in this manifest: newer, but nothing to install.
         assert!(
@@ -985,7 +985,7 @@ mod tests {
     #[test]
     fn downloads_only_from_the_releases() {
         assert!(allowed_download(
-            "https://github.com/SenseiIssei/Caruspex/releases/download/v0.10.1/x.exe",
+            "https://github.com/haitekgsm66/Caruspex/releases/download/v0.10.1/x.exe",
             false
         ));
         assert!(!allowed_download("https://example.com/x.exe", false));

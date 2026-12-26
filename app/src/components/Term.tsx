@@ -4,6 +4,7 @@
 // that clip their content do not cut it off.
 import { useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { PLAIN } from "../brand";
 import { t } from "../i18n";
 import { glossaryEntry, type TermId } from "../lib/glossary";
 import { emitApp, emitAppWhenHeard } from "../lib/store";
@@ -11,6 +12,7 @@ import { emitApp, emitAppWhenHeard } from "../lib/store";
 // A line of words under a page header ("Begriffe: DTC, MIL, ..."), each
 // with its hint, for pages whose own texts come from the car.
 export function TermStrip({ ids }: { ids: readonly TermId[] }) {
+  if (PLAIN) return null;
   return (
     <div className="term-strip hint">
       <span>{t("caruspex::Usability", "Begriffe:")}</span>

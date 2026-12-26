@@ -206,6 +206,7 @@ impl Worker {
     pub(super) fn end_connection(&mut self) {
         self.link_timer.stop();
         self.voltage_timer.stop();
+        self.forget_expert_session();
         self.end_live();
         self.forget_can_link();
         self.elm.disconnect();

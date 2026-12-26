@@ -79,6 +79,11 @@ struct State {
     /// DATA_BITS was set to 7: a real device takes it and garbles every
     /// byte, so this one stops waking units.
     seven_bits: bool,
+    /// The CAN channel is the one of other pins (protocol, pins chosen).
+    other_can: u32,
+    pins: u32,
+    /// J1850 PWM: messages to the function 6B are received.
+    functional: bool,
 }
 
 static STATE: Mutex<State> = Mutex::new(State {
@@ -96,6 +101,9 @@ static STATE: Mutex<State> = Mutex::new(State {
     k_faults: Vec::new(),
     five_baud_mod: 0,
     seven_bits: false,
+    other_can: 0,
+    pins: 0,
+    functional: false,
 });
 
 fn state() -> std::sync::MutexGuard<'static, State> {
@@ -131,7 +139,11 @@ fn push(state: &mut State, id: u32, mut data: Vec<u8>) {
     data.resize(length, 0xAA);
     let mut bytes = id.to_be_bytes().to_vec();
     bytes.extend_from_slice(&data);
-    let protocol = if state.fd { 0x8011 } else { 5 };
+    let protocol = match state.other_can {
+        0 if state.fd => 0x8011,
+        0 => 5,
+        other => other,
+    };
     state.inbox.push_back(message(protocol, 0, &bytes));
 }
 
@@ -142,6 +154,19 @@ fn handle(state: &mut State, m: &PassThruMsg) {
     state.inbox.push_back(echo);
     let id = u32::from_be_bytes([m.data[0], m.data[1], m.data[2], m.data[3]]);
     let d = &m.data[4..];
+    if state.other_can != 0 {
+        // Only a body unit lives on the other pins, and only when the
+        // device was told which pins these are.
+        let pins = if state.other_can == 0x8004 {
+            0x030B
+        } else {
+            0x0100
+        };
+        if state.pins == pins && id == 0x726 && d[..3] == [0x02, 0x3E, 0x00] {
+            push(state, 0x72E, vec![0x02, 0x7E, 0x00]);
+        }
+        return;
+    }
     if id == 0x7E0 && (d[0] >> 4) == 3 {
         for cf in std::mem::take(&mut state.held) {
             push(state, 0x7E8, cf);
@@ -213,6 +238,43 @@ fn kwp_answer(state: &mut State, payload: &[u8]) {
     // Devices announce the start of a message before the bytes come.
     state.k_inbox.push_back(message(protocol, 0x02, &[]));
     state.k_inbox.push_back(message(protocol, 0, &frame));
+}
+
+/// An OBD request on the protocols before CAN: supported PIDs only.
+fn obd_before_can(state: &mut State, m: &[u8]) {
+    let protocol = state.k_protocol;
+    let pids = [0x41, 0x00, 0xBE, 0x3E, 0xB8, 0x11];
+    let sum = |b: &[u8]| b.iter().fold(0u8, |s, &x| s.wrapping_add(x));
+    let answer = match (protocol, m) {
+        // J1850: the device adds the checksum itself. The VPW driver hands
+        // the one of the answer over, the PWM driver does not.
+        (1, [0x68, 0x6A, 0xF1, 0x01, 0x00]) => {
+            let mut a = vec![0x48, 0x6B, 0x10];
+            a.extend_from_slice(&pids);
+            a.push(0xFA);
+            a
+        }
+        (2, [0x61, 0x6A, 0xF1, 0x01, 0x00]) if state.functional => {
+            let mut a = vec![0x41, 0x6B, 0x10];
+            a.extend_from_slice(&pids);
+            a
+        }
+        (3, [0x68, 0x6A, 0xF1, 0x01, 0x00, check]) if *check == sum(&m[..5]) => {
+            let mut a = vec![0x48, 0x6B, 0x10];
+            a.extend_from_slice(&pids);
+            a.push(sum(&a));
+            a
+        }
+        (4, [0xC2, 0x33, 0xF1, 0x01, 0x00, check]) if *check == sum(&m[..5]) => {
+            let mut a = vec![0x86, 0xF1, 0x10];
+            a.extend_from_slice(&pids);
+            a.push(sum(&a));
+            a
+        }
+        _ => return,
+    };
+    state.k_inbox.push_back(message(protocol, 0x02, &[]));
+    state.k_inbox.push_back(message(protocol, 0, &answer));
 }
 
 /// Bytes the tester put on the K-line; whole messages get an answer.
@@ -296,6 +358,22 @@ pub unsafe extern "system" fn PassThruConnect(
     if !s.opened {
         return ERR_FAILED;
     }
+    if (protocol, baud) == (1, 10400) || (protocol, baud) == (2, 41600) {
+        s.k_protocol = protocol;
+        s.k_filtered = false;
+        s.k_inbox.clear();
+        s.functional = false;
+        unsafe { *channel = KLINE_CHANNEL };
+        return 0;
+    }
+    if (protocol, baud) == (0x8004, 125000) || (protocol, baud) == (0x8008, 33333) {
+        s.connected = true;
+        s.fd = false;
+        s.other_can = protocol;
+        s.pins = 0;
+        unsafe { *channel = CAN_CHANNEL };
+        return 0;
+    }
     if protocol == 3 || protocol == 4 {
         if baud != 9600 && baud != 10400 {
             return ERR_FAILED;
@@ -320,6 +398,7 @@ pub unsafe extern "system" fn PassThruConnect(
         return 0x07; // ERR_INVALID_PROTOCOL_ID / baud
     }
     s.connected = true;
+    s.other_can = 0;
     s.fd = protocol == 0x8011;
     unsafe { *channel = CAN_CHANNEL };
     0
@@ -387,7 +466,11 @@ pub unsafe extern "system" fn PassThruWriteMsgs(
         for i in 0..n {
             let m = unsafe { &*msgs.add(i) };
             let bytes = m.data[..m.data_size as usize].to_vec();
-            kline(&mut s, &bytes);
+            if matches!(s.k_protocol, 1 | 2) || matches!(bytes[..], [0x68 | 0xC2, ..]) {
+                obd_before_can(&mut s, &bytes);
+            } else {
+                kline(&mut s, &bytes);
+            }
         }
         return 0;
     }
@@ -435,10 +518,19 @@ pub unsafe extern "system" fn PassThruIoctl(
         unsafe { *out.cast::<u32>() = 12480 }; // READ_VBATT in mV
         return 0;
     }
+    let mut s = state();
     if channel != KLINE_CHANNEL {
+        // The pins of the other CAN, the only thing to set there.
+        if ioctl == 0x02 && s.other_can != 0 {
+            let list = unsafe { &*input.cast::<SConfigList>() };
+            let c = unsafe { &*list.config_ptr };
+            if list.num_of_params == 1 && c.parameter == 0x8001 {
+                s.pins = c.value;
+                return 0;
+            }
+        }
         return ERR_INVALID_IOCTL_ID;
     }
-    let mut s = state();
     match ioctl {
         // SET_CONFIG: FIVE_BAUD_MOD (0x21) is remembered, seven data bits
         // (DATA_BITS 0x20 = 1) are taken like a real device takes them, a
@@ -464,6 +556,20 @@ pub unsafe extern "system" fn PassThruIoctl(
                 return ERR_FAILED;
             }
             let address = unsafe { *input.byte_ptr };
+            if address == 0x33 && !s.seven_bits {
+                // OBD: 08 08 says ISO 9141-2, 8F E9 says KWP2000.
+                let keys = if s.k_protocol == 3 {
+                    [0x08, 0x08]
+                } else {
+                    [0xE9, 0x8F]
+                };
+                unsafe {
+                    *output.byte_ptr = keys[0];
+                    *output.byte_ptr.add(1) = keys[1];
+                }
+                output.num_of_bytes = 2;
+                return 0;
+            }
             if address != 0x01 || s.seven_bits {
                 return ERR_TIMEOUT; // nobody there, or nobody understood
             }
@@ -486,6 +592,11 @@ pub unsafe extern "system" fn PassThruIoctl(
         0x05 => {
             let request = unsafe { &*input.cast::<PassThruMsg>() };
             let answer = unsafe { &mut *out.cast::<PassThruMsg>() };
+            if request.data[..request.data_size as usize] == [0xC1, 0x33, 0xF1, 0x81, 0x66] {
+                let reply = [0x83, 0xF1, 0x10, 0xC1, 0xE9, 0x8F, 0xBD];
+                *answer = message(s.k_protocol, 0, &reply);
+                return 0;
+            }
             if request.data[..request.data_size as usize] != [0x81, 0x01, 0xF1, 0x81, 0xF4] {
                 return ERR_TIMEOUT;
             }
@@ -493,6 +604,12 @@ pub unsafe extern "system" fn PassThruIoctl(
             *answer = message(s.k_protocol, 0, &reply);
             s.k_awake = true;
             s.k_bytes.clear();
+            0
+        }
+        // ADD_TO_FUNCT_MSG_LOOKUP_TABLE
+        0x0C => {
+            let input = unsafe { &*input.cast::<SByteArray>() };
+            s.functional = input.num_of_bytes == 1 && unsafe { *input.byte_ptr } == 0x6B;
             0
         }
         // CLEAR_TX_BUFFER, CLEAR_RX_BUFFER

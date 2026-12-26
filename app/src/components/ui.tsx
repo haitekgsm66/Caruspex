@@ -2,6 +2,7 @@
 // cards, buttons, chips, form controls, tabs, status lines and empty states.
 // They are thin wrappers over the classes in styles/base.css.
 import { useId, type CSSProperties, type ReactNode, type ButtonHTMLAttributes, type SelectHTMLAttributes, type InputHTMLAttributes } from "react";
+import { PLAIN } from "../brand";
 import { Icon, type IconName } from "./Icon";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
@@ -23,11 +24,15 @@ export function PageHeader({
   eyebrow,
   title,
   subtitle,
+  state,
   actions,
 }: {
   eyebrow?: string;
   title: string;
+  // What the page is for; left out while the interface is PLAIN (brand.ts).
   subtitle?: ReactNode;
+  // In the same place, but about the car: always shown.
+  state?: ReactNode;
   actions?: ReactNode;
 }) {
   return (
@@ -35,7 +40,8 @@ export function PageHeader({
       <div className="page-header-text">
         {eyebrow ? <div className="eyebrow">{eyebrow}</div> : null}
         <h1 className="page-title">{title}</h1>
-        {subtitle ? <p className="subtle page-subtitle">{subtitle}</p> : null}
+        {subtitle && !PLAIN ? <p className="subtle page-subtitle">{subtitle}</p> : null}
+        {state ? <p className="subtle page-subtitle">{state}</p> : null}
       </div>
       {actions ? <div className="page-header-actions">{actions}</div> : null}
     </header>

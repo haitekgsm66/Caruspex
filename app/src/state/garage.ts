@@ -264,7 +264,7 @@ export function setBoards(vin: string, boards: GarageBoard[]): void {
 
 // The kinds of connection worth remembering; the demo car and recordings
 // need no search.
-export const REMEMBERED_KINDS = ["serial", "tcp", "ble", "can", "enet"];
+export const REMEMBERED_KINDS = ["serial", "tcp", "ble", "can", "enet", "dcan"];
 
 // Notes the way the connection to this car went, for the next connect.
 export function rememberConnection(vin: string, route: ConnectRoute | null, adapter: string): void {

@@ -74,6 +74,8 @@ function printHtml(html: string): void {
 }
 
 const sentReports: ProblemReports["sent"] = [];
+let carplayToolPath = "";
+let carplayRunning = false;
 
 export const appHandlers: PartialHandlers = {
   app_info: () => ({ version: "0.9.0", hasBle: true, platform: "browser", documentsDir: "~/Dokumente" }),
@@ -111,6 +113,36 @@ export const appHandlers: PartialHandlers = {
   },
   open_url: ({ url }) => {
     window.open(url, "_blank", "noopener");
+  },
+  // Retrofit tool: the browser preview has no real tool, so it just plays
+  // back a short sample run so the page can be tried.
+  carplay_tool_pick: async () => {
+    const file = await pickFile([{ name: "Programm", extensions: ["exe"] }]);
+    carplayToolPath = file ? file.name : carplayToolPath;
+    return file ? file.name : null;
+  },
+  carplay_tool_status: () => ({ path: carplayToolPath, present: !!carplayToolPath, running: carplayRunning }),
+  carplay_tool_run: async ({ action }) => {
+    if (!carplayToolPath) throw new Error("kein Werkzeug gewählt");
+    if (carplayRunning) throw new Error("es läuft schon ein Vorgang");
+    carplayRunning = true;
+    const lines = [
+      `> ${action} --yes`,
+      "verbinde mit Einheit ...",
+      "Einheit: NBT iDrive4, Software erkannt",
+      action === "check" ? "CarPlay: nicht aktiv (installierbar)" : "schreibe Pakete ... fertig",
+      "fertig.",
+    ];
+    for (const line of lines) {
+      emit("carplay_line", { line, err: false });
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    carplayRunning = false;
+    emit("carplay_done", { code: 0 });
+  },
+  carplay_tool_stop: () => {
+    carplayRunning = false;
+    emit("carplay_done", { code: null });
   },
   // A web page cannot open the settings of the system.
   open_system_settings: () => undefined,

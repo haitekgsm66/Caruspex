@@ -21,7 +21,8 @@ const toasts: unknown[][] = [];
 vi.mock("../components/Toast", () => ({ toast: (...args: unknown[]) => toasts.push(args) }));
 
 import { navStore } from "../shell/nav";
-import { problemIssueUrl } from "../shell/ProblemDialog";
+import { BRAND } from "../brand";
+import { problemMailUrl } from "../shell/ProblemDialog";
 import { driving, noticeFailure, problemInput, problemKey, problemStore, startProblems } from "./problem";
 import { session, settingsStore } from "./session";
 
@@ -119,12 +120,11 @@ describe("the report", () => {
     expect(problemInput({ kind: "manual", error: "" }, "", "").adapter).toBe("");
   });
 
-  it("fits into the address of a new issue, start and end kept", () => {
-    const text = JSON.stringify({ kind: "connect", error: "No answer from <address>\nmore", trace: ["x".repeat(60_000), "the last line"] }, null, 2);
-    const url = problemIssueUrl(text);
-    expect(url.length).toBeLessThan(8000);
-    const query = new URL(url).searchParams;
-    expect(query.get("title")).toBe("Problem: No answer from <address>");
-    expect(query.get("body")).toContain("the last line");
+  it("goes to the own mail address with the own words only", () => {
+    const url = problemMailUrl(" It stops & hangs ".repeat(100), "Problem");
+    expect(url.startsWith(`mailto:${BRAND.mail}?subject=`)).toBe(true);
+    // Windows cuts longer links.
+    expect(url.length).toBeLessThan(2000);
+    expect(new URL(url).searchParams.get("body")).toContain("It stops & hangs");
   });
 });

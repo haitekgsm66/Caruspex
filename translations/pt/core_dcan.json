@@ -1,0 +1,8 @@
+{
+ "c-dcan-1": "Não enviado: o pedido é demasiado longo para o cabo K+DCAN.",
+ "c-dcan-2": "Do cabo não volta nada. Está ligado à tomada OBD (o carro alimenta-o) e é esta a porta certa?",
+ "c-dcan-3": "Interruptor do cabo",
+ "c-dcan-4": "Já não é possível aceder ao cabo K+DCAN.",
+ "c-dcan-5": "O cabo funciona, mas nenhuma unidade de controlo responde por D-CAN. O interruptor está em D-CAN e a ignição ligada? Os BMW até cerca de 03/2007 usam a K-Line, na página BMW por K-Line.",
+ "c-dcan-6": "O interruptor tem de estar em D-CAN, a posição direita na maioria dos cabos. Os cabos sem interruptor só servem se suportarem D-CAN."
+}

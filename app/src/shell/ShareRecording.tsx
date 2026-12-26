@@ -7,13 +7,14 @@
 import { call, type SharedRecording } from "../api";
 import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
+import { BRAND } from "../brand";
 import { Button } from "../components/ui";
 import { translator } from "../i18n";
 import { session } from "../state/session";
 
 const tr = translator("caruspex::Share");
 
-export const ISSUE_PAGE = "https://github.com/SenseiIssei/Caruspex/issues/new";
+export const ISSUE_PAGE = `${BRAND.repository}/issues/new`;
 
 // Picks the recording (the last one of this run, else asks) and prepares it.
 export async function prepareShare(): Promise<{ path: string; shared: SharedRecording } | null> {
@@ -47,7 +48,7 @@ export function issueUrl(shared: SharedRecording, carTitle: string, file: string
   const p = shared.preview;
   const title = `Recording: ${carTitle || p.vins[0] || "unknown car"}`;
   const lines = [
-    `A recording from Caruspex ${version} for the control unit lists.`,
+    `A recording from ${BRAND.name} ${version} for the control unit lists.`,
     "",
     `- Car: ${carTitle || "?"}`,
     `- VIN: ${p.vins.join(", ") || "?"}`,

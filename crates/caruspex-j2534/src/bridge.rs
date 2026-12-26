@@ -146,9 +146,7 @@ pub fn serve_pipe(name: &str) -> std::io::Result<()> {
     let mut pipe = pipe::create_and_wait(name)?;
     let _ = connected.send(());
     serve(&mut pipe, |path| {
-        crate::dll::Dll::load(path)
-            .map(|d| Box::new(d) as Box<dyn PassThru>)
-            .map_err(|e| format!("{e:?}"))
+        crate::dll::load_driver(path).map_err(|e| format!("{e:?}"))
     })
 }
 

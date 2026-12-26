@@ -1,0 +1,22 @@
+{
+ "c-expert-1": "No enviado: flashear, acceder a la memoria y los servicios desconocidos están bloqueados también en el modo experto.",
+ "c-expert-2": "No enviado: más de 7 bytes solo pasan por una interfaz J2534 o CAN, DoIP o un OBDLink, no por un ELM327.",
+ "c-expert-3": "No enviado: escribe bytes hexadecimales completos, por ejemplo 22 F1 90.",
+ "c-expert-4": "No enviado: esta centralita no tiene dirección propia, la petición iría a todas.",
+ "c-expert-5": "Respuesta positiva",
+ "c-expert-6": "La centralita sigue trabajando y su respuesta final no llegó a tiempo. La petición no se repitió, vuelve a leer el resultado.",
+ "c-expert-7": "Este dispositivo J2534 no puede cambiar a ",
+ "c-expert-8": "Esta centralita habla KWP2000 por CAN. Aún no probado en un coche.",
+ "c-expert-9": "cambiar la sesión de diagnóstico",
+ "c-expert-10": "borrar la memoria de averías",
+ "c-expert-11": "accionar un actuador",
+ "c-expert-12": "leer",
+ "c-expert-13": "reiniciar la centralita",
+ "c-expert-14": "rutina",
+ "c-expert-15": "acceso de seguridad",
+ "c-expert-16": "activar o desactivar el registro de averías",
+ "c-expert-17": "conmutar la comunicación de la centralita",
+ "c-expert-18": "mantener la conexión",
+ "c-expert-19": "escribir datos (identificador)",
+ "c-expert-20": "escribir datos (local)"
+}

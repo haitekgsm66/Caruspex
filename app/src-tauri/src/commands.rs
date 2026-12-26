@@ -1,6 +1,7 @@
 // The Tauri commands of app/src/api/contract.ts. Commands that talk to the
 // car put a job into the worker's channel and return at once; the answer
 // comes as events. Lookups answer directly.
+use caruspex_i18n::BRAND;
 use std::fs::OpenOptions;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -46,7 +47,7 @@ fn connect_job(
 ) {
     // J1939 and a CAN interface lead over CAN. For a car whose order leaves
     // it out nothing is opened at all.
-    let over_can = truck.is_some() || matches!(then, Job::OpenCan { .. });
+    let over_can = truck.is_some() || matches!(then, Job::OpenCan { .. } | Job::OpenDcan { .. });
     if over_can && caruspex_link::elm327::order_leaves_out_can(protocol_order) {
         job(state, Job::RefuseCan);
         return;
@@ -399,7 +400,7 @@ pub fn open_log_file(app: &AppHandle, values: &AppSettings) {
         match OpenOptions::new().create(true).append(true).open(&path) {
             Ok(mut file) => {
                 let header = format!(
-                    "\n=== Caruspex, {} ===\n",
+                    "\n=== {BRAND}, {} ===\n",
                     jiff::ZonedDateTime::now().strftime("%d.%m.%Y %H:%M")
                 );
                 let _ = file.write_all(header.as_bytes());
@@ -425,8 +426,8 @@ pub fn open_log_file(app: &AppHandle, values: &AppSettings) {
 
 #[derive(Deserialize)]
 pub struct FileFilter {
-    name: String,
-    extensions: Vec<String>,
+    pub name: String,
+    pub extensions: Vec<String>,
 }
 
 fn file_dialog(
@@ -986,6 +987,22 @@ pub fn open_enet(
 }
 
 #[tauri::command]
+pub fn open_dcan(
+    state: State<'_, AppState>,
+    device: String,
+    protocol_order: String,
+    remembered: Option<ConnectRoute>,
+) {
+    connect_job(
+        &state,
+        remembered,
+        None,
+        &protocol_order,
+        Job::OpenDcan { device },
+    );
+}
+
+#[tauri::command]
 pub fn open_can(
     state: State<'_, AppState>,
     spec: String,
@@ -1410,6 +1427,62 @@ pub fn clear_uds_ecu(
     );
 }
 
+/// What a request typed in the expert mode does, before it is sent.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExpertCheckRow {
+    /// Empty when the request may go out.
+    error: String,
+    service: String,
+    /// It changes the unit: the interface asks first.
+    changes: bool,
+    /// The bytes as they would be sent.
+    hex: String,
+}
+
+#[tauri::command]
+pub fn expert_check(hex: String) -> ExpertCheckRow {
+    use caruspex_protocols::expert;
+    let bytes = expert::parse(&hex).unwrap_or_default();
+    let (error, service, changes) = match expert::check(&bytes) {
+        Ok(s) => (String::new(), s.name.to_string(), s.changes),
+        Err(error) => (error, String::new(), false),
+    };
+    let all: Vec<String> = bytes.iter().map(|b| format!("{b:02X}")).collect();
+    ExpertCheckRow {
+        error,
+        service,
+        changes,
+        hex: all.join(" "),
+    }
+}
+
+#[tauri::command]
+pub fn expert_send(
+    state: State<'_, AppState>,
+    request: u32,
+    response: u32,
+    extended29: bool,
+    hex: String,
+    confirmed: bool,
+) {
+    job(
+        &state,
+        Job::ExpertSend {
+            request,
+            response,
+            extended29,
+            hex,
+            confirmed,
+        },
+    );
+}
+
+#[tauri::command]
+pub fn expert_end(state: State<'_, AppState>) {
+    job(&state, Job::ExpertEnd);
+}
+
 // --- K-line ----------------------------------------------------------------------------------
 
 #[tauri::command]
@@ -1524,6 +1597,14 @@ pub fn kkl_ecus() -> Value {
 }
 
 // --- Knowledge --------------------------------------------------------------------------------
+
+/// One request of the assistant's chat to the server of the publisher.
+#[tauri::command]
+pub async fn ai_request(body: String) -> Result<crate::ai::Answer> {
+    tauri::async_runtime::spawn_blocking(move || crate::ai::ask(&body))
+        .await
+        .map_err(|e| e.to_string())?
+}
 
 #[tauri::command]
 pub fn lookup_dtc(code: String, brand: String) -> Value {

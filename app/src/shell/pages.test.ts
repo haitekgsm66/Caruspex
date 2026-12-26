@@ -39,6 +39,7 @@ test("iOS leaves out the pages that need a cable, and no group loses its heading
     ["live", "live"],
     ["ecus", "ecus"],
     ["throttle", "scan"],
+    ["carplay", "carplay"],
     ["vehicles", "vehicles"],
   ]);
 });

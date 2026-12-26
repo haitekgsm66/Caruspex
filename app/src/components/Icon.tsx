@@ -3,6 +3,9 @@
 import type { CSSProperties } from "react";
 
 const SHAPES = {
+  "phone": "<path d=\"M6 3.5h3l1.5 4.5-2 1.5a11 11 0 0 0 6 6l1.5-2 4.5 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4 5.5a2 2 0 0 1 2-2z\"/>",
+  "mail": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3.5 7 12 13l8.5-6\"/>",
+  "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18\"/><path d=\"M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z\"/>",
   "home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V20h5v-6h4v6h5V9.5\"/>",
   "alert": "<path d=\"M12 3.5 2.5 20h19z\"/><path d=\"M12 10v4.5\"/><circle cx=\"12\" cy=\"17.3\" r=\".6\" fill=\"currentColor\"/>",
   "activity": "<path d=\"M2.5 12h4l2.5-7 5 14 2.5-7h5\"/>",

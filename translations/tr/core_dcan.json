@@ -1,0 +1,8 @@
+{
+ "c-dcan-1": "Gönderilmedi: İstek K+DCAN kablosu için çok uzun.",
+ "c-dcan-2": "Kablodan hiçbir şey geri gelmiyor. OBD soketine takılı mı (beslemesini araçtan alır) ve doğru bağlantı noktası bu mu?",
+ "c-dcan-3": "Kablodaki anahtar",
+ "c-dcan-4": "K+DCAN kablosuna artık ulaşılamıyor.",
+ "c-dcan-5": "Kablo çalışıyor ama D-CAN üzerinden hiçbir kontrol ünitesi yanıt vermiyor. Anahtar D-CAN konumunda mı, kontak açık mı? Yaklaşık 03/2007'ye kadar olan BMW'ler K-Line kullanır, K-Line ile BMW sayfasında.",
+ "c-dcan-6": "Anahtar D-CAN konumunda olmalı, çoğu kabloda sağ konumdur. Anahtarsız kablolar yalnızca D-CAN destekliyorsa çalışır."
+}

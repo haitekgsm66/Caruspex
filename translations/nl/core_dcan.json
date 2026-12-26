@@ -1,0 +1,8 @@
+{
+ "c-dcan-1": "Niet verzonden: het verzoek is te lang voor de K+DCAN-kabel.",
+ "c-dcan-2": "Er komt niets terug van de kabel. Zit hij in de OBD-stekker (de auto voedt hem) en is dit de juiste poort?",
+ "c-dcan-3": "Schakelaar op de kabel",
+ "c-dcan-4": "De K+DCAN-kabel is niet meer bereikbaar.",
+ "c-dcan-5": "De kabel werkt, maar geen regeleenheid antwoordt via D-CAN. Staat de schakelaar op D-CAN en is het contact aan? BMW's tot ongeveer 03/2007 gaan via de K-Line, op de pagina BMW via K-Line.",
+ "c-dcan-6": "De schakelaar moet op D-CAN staan, bij de meeste kabels de rechter stand. Kabels zonder schakelaar werken alleen als ze D-CAN ondersteunen."
+}

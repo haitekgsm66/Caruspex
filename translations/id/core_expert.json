@@ -1,0 +1,22 @@
+{
+ "c-expert-1": "Tidak dikirim: flashing, akses memori, dan layanan tak dikenal juga diblokir dalam mode ahli.",
+ "c-expert-2": "Tidak dikirim: lebih dari 7 byte hanya bisa lewat antarmuka J2534 atau CAN, DoIP, atau OBDLink, bukan lewat ELM327.",
+ "c-expert-3": "Tidak dikirim: ketik byte heksadesimal utuh, misalnya 22 F1 90.",
+ "c-expert-4": "Tidak dikirim: unit kontrol ini tidak punya alamat sendiri, permintaan akan sampai ke semuanya.",
+ "c-expert-5": "Jawaban positif",
+ "c-expert-6": "Unit masih bekerja, jawaban akhirnya tidak datang tepat waktu. Permintaan tidak diulang, baca kembali hasilnya.",
+ "c-expert-7": "Perangkat J2534 ini tidak bisa beralih ke ",
+ "c-expert-8": "Unit kontrol ini memakai KWP2000 lewat CAN. Belum diuji di mobil.",
+ "c-expert-9": "mengganti sesi diagnostik",
+ "c-expert-10": "menghapus memori kesalahan",
+ "c-expert-11": "mengendalikan aktuator",
+ "c-expert-12": "membaca",
+ "c-expert-13": "memulai ulang unit kontrol",
+ "c-expert-14": "rutin",
+ "c-expert-15": "akses keamanan",
+ "c-expert-16": "mengatur pencatatan kesalahan",
+ "c-expert-17": "mengatur komunikasi unit",
+ "c-expert-18": "menjaga koneksi",
+ "c-expert-19": "menulis data (pengenal)",
+ "c-expert-20": "menulis data (lokal)"
+}

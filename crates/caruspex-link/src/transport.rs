@@ -1,5 +1,7 @@
 //! Common interfaces for everything between the program and the car.
 
+use crate::elm327::StnBus;
+
 /// Log callback used throughout the core: one finished line per call.
 pub type LogFn = Box<dyn Fn(&str) + Send + Sync>;
 
@@ -45,6 +47,23 @@ pub trait Transport: Send {
     /// have no unit that answers OBD at all.
     fn reaches_units_without_obd(&self) -> bool {
         false
+    }
+    /// Requests of more than seven bytes go out as well, cut into frames on
+    /// the way. An ELM327 only sends single frames.
+    fn long_requests(&self) -> bool {
+        false
+    }
+    /// The way to the car can be switched to the CAN on other pins of the
+    /// socket: a PassThru device with the pin selection of J2534-2. Whether
+    /// this one has the transceiver only shows when switching.
+    fn has_other_can_buses(&self) -> bool {
+        false
+    }
+    /// Switches to another CAN of the socket, see
+    /// [`Transport::has_other_can_buses`].
+    fn switch_can_bus(&mut self, bus: StnBus) -> Result<(), String> {
+        let _ = bus;
+        Err(String::new())
     }
     /// Why the way to the car is gone, where the transport knows more than
     /// [`Transport::lost`] says: an ENET connection the car reset because a
@@ -239,6 +258,15 @@ impl<T: Transport + ?Sized> Transport for Box<T> {
     }
     fn iso_tp_batch(&mut self) -> Option<&mut dyn IsoTpBatch> {
         (**self).iso_tp_batch()
+    }
+    fn long_requests(&self) -> bool {
+        (**self).long_requests()
+    }
+    fn has_other_can_buses(&self) -> bool {
+        (**self).has_other_can_buses()
+    }
+    fn switch_can_bus(&mut self, bus: StnBus) -> Result<(), String> {
+        (**self).switch_can_bus(bus)
     }
     fn count_hint_allowed(&self) -> bool {
         (**self).count_hint_allowed()
