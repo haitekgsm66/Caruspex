@@ -31,6 +31,7 @@ import ThrottlePage from "../pages/ThrottlePage";
 import KklToolsPage from "../pages/KklToolsPage";
 import KklFirstTestPage from "../pages/KklFirstTestPage";
 import BmwPage from "../pages/BmwPage";
+import CarPlayPage from "../pages/CarPlayPage";
 import VehiclesPage from "../pages/VehiclesPage";
 import LexiconPage from "../pages/LexiconPage";
 import GlossaryPage from "../pages/GlossaryPage";
@@ -70,6 +71,7 @@ export type PageId =
   | "throttle"
   | "kkl"
   | "bmw"
+  | "carplay"
   | "vehicles"
   | "lexicon"
   | "glossary"
@@ -129,6 +131,7 @@ const ALL_PAGES: PageEntry[] = [
   { id: "throttle", icon: "throttle", label: () => t(MW, "Drosselklappe"), component: ThrottlePage, pro: true },
   { id: "kkl", icon: "sliders", label: () => t(MW, "Anpassung und Stellglieder"), component: KklToolsPage, pro: true, cable: true },
   { id: "bmw", icon: "car", label: () => t(MW, "BMW über K-Line"), component: BmwPage, onDemand: true, pro: true, cable: true },
+  { id: "carplay", icon: "phone", label: () => t("caruspex::CarPlayPage", "CarPlay nachrüsten"), section: () => t("caruspex::CarPlayPage", "Nachrüsten"), component: CarPlayPage, onDemand: true, pro: true },
   { id: "vehicles", icon: "car", label: () => t(MW, "Fahrzeuge"), section: () => t(MW, "Wissen"), component: VehiclesPage, onDemand: true, pro: true },
   { id: "lexicon", icon: "book", label: () => t(MW, "Fehlercode-Lexikon"), component: LexiconPage, onDemand: true, pro: true },
   { id: "glossary", icon: "help", label: () => t(US, "Glossar"), component: GlossaryPage, onDemand: true, aside: true },

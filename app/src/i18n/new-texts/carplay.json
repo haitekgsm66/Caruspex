@@ -1,0 +1,134 @@
+[
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "CarPlay nachrüsten",
+    "en": "Add CarPlay",
+    "tr": { "es": "Añadir CarPlay", "fr": "Ajouter CarPlay", "pt": "Adicionar CarPlay", "it": "Aggiungi CarPlay", "nl": "CarPlay toevoegen", "pl": "Dodaj CarPlay", "cs": "Přidat CarPlay", "ru": "Добавить CarPlay", "uk": "Додати CarPlay", "tr": "CarPlay ekle", "ar": "إضافة CarPlay", "zh": "加装 CarPlay", "ja": "CarPlay を追加", "ko": "CarPlay 추가", "hi": "CarPlay जोड़ें", "id": "Tambah CarPlay" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "Nachrüsten",
+    "en": "Retrofit",
+    "tr": { "es": "Equipamiento posterior", "fr": "Mise à niveau", "pt": "Retrofit", "it": "Aggiornamento", "nl": "Achteraf inbouwen", "pl": "Doposażenie", "cs": "Dovybavení", "ru": "Дооснащение", "uk": "Дообладнання", "tr": "Sonradan ekleme", "ar": "تركيب إضافي", "zh": "加装", "ja": "後付け", "ko": "추가 장착", "hi": "रेट्रोफ़िट", "id": "Pasang tambahan" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "NACHRÜSTEN",
+    "en": "RETROFIT",
+    "tr": { "es": "EQUIPAMIENTO", "fr": "MISE À NIVEAU", "pt": "RETROFIT", "it": "AGGIORNAMENTO", "nl": "INBOUWEN", "pl": "DOPOSAŻENIE", "cs": "DOVYBAVENÍ", "ru": "ДООСНАЩЕНИЕ", "uk": "ДООБЛАДНАННЯ", "tr": "SONRADAN EKLEME", "ar": "تركيب إضافي", "zh": "加装", "ja": "後付け", "ko": "추가 장착", "hi": "रेट्रोफ़िट", "id": "PASANG TAMBAHAN" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "CarPlay und Android Auto",
+    "en": "CarPlay and Android Auto",
+    "tr": { "es": "CarPlay y Android Auto", "fr": "CarPlay et Android Auto", "pt": "CarPlay e Android Auto", "it": "CarPlay e Android Auto", "nl": "CarPlay en Android Auto", "pl": "CarPlay i Android Auto", "cs": "CarPlay a Android Auto", "ru": "CarPlay и Android Auto", "uk": "CarPlay і Android Auto", "tr": "CarPlay ve Android Auto", "ar": "CarPlay و Android Auto", "zh": "CarPlay 和 Android Auto", "ja": "CarPlay と Android Auto", "ko": "CarPlay 및 Android Auto", "hi": "CarPlay और Android Auto", "id": "CarPlay dan Android Auto" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "Apple CarPlay oder Android Auto auf älteren Audi- und BMW-Geräten mit quelloffenen Projekten. Cloud-Diag zeigt dir, welches Projekt zu deinem Gerät passt, und führt dich durch den Einbau.",
+    "en": "Apple CarPlay or Android Auto on older Audi and BMW units with open-source projects. Cloud-Diag shows you which project fits your unit and guides you through the install.",
+    "tr": { "es": "Apple CarPlay o Android Auto en unidades Audi y BMW más antiguas con proyectos de código abierto. Cloud-Diag te muestra qué proyecto encaja con tu unidad y te guía en la instalación.", "fr": "Apple CarPlay ou Android Auto sur les anciens boîtiers Audi et BMW grâce à des projets open source. Cloud-Diag vous indique le projet adapté à votre boîtier et vous guide pour l'installation.", "pt": "Apple CarPlay ou Android Auto em unidades Audi e BMW mais antigas com projetos de código aberto. O Cloud-Diag mostra qual projeto serve para a sua unidade e orienta a instalação.", "it": "Apple CarPlay o Android Auto su unità Audi e BMW più vecchie con progetti open source. Cloud-Diag ti mostra quale progetto è adatto alla tua unità e ti guida nell'installazione.", "nl": "Apple CarPlay of Android Auto op oudere Audi- en BMW-units met opensourceprojecten. Cloud-Diag laat zien welk project bij jouw unit past en begeleidt je bij de inbouw.", "pl": "Apple CarPlay lub Android Auto w starszych jednostkach Audi i BMW dzięki projektom open source. Cloud-Diag pokazuje, który projekt pasuje do twojej jednostki, i prowadzi przez instalację.", "cs": "Apple CarPlay nebo Android Auto ve starších jednotkách Audi a BMW pomocí open-source projektů. Cloud-Diag ukáže, který projekt se hodí k vaší jednotce, a provede vás instalací.", "ru": "Apple CarPlay или Android Auto на старых блоках Audi и BMW с помощью проектов с открытым кодом. Cloud-Diag покажет, какой проект подходит вашему блоку, и проведёт вас через установку.", "uk": "Apple CarPlay або Android Auto на старих блоках Audi і BMW за допомогою проєктів з відкритим кодом. Cloud-Diag покаже, який проєкт підходить вашому блоку, і проведе вас через встановлення.", "tr": "Eski Audi ve BMW ünitelerine açık kaynak projelerle Apple CarPlay veya Android Auto. Cloud-Diag ünitene hangi projenin uyduğunu gösterir ve kurulumda sana yol gösterir.", "ar": "Apple CarPlay أو Android Auto على وحدات Audi و BMW الأقدم عبر مشاريع مفتوحة المصدر. يوضّح لك Cloud-Diag أي مشروع يناسب وحدتك ويرشدك خلال التركيب.", "zh": "通过开源项目在较旧的 Audi 和 BMW 主机上实现 Apple CarPlay 或 Android Auto。Cloud-Diag 会告诉你哪个项目适合你的主机，并引导你完成安装。", "ja": "オープンソースのプロジェクトで、古い Audi や BMW のユニットに Apple CarPlay や Android Auto を追加します。Cloud-Diag がどのプロジェクトが合うかを示し、取り付けを案内します。", "ko": "오픈 소스 프로젝트로 구형 Audi 및 BMW 유닛에 Apple CarPlay 또는 Android Auto를 추가합니다. Cloud-Diag가 유닛에 맞는 프로젝트를 알려주고 설치를 안내합니다.", "hi": "ओपन-सोर्स प्रोजेक्ट्स से पुराने Audi और BMW यूनिट पर Apple CarPlay या Android Auto। Cloud-Diag बताता है कि कौन-सा प्रोजेक्ट आपके यूनिट के लिए सही है और इंस्टॉल में मार्गदर्शन करता है।", "id": "Apple CarPlay atau Android Auto pada unit Audi dan BMW lama dengan proyek sumber terbuka. Cloud-Diag menunjukkan proyek mana yang cocok untuk unitmu dan memandu pemasangan." }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "So läuft es",
+    "en": "How it works",
+    "tr": { "es": "Cómo funciona", "fr": "Comment ça marche", "pt": "Como funciona", "it": "Come funziona", "nl": "Zo werkt het", "pl": "Jak to działa", "cs": "Jak to funguje", "ru": "Как это работает", "uk": "Як це працює", "tr": "Nasıl çalışır", "ar": "كيف يعمل", "zh": "工作方式", "ja": "仕組み", "ko": "작동 방식", "hi": "यह कैसे काम करता है", "id": "Cara kerjanya" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "Cloud-Diag schreibt hier nichts ins Auto und spielt nichts von selbst ein. Die Projektdateien kommen von der Seite des jeweiligen Projekts, jedes unter seiner eigenen Lizenz. Mit \"Nur privat\" markierte Projekte dürfen nicht verkauft oder gegen Geld eingebaut werden.",
+    "en": "Cloud-Diag writes nothing to the car here and installs nothing by itself. The project files come from each project's own page, each under its own licence. Projects marked \"Private only\" must not be sold or installed for money.",
+    "tr": { "es": "Aquí Cloud-Diag no escribe nada en el coche ni instala nada por sí mismo. Los archivos vienen de la página de cada proyecto, cada uno con su propia licencia. Los proyectos marcados como \"Solo privado\" no pueden venderse ni instalarse por dinero.", "fr": "Ici, Cloud-Diag n'écrit rien dans la voiture et n'installe rien de lui-même. Les fichiers proviennent de la page de chaque projet, chacun sous sa propre licence. Les projets marqués \"Privé uniquement\" ne doivent pas être vendus ni installés contre de l'argent.", "pt": "Aqui o Cloud-Diag não grava nada no carro nem instala nada sozinho. Os arquivos vêm da página de cada projeto, cada um sob a sua própria licença. Projetos marcados como \"Só privado\" não podem ser vendidos nem instalados por dinheiro.", "it": "Qui Cloud-Diag non scrive nulla nell'auto e non installa nulla da solo. I file provengono dalla pagina di ciascun progetto, ognuno con la propria licenza. I progetti contrassegnati \"Solo privato\" non possono essere venduti né installati a pagamento.", "nl": "Cloud-Diag schrijft hier niets naar de auto en installeert niets uit zichzelf. De bestanden komen van de pagina van elk project, elk onder zijn eigen licentie. Projecten met \"Alleen privé\" mogen niet worden verkocht of tegen betaling ingebouwd.", "pl": "Cloud-Diag nic tu nie zapisuje do auta ani nic nie instaluje samodzielnie. Pliki pochodzą ze strony każdego projektu, każdy na własnej licencji. Projektów oznaczonych \"Tylko prywatnie\" nie wolno sprzedawać ani montować za pieniądze.", "cs": "Cloud-Diag sem nic nezapisuje do auta a nic sám neinstaluje. Soubory pocházejí ze stránky každého projektu, každý pod vlastní licencí. Projekty označené \"Jen soukromě\" se nesmí prodávat ani montovat za peníze.", "ru": "Здесь Cloud-Diag ничего не записывает в машину и ничего не устанавливает сам. Файлы берутся со страницы каждого проекта, каждый под своей лицензией. Проекты с пометкой \"Только лично\" нельзя продавать или устанавливать за деньги.", "uk": "Тут Cloud-Diag нічого не записує в авто й нічого не встановлює сам. Файли беруться зі сторінки кожного проєкту, кожен під своєю ліцензією. Проєкти з позначкою \"Лише особисто\" не можна продавати чи встановлювати за гроші.", "tr": "Cloud-Diag burada araca bir şey yazmaz ve kendiliğinden bir şey kurmaz. Dosyalar her projenin kendi sayfasından gelir, her biri kendi lisansıyla. \"Sadece kişisel\" işaretli projeler satılamaz ya da para karşılığı kurulamaz.", "ar": "لا يكتب Cloud-Diag هنا أي شيء في السيارة ولا يثبّت شيئًا من تلقاء نفسه. تأتي الملفات من صفحة كل مشروع، كلٌّ بترخيصه الخاص. المشاريع المعلّمة \"خاص فقط\" لا يجوز بيعها أو تركيبها مقابل المال.", "zh": "Cloud-Diag 在这里不会向车辆写入任何内容，也不会自行安装任何东西。文件来自各项目自己的页面，各自遵循自己的许可。标记为\"仅限私人\"的项目不得出售或收费安装。", "ja": "Cloud-Diag はここで車に何も書き込まず、自動では何もインストールしません。ファイルは各プロジェクトのページから取得し、それぞれ独自のライセンスに従います。「個人利用のみ」と記された項目は販売や有償での取り付けはできません。", "ko": "여기서 Cloud-Diag는 차량에 아무것도 기록하지 않으며 스스로 설치하지도 않습니다. 파일은 각 프로젝트의 페이지에서 오며 각자의 라이선스를 따릅니다. \"개인용만\"으로 표시된 프로젝트는 판매하거나 유료로 설치할 수 없습니다.", "hi": "Cloud-Diag यहाँ कार में कुछ नहीं लिखता और खुद कुछ इंस्टॉल नहीं करता। फ़ाइलें हर प्रोजेक्ट के अपने पेज से आती हैं, हर एक अपने लाइसेंस के तहत। \"केवल निजी\" चिह्नित प्रोजेक्ट बेचे या पैसे लेकर लगाए नहीं जा सकते।", "id": "Di sini Cloud-Diag tidak menulis apa pun ke mobil dan tidak memasang apa pun dengan sendirinya. Berkas berasal dari halaman masing-masing proyek, masing-masing dengan lisensinya sendiri. Proyek bertanda \"Hanya pribadi\" tidak boleh dijual atau dipasang dengan bayaran." }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "Nur privat",
+    "en": "Private only",
+    "tr": { "es": "Solo privado", "fr": "Privé uniquement", "pt": "Só privado", "it": "Solo privato", "nl": "Alleen privé", "pl": "Tylko prywatnie", "cs": "Jen soukromě", "ru": "Только лично", "uk": "Лише особисто", "tr": "Sadece kişisel", "ar": "خاص فقط", "zh": "仅限私人", "ja": "個人利用のみ", "ko": "개인용만", "hi": "केवल निजी", "id": "Hanya pribadi" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "Frei (quelloffen)",
+    "en": "Free (open source)",
+    "tr": { "es": "Libre (código abierto)", "fr": "Libre (open source)", "pt": "Livre (código aberto)", "it": "Libero (open source)", "nl": "Vrij (opensource)", "pl": "Wolne (open source)", "cs": "Volné (open source)", "ru": "Свободно (открытый код)", "uk": "Вільне (відкритий код)", "tr": "Özgür (açık kaynak)", "ar": "حر (مفتوح المصدر)", "zh": "自由（开源）", "ja": "フリー（オープンソース）", "ko": "자유 (오픈 소스)", "hi": "मुक्त (ओपन सोर्स)", "id": "Bebas (sumber terbuka)" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "Apple CarPlay",
+    "en": "Apple CarPlay",
+    "tr": { "es": "Apple CarPlay", "fr": "Apple CarPlay", "pt": "Apple CarPlay", "it": "Apple CarPlay", "nl": "Apple CarPlay", "pl": "Apple CarPlay", "cs": "Apple CarPlay", "ru": "Apple CarPlay", "uk": "Apple CarPlay", "tr": "Apple CarPlay", "ar": "Apple CarPlay", "zh": "Apple CarPlay", "ja": "Apple CarPlay", "ko": "Apple CarPlay", "hi": "Apple CarPlay", "id": "Apple CarPlay" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "Android Auto",
+    "en": "Android Auto",
+    "tr": { "es": "Android Auto", "fr": "Android Auto", "pt": "Android Auto", "it": "Android Auto", "nl": "Android Auto", "pl": "Android Auto", "cs": "Android Auto", "ru": "Android Auto", "uk": "Android Auto", "tr": "Android Auto", "ar": "Android Auto", "zh": "Android Auto", "ja": "Android Auto", "ko": "Android Auto", "hi": "Android Auto", "id": "Android Auto" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "Karte im Kombiinstrument",
+    "en": "Map in the cluster",
+    "tr": { "es": "Mapa en el cuadro de instrumentos", "fr": "Carte dans le combiné d'instruments", "pt": "Mapa no painel de instrumentos", "it": "Mappa nel quadro strumenti", "nl": "Kaart in het instrumentenpaneel", "pl": "Mapa na zegarach", "cs": "Mapa v přístrojovém štítu", "ru": "Карта в приборной панели", "uk": "Карта на приладовій панелі", "tr": "Gösterge panelinde harita", "ar": "الخريطة في لوحة العدادات", "zh": "仪表盘中的地图", "ja": "メーター内の地図", "ko": "계기판의 지도", "hi": "क्लस्टर में नक्शा", "id": "Peta di panel instrumen" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "SD-Karte im Gerät",
+    "en": "SD card in the unit",
+    "tr": { "es": "Tarjeta SD en la unidad", "fr": "Carte SD dans le boîtier", "pt": "Cartão SD na unidade", "it": "Scheda SD nell'unità", "nl": "SD-kaart in de unit", "pl": "Karta SD w jednostce", "cs": "SD karta v jednotce", "ru": "SD-карта в блоке", "uk": "SD-карта у блоці", "tr": "Ünitede SD kart", "ar": "بطاقة SD في الوحدة", "zh": "主机中的 SD 卡", "ja": "ユニット内の SD カード", "ko": "유닛의 SD 카드", "hi": "यूनिट में SD कार्ड", "id": "Kartu SD di unit" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "USB-Stick im Gerät",
+    "en": "USB stick in the unit",
+    "tr": { "es": "Memoria USB en la unidad", "fr": "Clé USB dans le boîtier", "pt": "Pendrive USB na unidade", "it": "Chiavetta USB nell'unità", "nl": "USB-stick in de unit", "pl": "Pamięć USB w jednostce", "cs": "USB flash v jednotce", "ru": "USB-накопитель в блоке", "uk": "USB-накопичувач у блоці", "tr": "Ünitede USB bellek", "ar": "ذاكرة USB في الوحدة", "zh": "主机中的 U 盘", "ja": "ユニット内の USB メモリ", "ko": "유닛의 USB 메모리", "hi": "यूनिट में USB स्टिक", "id": "Flashdisk USB di unit" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "ENET-Kabel vom PC",
+    "en": "ENET cable from the PC",
+    "tr": { "es": "Cable ENET desde el PC", "fr": "Câble ENET depuis le PC", "pt": "Cabo ENET a partir do PC", "it": "Cavo ENET dal PC", "nl": "ENET-kabel vanaf de pc", "pl": "Kabel ENET z komputera", "cs": "Kabel ENET z PC", "ru": "Кабель ENET от ПК", "uk": "Кабель ENET від ПК", "tr": "PC'den ENET kablosu", "ar": "كابل ENET من الحاسوب", "zh": "从电脑用 ENET 线缆", "ja": "PC から ENET ケーブル", "ko": "PC에서 ENET 케이블", "hi": "PC से ENET केबल", "id": "Kabel ENET dari PC" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "OBD vom PC",
+    "en": "OBD from the PC",
+    "tr": { "es": "OBD desde el PC", "fr": "OBD depuis le PC", "pt": "OBD a partir do PC", "it": "OBD dal PC", "nl": "OBD vanaf de pc", "pl": "OBD z komputera", "cs": "OBD z PC", "ru": "OBD от ПК", "uk": "OBD від ПК", "tr": "PC'den OBD", "ar": "OBD من الحاسوب", "zh": "从电脑用 OBD", "ja": "PC から OBD", "ko": "PC에서 OBD", "hi": "PC से OBD", "id": "OBD dari PC" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "Eigenes Programm",
+    "en": "A separate program",
+    "tr": { "es": "Un programa aparte", "fr": "Un programme séparé", "pt": "Um programa à parte", "it": "Un programma a parte", "nl": "Een apart programma", "pl": "Osobny program", "cs": "Samostatný program", "ru": "Отдельная программа", "uk": "Окрема програма", "tr": "Ayrı bir program", "ar": "برنامج منفصل", "zh": "单独的程序", "ja": "別のプログラム", "ko": "별도 프로그램", "hi": "अलग प्रोग्राम", "id": "Program terpisah" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "Einbau: %1",
+    "en": "Install: %1",
+    "tr": { "es": "Instalación: %1", "fr": "Installation : %1", "pt": "Instalação: %1", "it": "Installazione: %1", "nl": "Inbouw: %1", "pl": "Montaż: %1", "cs": "Instalace: %1", "ru": "Установка: %1", "uk": "Встановлення: %1", "tr": "Kurulum: %1", "ar": "التركيب: %1", "zh": "安装：%1", "ja": "取り付け: %1", "ko": "설치: %1", "hi": "इंस्टॉल: %1", "id": "Pemasangan: %1" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "Eigene Apple-MFi-Dateien nötig",
+    "en": "Your own Apple MFi files needed",
+    "tr": { "es": "Se necesitan tus propios archivos Apple MFi", "fr": "Vos propres fichiers Apple MFi sont nécessaires", "pt": "São necessários seus próprios arquivos Apple MFi", "it": "Servono i tuoi file Apple MFi", "nl": "Je eigen Apple MFi-bestanden nodig", "pl": "Potrzebne własne pliki Apple MFi", "cs": "Potřebujete vlastní soubory Apple MFi", "ru": "Нужны ваши собственные файлы Apple MFi", "uk": "Потрібні власні файли Apple MFi", "tr": "Kendi Apple MFi dosyaların gerekli", "ar": "تحتاج ملفات Apple MFi الخاصة بك", "zh": "需要你自己的 Apple MFi 文件", "ja": "自分の Apple MFi ファイルが必要", "ko": "본인의 Apple MFi 파일 필요", "hi": "आपकी अपनी Apple MFi फ़ाइलें ज़रूरी", "id": "Perlu berkas Apple MFi milikmu sendiri" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "Dieses Gerät braucht eine eigene Apple-MFi-Identität (certificate.p7b und identity.pk8). Weder das Projekt noch Cloud-Diag liefert sie, und ein fremder Schlüssel wird nicht eingebaut.",
+    "en": "This unit needs its own Apple MFi identity (certificate.p7b and identity.pk8). Neither the project nor Cloud-Diag supplies it, and a third-party key is not built in.",
+    "tr": { "es": "Esta unidad necesita su propia identidad Apple MFi (certificate.p7b e identity.pk8). Ni el proyecto ni Cloud-Diag la proporcionan, y no se incorpora una clave ajena.", "fr": "Ce boîtier a besoin de sa propre identité Apple MFi (certificate.p7b et identity.pk8). Ni le projet ni Cloud-Diag ne la fournit, et aucune clé d'un tiers n'est intégrée.", "pt": "Esta unidade precisa da sua própria identidade Apple MFi (certificate.p7b e identity.pk8). Nem o projeto nem o Cloud-Diag a fornecem, e uma chave de terceiros não é incorporada.", "it": "Questa unità ha bisogno di una propria identità Apple MFi (certificate.p7b e identity.pk8). Né il progetto né Cloud-Diag la forniscono, e una chiave altrui non viene inclusa.", "nl": "Deze unit heeft een eigen Apple MFi-identiteit nodig (certificate.p7b en identity.pk8). Noch het project noch Cloud-Diag levert die, en een sleutel van iemand anders wordt niet ingebouwd.", "pl": "Ta jednostka potrzebuje własnej tożsamości Apple MFi (certificate.p7b i identity.pk8). Nie dostarcza jej ani projekt, ani Cloud-Diag, a cudzy klucz nie jest wbudowywany.", "cs": "Tato jednotka potřebuje vlastní identitu Apple MFi (certificate.p7b a identity.pk8). Nedodává ji projekt ani Cloud-Diag a cizí klíč se nevkládá.", "ru": "Этому блоку нужна собственная идентичность Apple MFi (certificate.p7b и identity.pk8). Её не даёт ни проект, ни Cloud-Diag, и чужой ключ не встраивается.", "uk": "Цьому блоку потрібна власна ідентичність Apple MFi (certificate.p7b та identity.pk8). Її не надає ні проєкт, ні Cloud-Diag, і чужий ключ не вбудовується.", "tr": "Bu ünite kendi Apple MFi kimliğini ister (certificate.p7b ve identity.pk8). Ne proje ne de Cloud-Diag bunu verir ve başkasına ait bir anahtar gömülmez.", "ar": "تحتاج هذه الوحدة إلى هوية Apple MFi خاصة بها (certificate.p7b و identity.pk8). لا يوفّرها المشروع ولا Cloud-Diag، ولا يُدمج مفتاح يخص طرفًا آخر.", "zh": "此主机需要它自己的 Apple MFi 身份（certificate.p7b 和 identity.pk8）。项目和 Cloud-Diag 都不提供，也不会内置他人的密钥。", "ja": "このユニットには独自の Apple MFi 識別情報（certificate.p7b と identity.pk8）が必要です。プロジェクトも Cloud-Diag も提供せず、他人の鍵は組み込みません。", "ko": "이 유닛에는 자체 Apple MFi 신원(certificate.p7b 및 identity.pk8)이 필요합니다. 프로젝트도 Cloud-Diag도 제공하지 않으며, 타인의 키는 내장하지 않습니다.", "hi": "इस यूनिट को अपनी Apple MFi पहचान (certificate.p7b और identity.pk8) चाहिए। न प्रोजेक्ट इसे देता है, न Cloud-Diag, और किसी और की कुंजी नहीं जोड़ी जाती।", "id": "Unit ini memerlukan identitas Apple MFi miliknya sendiri (certificate.p7b dan identity.pk8). Baik proyek maupun Cloud-Diag tidak menyediakannya, dan kunci milik orang lain tidak disertakan." }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "Projektseite öffnen",
+    "en": "Open project page",
+    "tr": { "es": "Abrir página del proyecto", "fr": "Ouvrir la page du projet", "pt": "Abrir a página do projeto", "it": "Apri la pagina del progetto", "nl": "Projectpagina openen", "pl": "Otwórz stronę projektu", "cs": "Otevřít stránku projektu", "ru": "Открыть страницу проекта", "uk": "Відкрити сторінку проєкту", "tr": "Proje sayfasını aç", "ar": "فتح صفحة المشروع", "zh": "打开项目页面", "ja": "プロジェクトのページを開く", "ko": "프로젝트 페이지 열기", "hi": "प्रोजेक्ट पेज खोलें", "id": "Buka halaman proyek" }
+  },
+  {
+    "context": "caruspex::CarPlayPage",
+    "de": "Quellcode und Anleitung",
+    "en": "Source and guide",
+    "tr": { "es": "Código y guía", "fr": "Code source et guide", "pt": "Código e guia", "it": "Codice e guida", "nl": "Broncode en handleiding", "pl": "Kod i instrukcja", "cs": "Zdroj a návod", "ru": "Код и инструкция", "uk": "Код та інструкція", "tr": "Kaynak kod ve kılavuz", "ar": "الكود والدليل", "zh": "源码与指南", "ja": "ソースと手順", "ko": "소스 및 안내", "hi": "सोर्स और गाइड", "id": "Kode sumber dan panduan" }
+  }
+]

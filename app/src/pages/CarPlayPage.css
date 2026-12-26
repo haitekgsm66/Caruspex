@@ -1,0 +1,36 @@
+/* Nachrüsten > CarPlay und Android Auto. */
+
+.carplay-page .page-inner { gap: 16px; }
+
+.carplay-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.carplay-project { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; }
+
+.carplay-project-head { display: flex; align-items: flex-start; gap: 12px; }
+.carplay-repo { font-size: var(--text-note); color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+
+.carplay-features { display: flex; flex-wrap: wrap; gap: 14px; }
+.carplay-feature { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; color: var(--ok); }
+
+.carplay-units { display: flex; flex-wrap: wrap; gap: 6px; }
+.carplay-unit {
+  font-size: var(--text-note);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--chip-bg, color-mix(in srgb, var(--accent) 12%, transparent));
+  border: 1px solid var(--border);
+}
+
+.carplay-install { display: flex; align-items: center; gap: 6px; }
+
+.carplay-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; line-height: 1.5; }
+.carplay-steps li { padding-left: 2px; }
+
+.carplay-note { font-size: var(--text-note); line-height: 1.55; }
+
+.carplay-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
